@@ -45,6 +45,11 @@ function scoreText(place, { key, max }) {
   return skipped.value[key] ? '고르지 않음' : '확인 필요'
 }
 
+function monthText(months) {
+  if (!months.length) return '확인 필요'
+  return months.length === 12 ? '일 년 내내' : `${months.join(', ')}월`
+}
+
 const percent = (value) => (value === null ? '확인 필요' : `${value}%`)
 
 // 점수에 쓰는 조건을 글로 바꾼다.
@@ -193,6 +198,16 @@ watch(
                   <dt>{{ item.name }}</dt>
                   <dd>{{ scoreText(place, item) }}</dd>
                 </template>
+                <dt>예상 현지 경비</dt>
+                <dd>
+                  {{
+                    place.expected_cost === null
+                      ? '확인 필요'
+                      : `${place.expected_cost.toLocaleString()}원`
+                  }}
+                </dd>
+                <dt>여행하기 좋은 달</dt>
+                <dd>{{ monthText(place.best_months) }}</dd>
                 <dt>여행경보</dt>
                 <dd>{{ ALERTS[place.alert_level] ?? '확인 필요' }}</dd>
                 <dt>관광지 특징</dt>
@@ -253,8 +268,10 @@ watch(
         </div>
       </section>
       <p class="sub">
-        점수는 자료가 있는 항목만 100점 만점으로 바꾼 값입니다. 여행경보는 외교부 자료이며, 떠나기
-        전에 다시 확인해 주세요.
+        점수는 자료가 있는 항목만 100점 만점으로 바꾼 값입니다. 예상 현지 경비는 공무원 여비
+        규정으로 계산한 참고 금액이며, 항공권과 기차표 값은 빠져 있습니다. 여행하기 좋은 달은 NASA
+        POWER의 날씨 자료(2001~2025년)로 골랐습니다. 여행경보는 외교부 자료이며, 떠나기 전에 다시
+        확인해 주세요.
       </p>
     </template>
   </section>

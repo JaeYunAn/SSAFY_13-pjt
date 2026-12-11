@@ -2,6 +2,8 @@
 
     python manage.py collect_places wikidata    국내외 여행지와 관광지 (Key 필요 없음)
     python manage.py collect_places worldbank   나라별 물·화장실·인터넷 (Key 필요 없음)
+    python manage.py collect_places climate     여행하기 좋은 달 (Key 필요 없음)
+    python manage.py collect_places costs       하루 경비 (Key 필요 없음)
     python manage.py collect_places tourapi     국내 관광지 (Key 필요)
     python manage.py collect_places alerts      나라별 여행경보 (Key 필요)
 
@@ -9,12 +11,14 @@
 """
 from django.core.management.base import BaseCommand, CommandError
 
-from places.collectors import public_data, wikidata, worldbank
+from places.collectors import climate, public_data, travel_costs, wikidata, worldbank
 from places.collectors.common import CollectError, KeyMissing, PlaceBook
 
 COLLECTORS = {
     'wikidata': wikidata.collect,
     'worldbank': worldbank.collect,
+    'climate': climate.collect,
+    'costs': travel_costs.collect,
     'tourapi': public_data.collect_tour,
     'alerts': public_data.collect_alerts,
 }

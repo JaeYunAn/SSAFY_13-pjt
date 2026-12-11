@@ -1,0 +1,13 @@
+{
+  "source": "공무원 여비 규정 (대통령령 제36728호, 2026-10-02 시행)",
+  "url": "https://www.law.go.kr/법령/공무원여비규정",
+  "checked_on": "2026-12-11",
+  "includes": "한 사람의 하루 일비·숙박비 상한액·식비. 여행지까지 가는 교통비는 빠짐",
+  "exchange_rate": {
+    "source": "World Bank",
+    "license": "CC BY 4.0",
+    "code": "PA.NUS.FCRF",
+    "value": 1422.44083333333,
+    "year": 2025
+  }
+}

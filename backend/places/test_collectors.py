@@ -10,7 +10,7 @@ from unittest.mock import patch
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
-from .collectors import common, public_data, wikidata, worldbank
+from .collectors import climate, common, public_data, travel_costs, wikidata, worldbank
 from .collectors.cities import CITIES, TOUR_AREAS
 from .models import Attraction, Destination
 
@@ -278,6 +278,118 @@ class WorldBankTests(BookTestCase):
         self.assertEqual(saved['indicators']['water']['countries']['KR']['year'], 2024)
 
 
+class ClimateTests(BookTestCase):
+    PLEASANT = (24, 50, 0, 15, 1)  # 최고 기온, 습도, 강수량, 구름, 바람
+    STORMY = (40, 90, 80, 100, 25)
+
+    def answer(self, good_months):
+        """매달 1일의 날씨. good_months는 날씨가 좋은 달이다."""
+        weather = {name: {} for name in climate.WEATHER}
+        for month in range(1, 13):
+            values = self.PLEASANT if month in good_months else self.STORMY
+            for name, value in zip(climate.WEATHER, values):
+                weather[name][f'2025{month:02}01'] = value
+        return {
+            'properties': {'parameter': weather},
+            'header': {'fill_value': -999.0, 'api': {'name': 'POWER', 'version': 'v1'}},
+        }
+
+    def collect(self, answer):
+        record = self.path.parent / 'climate.json'
+        with patch.object(climate, 'fetch_json', return_value=answer) as fetch:
+            climate.collect(self.book, lambda text: None, record)
+        return json.loads(record.read_text(encoding='utf-8')), fetch
+
+    def test_collect(self):
+        fields = self.add_city()['fields']
+        record, fetch = self.collect(self.answer([4, 10]))
+        self.assertEqual(fields['best_months'], [4, 10])
+        self.assertEqual(len(record['scores']['부산(KR)'].split()), 12)
+        self.assertEqual(fetch.call_args.args[1]['latitude'], 35.18)
+
+    def test_day_score(self):
+        # 4 × 더위·추위 + 2 × 구름 + 3 × 비 + 바람
+        self.assertEqual(climate.day_score(*self.PLEASANT), 4 * 9 + 20 + 30 + 10)
+        self.assertEqual(climate.day_score(*self.STORMY), 0 + 2 - 3 - 10)
+        # 같은 기온이라도 습하면 더 덥게 느낀다.
+        self.assertGreater(
+            climate.day_score(33, 30, 0, 15, 1), climate.day_score(33, 90, 0, 15, 1)
+        )
+
+    def test_best_months(self):
+        mild = [20] * 12
+        self.assertEqual(climate.best_months([69, 70, 71] + [10] * 9, mild), [2, 3])
+        # 매우 좋은 달이 없으면 가장 나은 달을 고른다.
+        self.assertEqual(climate.best_months([60, 65, 65] + [10] * 9, mild), [2, 3])
+        # 폭염인 달은 점수가 높아도 뺀다.
+        self.assertEqual(
+            climate.best_months([80, 90, 75] + [10] * 9, [20, 35] + [20] * 10), [1, 3]
+        )
+        self.assertEqual(climate.best_months([90] * 12, [40] * 12), [])
+
+    def test_missing_days_are_skipped(self):
+        fields = self.add_city()['fields']
+        answer = self.answer([4])
+        for name in climate.WEATHER:
+            answer['properties']['parameter'][name]['20250402'] = -999.0
+        self.collect(answer)
+        self.assertEqual(fields['best_months'], [4])
+
+    def test_strange_answer(self):
+        fields = self.add_city()['fields']
+        empty = self.answer([4])
+        for values in empty['properties']['parameter'].values():
+            del values['20251201']
+        for answer in (None, {}, [], {'properties': None}, empty):
+            with self.assertRaises(common.CollectError):
+                self.collect(answer)
+        self.assertEqual(fields['best_months'], [])
+
+
+class TravelCostTests(BookTestCase):
+    def collect(self, rows):
+        record = self.path.parent / 'travel_costs.json'
+        logs = []
+        with patch.object(worldbank, 'fetch_json', return_value=[{}, rows]):
+            travel_costs.collect(self.book, logs.append, record)
+        return json.loads(record.read_text(encoding='utf-8')), logs
+
+    RATE = {'country': {'id': 'KR'}, 'value': 1000, 'date': '2025'}
+
+    def test_collect(self):
+        for name, code in (('서울', 'KR'), ('부산', 'KR'), ('경주', 'KR'), ('도쿄', 'JP'),
+                           ('오사카', 'JP'), ('다낭', 'VN'), ('어딘가', 'XX')):
+            self.add_city(name, code)
+        record, logs = self.collect([self.RATE])
+        costs = {
+            row['fields']['name']: row['fields']['daily_cost']
+            for row in self.book.destinations
+        }
+        self.assertEqual(costs, {
+            '서울': 150_000, '부산': 130_000, '경주': 120_000,
+            # 도쿄만 가 등급, 일본의 다른 도시는 나 등급
+            '도쿄': 287_000, '오사카': 226_000, '다낭': 148_000,
+            # 등급을 모르면 지어내지 않고 비워 둔다.
+            '어딘가': None,
+        })
+        self.assertIn('어딘가(XX)', logs[-1])
+        self.assertEqual(record['exchange_rate']['year'], 2025)
+
+    def test_no_exchange_rate(self):
+        fields = self.add_city()['fields']
+        with self.assertRaises(common.CollectError):
+            self.collect([{**self.RATE, 'country': {'id': 'JP'}}])
+        self.assertIsNone(fields['daily_cost'])
+
+    def test_every_country_has_a_grade(self):
+        for name, code, *_ in CITIES:
+            self.assertIsNotNone(travel_costs.daily_cost(name, code, 1000), name)
+        # 목록에서 빠진 도시를 적어 두지 않았는지 확인한다.
+        names = {name for name, *_ in CITIES}
+        listed = {*travel_costs.CITY_GRADES, *travel_costs.KOREA_CITY_LODGING}
+        self.assertEqual(listed - names, set())
+
+
 @patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': 'test%2Bkey'})
 class PublicDataTests(BookTestCase):
     @staticmethod
@@ -535,11 +647,20 @@ class FixtureTests(TestCase):
             self.assertTrue(-90 <= item.latitude <= 90, item)
             self.assertTrue(-180 <= item.longitude <= 180, item)
 
-    def test_unknown_values_are_not_made_up(self):
-        # 출처가 정해지지 않은 값은 비어 있어야 한다.
-        for destination in Destination.objects.all():
-            self.assertIsNone(destination.daily_cost, destination)
-            self.assertEqual(destination.best_months, [], destination)
+    def test_costs_and_seasons_come_from_the_records(self):
+        costs = json.loads(travel_costs.RECORD_PATH.read_text(encoding='utf-8'))
+        seasons = json.loads(climate.RECORD_PATH.read_text(encoding='utf-8'))
+        rate = costs['exchange_rate']['value']
+        for city in Destination.objects.all():
+            cost = travel_costs.daily_cost(city.name, city.country_code, rate)
+            self.assertEqual(city.daily_cost, cost, city)
+
+            text = seasons['scores'][f'{city.name}({city.country_code})']
+            scores = [int(score) for score in text.split()]
+            self.assertTrue(city.best_months, city)
+            for month in city.best_months:
+                good = min(climate.GOOD_SCORE, max(scores))
+                self.assertGreaterEqual(scores[month - 1], good, city)
 
     def test_every_destination_has_attractions(self):
         empty = Destination.objects.filter(attractions=None)

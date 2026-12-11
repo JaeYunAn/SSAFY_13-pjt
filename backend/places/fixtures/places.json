@@ -9,8 +9,15 @@
       "longitude": 126.99,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%8D%95%EC%88%98%EA%B6%81%EC%9D%98%20%EA%B0%80%EC%9D%84.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 150000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -34,8 +41,15 @@
       "longitude": 129.075,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Busan-Busan%20Tower-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -59,8 +73,14 @@
       "longitude": 126.533333,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gotjawal%20Forest%20on%20Jeju%20Island-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -84,8 +104,15 @@
       "longitude": 129.216667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Gyeongju-Hanok-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -109,8 +136,14 @@
       "longitude": 127.1475,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Downtown%20Jeonju%20-%20July%202018%20%284%29.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -134,8 +167,15 @@
       "longitude": 128.896111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongpo%20Lake%20Cherry%20Blossoms.JPG?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -159,8 +199,15 @@
       "longitude": 128.591111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Sokcho%20from%20Seoraksan-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -184,8 +231,17 @@
       "longitude": 127.662163,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Expo%202012%20Yeosu%20panoramic%20view.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -209,8 +265,17 @@
       "longitude": 127.4875,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20of%20Suncheon.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -234,8 +299,17 @@
       "longitude": 128.423611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Tongyeong-Cityscape-07.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -259,8 +333,16 @@
       "longitude": 128.588611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Okpo%20mountain%20view.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -284,8 +366,15 @@
       "longitude": 128.725,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/A%20bird%27s%20eye%20view%20of%20the%20Hahoe%20Folk%20Village%20%284458648859%29.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -309,8 +398,15 @@
       "longitude": 127.124722,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Map%20Gongju-si.png?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -334,8 +430,15 @@
       "longitude": 126.85802,
       "image_url": "",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -359,8 +462,15 @@
       "longitude": 126.648611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Incheon%20Cityscape.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -384,8 +494,15 @@
       "longitude": 127.01,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hwaseong%20Third%20North%20Secret%20Gate%20and%20Dongbuk%20Gangnu%20-%202009-03-01.JPG?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -409,8 +526,14 @@
       "longitude": 127.734167,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chuncheon-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -434,8 +557,15 @@
       "longitude": 128.601667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Daemyeong-dong%2C%20Nam-gu%2C%20Daegu.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -459,8 +589,14 @@
       "longitude": 127.385,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%8C%80%EC%A0%84%EC%8B%9C%20%EB%8F%99%EA%B5%AC8%EA%B2%BD%20%EC%8B%9D%EC%9E%A5%EC%82%B0.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -484,8 +620,15 @@
       "longitude": 126.916667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%AC%B4%EC%A7%84%EA%B3%A0%EC%84%B1%EC%A7%80%EC%97%90%EC%84%9C%20%EB%82%B4%EB%A0%A4%EB%8B%A4%EB%B3%B8%20%EA%B4%91%EC%A3%BC%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%8B%9C%EA%B0%80%EC%A7%80.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -509,8 +652,15 @@
       "longitude": 129.316667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Shade%20Of%20Taehwagang%20%2871978891%29.jpeg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -534,8 +684,15 @@
       "longitude": 129.365,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Pohang-Goryongpo%20Beach-01.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -559,8 +716,16 @@
       "longitude": 128.084722,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20of%20Jinju%2001.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -584,8 +749,15 @@
       "longitude": 126.388611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yudalsan2.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -609,8 +781,14 @@
       "longitude": 126.711389,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gunsan%20city%202.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -634,8 +812,15 @@
       "longitude": 128.390278,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Winter%202014%20Candidate%20City-%20PyeongChang%20Dragon%20Valley%20ski%20resort.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -659,8 +844,16 @@
       "longitude": 128.362778,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Danyang-Dodamsambong%203087-07.JPG?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -684,8 +877,15 @@
       "longitude": 127.385833,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Namwon6.jpg?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -709,8 +909,15 @@
       "longitude": 126.489444,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dolmen%20Ganghwa%20Island.JPG?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 130000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -734,8 +941,15 @@
       "longitude": 126.816944,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Paju%20City%20Hall.JPG?width=800",
       "alert_level": 0,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -759,8 +973,15 @@
       "longitude": 139.691667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Skyscrapers%20of%20Shinjuku%202009%20January%20%28revised%29.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -784,8 +1005,15 @@
       "longitude": 135.502111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Osaka%20Castle%2002bs3200.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -809,8 +1037,14 @@
       "longitude": 135.768111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pedestrian%20road%20with%20pavements%2C%20paper%20umbrellas%20and%20people%20in%20yukata%2C%20Higashiyama-ku%2C%20Kyoto%2C%20Japan.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -833,8 +1067,15 @@
       "longitude": 135.804778,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kasuga-taisha%2C%20chumon-1.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -856,8 +1097,16 @@
       "longitude": 135.195444,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chang%27an%20gate%20%28Nankinmachi%2C%20Kobe%29.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -881,8 +1130,15 @@
       "longitude": 130.401722,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hakata%20Port%20from%20Fukuoka%20Tower.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "자연",
         "문화",
@@ -904,8 +1160,13 @@
       "longitude": 141.354444,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9C%AD%E5%B9%8C%E3%82%BF%E3%83%AF%E3%83%BC%E9%9B%BB%E6%B3%A2%E5%A1%94%E5%B1%95%E6%9C%9B%E5%8F%B0%E3%81%8B%E3%82%89%E6%9C%AD%E5%B9%8C%E9%A7%85%E6%96%B9%E9%9D%A2%20-%20panoramio.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -928,8 +1189,13 @@
       "longitude": 136.906389,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Japan%20Nagoya.png?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -951,8 +1217,15 @@
       "longitude": 132.455306,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Atomic%20Bomb%20Dome%20and%20Motoyaso%20River%2C%20Hiroshima%2C%20Northwest%20view%2020190417%201.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -976,8 +1249,14 @@
       "longitude": 129.879639,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nagasaki%20City%20View%20from%20Glover%20Garden%2C%20Nagasaki%202014.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -998,8 +1277,18 @@
       "longitude": 127.95,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Okinawa%20Island-ISS042.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1021,8 +1310,14 @@
       "longitude": 121.5625,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20260204%20Taipei%2C%20Taiwan%20Skyline.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        7,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1046,8 +1341,18 @@
       "longitude": 120.185,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Downtown%20Tainan%282012%29.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1068,8 +1373,18 @@
       "longitude": 120.2975,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kaohsiung%20Skyline%202020.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "맛집",
         "자연",
@@ -1091,8 +1406,17 @@
       "longitude": 114.158611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hong%20Kong%20from%20Victoria%20Peak1.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1115,8 +1439,18 @@
       "longitude": 113.538056,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Panorama%20of%20Macau%20Peninsula2021.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "문화",
         "활동"
@@ -1136,8 +1470,17 @@
       "longitude": 116.407526,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Skyline%20of%20Beijing%20CBD%20with%20B-5906%20approaching%20%2820211016171955%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1159,8 +1502,14 @@
       "longitude": 121.469167,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E4%B8%8A%E6%B5%B7%C2%B7%E4%B8%8A%E6%B5%B7%E5%B8%82%C2%B7%EF%BC%88%E4%BF%AF%E6%8B%8D%EF%BC%89.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        4,
+        5,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1182,8 +1531,17 @@
       "longitude": 108.942222,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E8%A5%BF%E5%AE%89%E9%92%9F%E6%A5%BC2020%20%281%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "문화"
       ],
@@ -1202,8 +1560,12 @@
       "longitude": 100.516667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple%20of%20the%20Emerald%20of%20buddha%20or%20Wat%20Phra%20Kaew%20%28cropped%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        1,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1225,8 +1587,15 @@
       "longitude": 105.84117,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Th%C3%A1p%20R%C3%B9a%20-%20NKS.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 211000,
+      "best_months": [
+        1,
+        2,
+        3,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1247,8 +1616,11 @@
       "longitude": 106.701944,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ho%20Chi%20Minh%20City%20Skyline.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 211000,
+      "best_months": [
+        1,
+        12
+      ],
       "tags": [
         "문화",
         "쇼핑",
@@ -1269,8 +1641,15 @@
       "longitude": 108.209722,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dragon%20bridge%20from%20above.png?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 211000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        12
+      ],
       "tags": [
         "자연",
         "문화"
@@ -1290,8 +1669,10 @@
       "longitude": 103.8,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Raffles%20Place.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        2
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1313,8 +1694,12 @@
       "longitude": 101.695278,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kl-skyline-at-night-2022.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        2,
+        6,
+        7
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1337,8 +1722,18 @@
       "longitude": 115.071944,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pura%20Taman%20Ayun%20terletak%20di%20Mengwi%2C%20Bali.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1359,8 +1754,13 @@
       "longitude": 120.977222,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Big%20Manila.jpg?width=800",
       "alert_level": 2,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 211000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1381,8 +1781,12 @@
       "longitude": 103.859722,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Street%20scene%2C%20Siem%20Reap%2C%202018%20%2812%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 211000,
+      "best_months": [
+        1,
+        11,
+        12
+      ],
       "tags": [
         "문화"
       ],
@@ -1401,8 +1805,16 @@
       "longitude": 28.960278,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Istanbul%20Montage%202016.png?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1423,8 +1835,21 @@
       "longitude": 55.309444,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dubai%20Skyline%20mit%20Burj%20Khalifa%20%28cropped%29.jpg?width=800",
       "alert_level": 3,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "문화",
         "쇼핑",
@@ -1445,8 +1870,15 @@
       "longitude": 2.352222,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Tour%20Eiffel%20vue%20de%20la%20Tour%20Saint-Jacques%2C%20Paris%20ao%C3%BBt%202014%20%282%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1470,8 +1902,13 @@
       "longitude": -0.1275,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/London%20Skyline%20%28125508655%29.jpeg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1495,8 +1932,17 @@
       "longitude": 12.482778,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rome%20Skyline%20%288012016319%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1517,8 +1963,15 @@
       "longitude": 11.254167,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Panoramica%20Firenze.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1540,8 +1993,16 @@
       "longitude": 12.331944,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Venizi%20-%20lanscape%20from%20San%20Giorgio%20Maggiore.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "맛집",
         "문화"
@@ -1561,8 +2022,18 @@
       "longitude": 2.176944,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20view%20of%20La%20Sagrada%20Familia%2C%20Barcelona%2C%20Spain%20%2851227006134%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1586,8 +2057,16 @@
       "longitude": -3.703333,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Madrid%20%2838624991251%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "맛집",
         "문화"
@@ -1607,8 +2086,14 @@
       "longitude": 13.383333,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cityscape%20Berlin.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1631,8 +2116,13 @@
       "longitude": 11.575,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Stadtbild%20M%C3%BCnchen.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1653,8 +2143,14 @@
       "longitude": 16.3725,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Wien%20katedra%20sw%20Szczepana%20widok%20z%20wiezy%206.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1676,8 +2172,14 @@
       "longitude": 14.421389,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pet%C5%99%C3%ADn%20Tower%20View%20IMG%203020.JPG?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1699,8 +2201,16 @@
       "longitude": 19.040833,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Budapest%2C%20Hungary%20%28explored%29%20%2814995308504%29.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1722,8 +2232,13 @@
       "longitude": 4.883333,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Amsterdam%20airphoto.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "문화",
         "활동"
@@ -1743,8 +2258,13 @@
       "longitude": 8.541111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zuerich%20Fraumuenster%20St%20Peter.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1765,8 +2285,18 @@
       "longitude": 23.728056,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Akropolis%202015.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1788,8 +2318,16 @@
       "longitude": -9.139016,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lisboa837.png?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "문화"
       ],
@@ -1808,8 +2346,14 @@
       "longitude": -74.006111,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/NYC%20Downtown%20Manhattan%20Skyline%20seen%20from%20Paulus%20Hook%202019-12-20%20IMG%207347%20FRD%20%28cropped%29.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1833,8 +2377,21 @@
       "longitude": -118.24368,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Los%20Angeles%20with%20Mount%20Baldy.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1856,8 +2413,17 @@
       "longitude": -122.419444,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/San%20Francisco%20from%20the%20Marin%20Headlands%20in%20March%202019.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 408000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
       "tags": [
         "휴식",
         "맛집",
@@ -1880,8 +2446,17 @@
       "longitude": -115.148611,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Downtown%20Las%20Vegas%20from%20Stratosphere%203.jpg?width=800",
       "alert_level": 1,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "문화",
         "쇼핑",
@@ -1902,8 +2477,21 @@
       "longitude": -157.857222,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2022%20Views%20from%20Diamond%20Head%2002.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "자연",
         "문화",
@@ -1924,8 +2512,11 @@
       "longitude": -123.113889,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Skyline%20of%20Vancouver%2C%20Canada.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        7,
+        8
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1948,8 +2539,13 @@
       "longitude": -79.386667,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunset%20Toronto%20Skyline%20Panorama%20Crop%20from%20Snake%20Island.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -1970,8 +2566,21 @@
       "longitude": 151.21,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/00%203178%20Sydney%2C%20Australia.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "자연",
@@ -1994,8 +2603,17 @@
       "longitude": 144.963056,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Melbourne%20CBD%20and%20Ceremonial%20Avenue%20%28in%202024%29%20as%20seen%20from%20the%20rooftop%20of%20Shrine%20of%20Remembrance.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 321000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "문화",
@@ -2017,8 +2635,15 @@
       "longitude": 174.765278,
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Auckland%20CBD.jpg?width=800",
       "alert_level": null,
-      "daily_cost": null,
-      "best_months": [],
+      "daily_cost": 256000,
+      "best_months": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12
+      ],
       "tags": [
         "휴식",
         "문화",

@@ -6,6 +6,7 @@ from places.models import Attraction
 from .lodging_scoring import room_count, total_price
 from .models import LodgingRecommendation, Recommendation, Trip
 from .preferences import PreferencesSerializer, StrictIntegerField
+from .scoring import expected_cost
 
 # 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
 SCORE_FIELDS = (
@@ -188,14 +189,19 @@ class RecommendationSerializer(serializers.ModelSerializer):
     water = serializers.IntegerField(source='destination.water')
     toilet = serializers.IntegerField(source='destination.toilet')
     internet = serializers.IntegerField(source='destination.internet')
+    expected_cost = serializers.SerializerMethodField()
+    best_months = serializers.JSONField(source='destination.best_months')
 
     class Meta:
         model = Recommendation
         fields = [
             'rank', 'destination', 'name', 'country_code', 'image_url', 'tags',
-            'alert_level', 'water', 'toilet', 'internet',
+            'alert_level', 'water', 'toilet', 'internet', 'expected_cost', 'best_months',
             'score', 'score_detail', 'ai_reason',
         ]
+
+    def get_expected_cost(self, recommendation):
+        return expected_cost(recommendation.trip, recommendation.destination)
 
 
 class LodgingRecommendationSerializer(serializers.ModelSerializer):
