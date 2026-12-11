@@ -1,0 +1,265 @@
+/* 여행 조건 입력과 추천 결과 화면. 색과 배치는 기획서의 화면 그림을 따른다. */
+.trip-page {
+  --trip-blue: #1d4ed8;
+  --trip-line: #94a3b8;
+  color: #0f172a;
+}
+
+.trip-page h1 {
+  margin-block: 0.25em;
+}
+.trip-page h2 {
+  margin-block: 0 0.5rem;
+  font-size: 1.15rem;
+}
+.trip-page .sub {
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+.trip-page .error,
+.trip-page [role='alert'] {
+  color: #b91c1c;
+}
+
+.trip-page button,
+.trip-page input:not([type='radio'], [type='checkbox']),
+.trip-page select {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--trip-line);
+  border-radius: 0.5rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.trip-page button {
+  border-color: transparent;
+  background: #e2e8f0;
+  cursor: pointer;
+}
+.trip-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.trip-page .primary {
+  background: var(--trip-blue);
+  color: white;
+}
+
+.trip-page .notice,
+.trip-page .box {
+  margin-block: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+}
+.trip-page summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 질문과 선택지 */
+.trip-page .basic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0 2.5rem;
+}
+.trip-page .question,
+.trip-page .field {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+.trip-page .question legend,
+.trip-page .field b {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-weight: bold;
+}
+.trip-page label.field {
+  display: grid;
+}
+.trip-page .field select {
+  width: 100%;
+}
+.trip-page .chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.trip-page .chip {
+  position: relative;
+}
+.trip-page .chip input {
+  position: absolute;
+  opacity: 0;
+}
+.trip-page .chip span {
+  display: block;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--trip-line);
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+}
+.trip-page .chip input:checked + span {
+  border-color: var(--trip-blue);
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: bold;
+}
+.trip-page .chip input:focus-visible + span {
+  outline: 3px solid #93c5fd;
+}
+.trip-page .with-unit input {
+  width: 9rem;
+}
+.trip-page .dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.6rem;
+}
+
+/* 관광지 고르기 */
+.trip-page .picker ul {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.trip-page .picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.trip-page .picked li {
+  padding: 0.15rem 0.3rem 0.15rem 0.8rem;
+  border: 1px solid var(--trip-blue);
+  border-radius: 999px;
+  background: #dbeafe;
+}
+.trip-page .picked button {
+  min-height: 0;
+  padding: 0.1rem 0.5rem;
+  background: none;
+}
+.trip-page .picker-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.trip-page .picker-results {
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.trip-page .picker-results li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.trip-page .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+.trip-page .actions.left {
+  justify-content: flex-start;
+}
+
+/* 추천 결과 */
+.trip-page .results {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.trip-page .result {
+  display: grid;
+  grid-template-columns: 2rem 9rem 1fr 11rem auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--trip-line);
+  border-radius: 0.5rem;
+}
+.trip-page .rank {
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+.trip-page .result-photo {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #475569;
+}
+.trip-page .result-photo img,
+.trip-page .place-photo-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  background: #e2e8f0;
+}
+.trip-page .result-body h2,
+.trip-page .result-body p,
+.trip-page .result-score p {
+  margin: 0 0 0.25rem;
+}
+.trip-page .result-body summary {
+  font-weight: normal;
+  color: #475569;
+}
+.trip-page .scores {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0.5rem 0;
+}
+.trip-page .scores dd {
+  margin: 0;
+}
+.trip-page .bar {
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.trip-page .bar div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--trip-blue);
+}
+.trip-page .conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.trip-page .conditions ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 760px) {
+  .trip-page .result {
+    grid-template-columns: 2rem 1fr;
+  }
+  .trip-page .result > :not(.rank) {
+    grid-column: 2;
+  }
+  .trip-page .rank {
+    grid-row: span 4;
+    align-self: start;
+  }
+}

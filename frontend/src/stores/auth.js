@@ -22,6 +22,8 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken.value = ''
     localStorage.removeItem('accessToken')
     localStorage.removeItem('refreshToken')
+    // 임시 저장한 여행 조건(views/trips/TripNewView.vue)도 다음 사람이 볼 수 없게 지운다.
+    localStorage.removeItem('tripDraft')
   }
 
   return { accessToken, refreshToken, isLoggedIn, setTokens, clearTokens }
