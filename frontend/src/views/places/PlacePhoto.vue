@@ -27,6 +27,9 @@ const photoSource = computed(() => {
     const filename = parts.at(parts.includes('thumb') ? -2 : -1)
     return { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:' + filename }
   }
+  if (props.place.source?.trim().toLowerCase() === 'tourapi') {
+    return { name: '한국관광공사' }
+  }
   return null
 })
 
@@ -53,8 +56,9 @@ const wikidata = computed(() => props.place.source?.toLowerCase() === 'wikidata'
         ><span v-else>{{ place.source?.trim() || '확인 필요' }}</span>
       </div>
       <div>
-        사진 출처 <a v-if="photoSource" :href="photoSource.url">{{ photoSource.name }}</a
-        ><span v-else>확인 필요</span>
+        사진 출처
+        <a v-if="photoSource?.url" :href="photoSource.url">{{ photoSource.name }}</a>
+        <span v-else>{{ photoSource?.name || '확인 필요' }}</span>
       </div>
     </figcaption>
   </figure>
