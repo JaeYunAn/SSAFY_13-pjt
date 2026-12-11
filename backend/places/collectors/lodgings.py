@@ -50,12 +50,12 @@ TOUR_FACILITY_WORDS = {
 }
 
 OSM_SOURCE = 'OpenStreetMap'
-# 앞의 서버가 응답하지 않으면 다음 서버에 묻는다.
-OSM_URLS = (
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.openstreetmap.fr/api/interpreter',
-)
+# 어느 프로젝트나 쓸 수 있다고 밝힌 서버. overpass-api.de는 OpenStreetMap을 고치는
+# 작업에 쓰라고 만든 서버라서 많이 부르지 않는다.
+OSM_URL = 'https://overpass.private.coffee/api/interpreter'
 OSM_WAIT_SECONDS = 4
+# 서버가 붐비면 502나 504를 준다. 이만큼씩 기다렸다가 다시 묻는다.
+OSM_RETRY_SECONDS = (20, 40, 80)
 OSM_KINDS = {
     'hotel': HOTEL, 'hostel': HOSTEL, 'guest_house': HOSTEL,
     'apartment': APARTMENT, 'chalet': PENSION,
@@ -97,7 +97,7 @@ NEARBY_TAGS = {
 }
 # 응답을 작게 하려고 좁은 범위부터 찾고, 못 찾은 것만 넓혀서 다시 찾는다.
 NEARBY_METERS = (400, 3000)
-NEARBY_CITIES = 5  # 한 번에 물어볼 도시 수
+NEARBY_CITIES = 3  # 한 번에 물어볼 도시 수
 
 
 class LodgingBook:
@@ -370,10 +370,10 @@ def _digits(value):
 # 해외 숙소와 주변 시설: OpenStreetMap
 
 def _ask_osm(query):
-    for url in OSM_URLS:
-        time.sleep(OSM_WAIT_SECONDS)
+    for seconds in (OSM_WAIT_SECONDS, *OSM_RETRY_SECONDS):
+        time.sleep(seconds)
         try:
-            data = fetch_json(url, {'data': query}, post=True)
+            data = fetch_json(OSM_URL, {'data': query}, post=True)
         except CollectError as error:
             problem = error
             continue

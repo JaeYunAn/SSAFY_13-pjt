@@ -37,7 +37,7 @@ class LodgingTestCase(SimpleTestCase):
         )
         self.book = lodgings.LodgingBook(self.path, places)
         self.logs = []
-        for name, value in (('OSM_WAIT_SECONDS', 0), ('OSM_URLS', ('https://a.kr',))):
+        for name, value in (('OSM_WAIT_SECONDS', 0), ('OSM_RETRY_SECONDS', ())):
             patcher = patch.object(lodgings, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -255,14 +255,12 @@ class WorldTests(LodgingTestCase):
         self.collect({'elements': [self.place(1, 'Hotel')]})
         self.assertEqual(len(self.saved()), 1)
 
-    def test_asks_another_server(self):
-        with patch.object(lodgings, 'OSM_URLS', ('https://a.kr', 'https://b.kr')):
+    def test_waits_and_asks_again(self):
+        with patch.object(lodgings, 'OSM_RETRY_SECONDS', (0, 0)):
             fetch = self.collect(
                 common.CollectError('HTTP 502'), {'elements': [self.place(1, 'Hotel')]}
             )
-        self.assertEqual(
-            [call.args[0] for call in fetch.call_args_list], ['https://a.kr', 'https://b.kr']
-        )
+        self.assertEqual(fetch.call_count, 2)
         self.assertEqual(len(self.saved()), 1)
 
     def test_unfinished_answer_is_not_used(self):
