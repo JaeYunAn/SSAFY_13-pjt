@@ -22,7 +22,7 @@ def collect(book, log, record_path=RECORD_PATH):
     codes = sorted({row['fields']['country_code'] for row in book.destinations})
     record = {'source': SOURCE, 'license': 'CC BY 4.0', 'indicators': {}}
     for field, (code, label) in INDICATORS.items():
-        values = _load(code)
+        values = load_latest(code)
         countries = {c: values[c] for c in codes if c in values}
         record['indicators'][field] = {
             'code': code, 'label': label, 'countries': countries,
@@ -38,7 +38,7 @@ def collect(book, log, record_path=RECORD_PATH):
     record_path.write_text(text + '\n', encoding='utf-8', newline='\n')
 
 
-def _load(code):
+def load_latest(code):
     """나라마다 값이 있는 가장 최근 연도의 지표"""
     data = fetch_json(
         URL.format(code=code), {'format': 'json', 'per_page': 400, 'mrnev': 1}
