@@ -1,0 +1,167 @@
+from django.db import models, transaction
+from rest_framework import serializers
+
+from places.models import Attraction
+
+from .models import Recommendation, Trip
+from .preferences import PreferencesSerializer, StrictIntegerField
+
+# 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
+SCORE_FIELDS = (
+    'purpose', 'start_date', 'end_date', 'people', 'budget', 'transport',
+    'need_water', 'need_toilet', 'need_internet',
+)
+
+
+class TripListSerializer(serializers.ModelSerializer):
+    destination_name = serializers.CharField(
+        source='destination.name', default=None, read_only=True
+    )
+
+    class Meta:
+        model = Trip
+        fields = [
+            'id', 'title', 'destination', 'destination_name',
+            'start_date', 'end_date', 'is_public',
+        ]
+
+
+class TripSerializer(serializers.ModelSerializer):
+    """여행 조건. 설문 답변이 들어 있으므로 본인에게만 보여 준다."""
+
+    serializer_field_mapping = {
+        **serializers.ModelSerializer.serializer_field_mapping,
+        models.PositiveIntegerField: StrictIntegerField,
+        models.PositiveSmallIntegerField: StrictIntegerField,
+    }
+
+    destination_name = serializers.CharField(
+        source='destination.name', default=None, read_only=True
+    )
+    wanted_attractions = serializers.PrimaryKeyRelatedField(
+        many=True, required=False,
+        queryset=Attraction.objects.select_related('destination'),
+    )
+    preferences = PreferencesSerializer(required=False, write_only=True)
+
+    class Meta:
+        model = Trip
+        fields = [
+            'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
+            'transport', 'destination', 'destination_name', 'wanted_attractions',
+            'need_water', 'need_toilet', 'need_internet', 'is_public',
+            'preferences', 'copied_from',
+        ]
+        read_only_fields = ['copied_from']
+        extra_kwargs = {'title': {'required': False}}
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # 답하지 않은 문항은 키가 없어야 하므로 저장한 그대로 보여 준다.
+        data['preferences'] = instance.preferences
+        return data
+
+    def validate(self, attrs):
+        self._check_dates(attrs)
+        self._check_extra_purposes(attrs)
+        if 'destination' in attrs or 'wanted_attractions' in attrs:
+            self._check_city(attrs)
+        return attrs
+
+    def _value(self, attrs, name):
+        """보낸 값. 보내지 않았으면 저장된 값"""
+        return attrs.get(name, getattr(self.instance, name, None))
+
+    def _check_dates(self, attrs):
+        if self._value(attrs, 'end_date') < self._value(attrs, 'start_date'):
+            raise serializers.ValidationError(
+                {'end_date': ['종료일은 시작일보다 빠를 수 없습니다.']}
+            )
+
+    def _check_extra_purposes(self, attrs):
+        preferences = self._value(attrs, 'preferences') or {}
+        if self._value(attrs, 'purpose') in preferences.get('extra_purposes', []):
+            raise serializers.ValidationError({
+                'preferences': {
+                    'extra_purposes': ['대표 목적은 추가 목적으로 고를 수 없습니다.']
+                }
+            })
+
+    def _check_city(self, attrs):
+        """고른 여행지와 관광지의 도시가 같은지 확인한다."""
+        destination = self._value(attrs, 'destination')
+        if 'wanted_attractions' in attrs:
+            attractions = attrs['wanted_attractions']
+        elif self.instance:
+            attractions = list(
+                self.instance.wanted_attractions.select_related('destination')
+            )
+        else:
+            attractions = []
+        cities = {attraction.destination for attraction in attractions}
+        if destination:
+            if cities - {destination}:
+                raise serializers.ValidationError({
+                    'wanted_attractions': [
+                        f'여행지로 고른 {destination.name}의 관광지만 고를 수 있습니다.'
+                    ]
+                })
+        elif len(cities) > 1:
+            raise serializers.ValidationError({
+                'destination': [
+                    '고른 관광지가 여러 도시에 있습니다. 여행할 도시를 하나 골라 주세요.'
+                ]
+            })
+        elif cities:
+            attrs['destination'] = cities.pop()
+
+    @staticmethod
+    def _make_title(trip):
+        return f'{trip.destination or trip.start_date} 여행'
+
+    @transaction.atomic
+    def create(self, validated_data):
+        attractions = validated_data.pop('wanted_attractions', [])
+        trip = Trip(**validated_data)
+        trip.title = trip.title or self._make_title(trip)
+        trip.save()
+        trip.wanted_attractions.set(attractions)
+        return trip
+
+    @transaction.atomic
+    def update(self, trip, validated_data):
+        attractions = validated_data.pop('wanted_attractions', None)
+        before = {name: getattr(trip, name) for name in SCORE_FIELDS}
+        # 회원이 제목을 정하지 않았으면 여행지에 맞춰 다시 만든다.
+        remake_title = (
+            'title' not in validated_data and trip.title == self._make_title(trip)
+        )
+        for name, value in validated_data.items():
+            setattr(trip, name, value)
+        if remake_title:
+            trip.title = self._make_title(trip)
+        trip.save()
+        if attractions is not None:
+            trip.wanted_attractions.set(attractions)
+        if any(getattr(trip, name) != value for name, value in before.items()):
+            trip.recommendations.all().delete()
+        return trip
+
+
+class RecommendationSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(source='destination.name')
+    country_code = serializers.CharField(source='destination.country_code')
+    image_url = serializers.CharField(source='destination.image_url')
+    tags = serializers.JSONField(source='destination.tags')
+    alert_level = serializers.IntegerField(source='destination.alert_level')
+    water = serializers.IntegerField(source='destination.water')
+    toilet = serializers.IntegerField(source='destination.toilet')
+    internet = serializers.IntegerField(source='destination.internet')
+
+    class Meta:
+        model = Recommendation
+        fields = [
+            'rank', 'destination', 'name', 'country_code', 'image_url', 'tags',
+            'alert_level', 'water', 'toilet', 'internet',
+            'score', 'score_detail', 'ai_reason',
+        ]
