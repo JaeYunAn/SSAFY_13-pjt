@@ -122,6 +122,7 @@ class AttractionApiTests(TestCase):
         self.assertEqual(row['name'], '해운대해수욕장')
         self.assertEqual(row['category'], '자연')
         self.assertEqual(row['destination'], self.busan.id)
+        self.assertEqual(row['source'], 'Wikidata')
 
     def test_filters_work_together(self):
         self.assertEqual(
@@ -133,6 +134,7 @@ class AttractionApiTests(TestCase):
         )
         self.assertEqual(self.names(q='오사카'), ['오사카성'])
         self.assertEqual(self.names(q='오사카', category='자연'), [])
+        self.assertEqual(self.names(country='jp', category='문화'), ['오사카성'])
 
     def test_wrong_destination(self):
         for value in ('부산', '-1', '9' * 30):
@@ -183,3 +185,33 @@ class AttractionApiTests(TestCase):
 
     def test_detail_not_found(self):
         self.assertEqual(self.client.get(f'{self.url}9999/').status_code, 404)
+
+    def test_like_endpoints_require_login(self):
+        like_url = f'{self.url}{self.beach.id}/likes/'
+        self.assertEqual(self.client.post(like_url).status_code, 401)
+        self.assertEqual(self.client.delete(like_url).status_code, 401)
+        self.assertEqual(self.client.get('/api/v1/accounts/me/likes/').status_code, 401)
+
+    def test_like_lifecycle_is_scoped_to_the_current_user(self):
+        users = get_user_model().objects
+        me = users.create_user(username='me', nickname='나')
+        other = users.create_user(username='other', nickname='남')
+        AttractionLike.objects.create(user=other, attraction=self.beach)
+        self.client.force_authenticate(me)
+        like_url = f'{self.url}{self.beach.id}/likes/'
+        list_url = '/api/v1/accounts/me/likes/'
+
+        self.assertEqual(self.client.get(list_url).data['count'], 0)
+        for _ in range(2):
+            response = self.client.post(like_url)
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(response.data, {'attraction': self.beach.id, 'liked': True})
+        results = self.client.get(list_url).data['results']
+        self.assertEqual([row['id'] for row in results], [self.beach.id])
+        self.assertIs(self.client.get(f'{self.url}{self.beach.id}/').data['liked'], True)
+
+        self.assertEqual(self.client.delete(like_url).status_code, 204)
+        self.assertEqual(self.client.delete(like_url).status_code, 204)
+        self.assertEqual(self.client.get(list_url).data['count'], 0)
+        self.assertTrue(AttractionLike.objects.filter(user=other, attraction=self.beach).exists())
+        self.assertEqual(self.client.post(f'{self.url}9999/likes/').status_code, 404)

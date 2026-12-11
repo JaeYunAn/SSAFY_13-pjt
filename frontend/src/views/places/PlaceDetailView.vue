@@ -1,7 +1,108 @@
-<script setup>
-import PagePlaceholder from '@/components/PagePlaceholder.vue'
+﻿<script setup>
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import client from '@/api/client'
+import { useAuthStore } from '@/stores/auth'
+import PlacePhoto from './PlacePhoto.vue'
+import './places.css'
+
+const route = useRoute()
+const auth = useAuthStore()
+const place = ref(null)
+const loading = ref(true)
+const error = ref('')
+const actionError = ref('')
+const saving = ref(false)
+const reload = ref(0)
+const endpoint = computed(() => '/attractions/' + encodeURIComponent(route.params.id) + '/')
+const mapUrl = computed(() => {
+  if (!Number.isFinite(place.value?.latitude) || !Number.isFinite(place.value?.longitude)) return ''
+  const coordinates = place.value.latitude + ',' + place.value.longitude
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coordinates)
+})
+
+watch(
+  [endpoint, reload],
+  async ([url], _, onCleanup) => {
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    place.value = null
+    loading.value = true
+    error.value = ''
+    actionError.value = ''
+    try {
+      const { data } = await client.get(url, { signal: controller.signal })
+      place.value = data
+    } catch (err) {
+      if (controller.signal.aborted) return
+      error.value =
+        err.response?.status === 404
+          ? '관광지를 찾을 수 없습니다.'
+          : '관광지를 불러오지 못했습니다.'
+    } finally {
+      if (!controller.signal.aborted) loading.value = false
+    }
+  },
+  { immediate: true },
+)
+
+async function toggleLike() {
+  const current = place.value
+  const url = endpoint.value + 'likes/'
+  saving.value = true
+  actionError.value = ''
+  try {
+    if (current.liked) await client.delete(url)
+    else await client.post(url)
+    if (place.value === current) current.liked = !current.liked
+  } catch {
+    if (place.value === current)
+      actionError.value = '관심 상태를 변경하지 못했습니다. 다시 시도해 주세요.'
+  } finally {
+    saving.value = false
+  }
+}
 </script>
 
 <template>
-  <PagePlaceholder title="관광지 상세" />
+  <section class="places-screen">
+    <RouterLink :to="{ name: 'places' }">← 관광지 목록</RouterLink>
+    <p v-if="loading" role="status">관광지를 불러오는 중입니다.</p>
+    <p v-else-if="error" role="alert">
+      {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
+    </p>
+    <template v-else-if="place">
+      <p class="place-meta">{{ place.destination_name }} · {{ place.category }}</p>
+      <h1>{{ place.name }}</h1>
+      <div class="place-detail">
+        <PlacePhoto :place="place" />
+        <div>
+          <dl>
+            <dt>주소</dt>
+            <dd>{{ place.address?.trim() || '확인 필요' }}</dd>
+            <dt>영업시간</dt>
+            <dd>{{ place.open_hours?.trim() || '확인 필요' }}</dd>
+            <dt>위치</dt>
+            <dd><a v-if="mapUrl" :href="mapUrl">지도에서 보기</a><span v-else>확인 필요</span></dd>
+          </dl>
+          <div class="place-actions">
+            <button
+              v-if="auth.isLoggedIn"
+              type="button"
+              class="primary"
+              :disabled="saving"
+              @click="toggleLike"
+            >
+              {{ saving ? '처리 중' : place.liked ? '관심 취소' : '관심 등록' }}
+            </button>
+            <RouterLink v-else :to="{ name: 'login', query: { redirect: route.fullPath } }"
+              >관심 등록</RouterLink
+            >
+            <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'likes' }">관심 관광지 목록</RouterLink>
+          </div>
+          <p v-if="actionError" role="alert">{{ actionError }}</p>
+        </div>
+      </div>
+    </template>
+  </section>
 </template>

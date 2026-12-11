@@ -26,7 +26,7 @@ class AttractionListSerializer(serializers.ModelSerializer):
         model = Attraction
         fields = [
             'id', 'name', 'category', 'destination', 'destination_name',
-            'address', 'image_url',
+            'address', 'image_url', 'source', 'source_id',
         ]
 
 
