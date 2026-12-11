@@ -16,6 +16,7 @@ AI 기반 맞춤형 여행 추천 및 일정 설계 플랫폼의 설계 문서�
 - **(선택)**: 필수 기능을 만든 뒤 여유가 있을 때 만듭니다.
 - **점선 테두리**: 나중에 만들 기능입니다.
 - **여행지와 관광지**: 여행지는 도시, 관광지는 그 도시 안의 장소입니다.
+- **명세서 번호**: 차트의 F12xx는 12회차 번호입니다. 13회차 번호는 [구현 명세 12번](spec.md#12-13회차-명세서-대응)에서 찾습니다.
 
 ### 모든 차트에 적용하는 규칙
 
@@ -312,7 +313,7 @@ flowchart TD
     left4{"남은 후보가 있나요?"}
     none4[/"결과 없음 안내와<br/>조건 완화 제안"/]
     score4["기본 조건으로 점수 계산"]
-    sort4["점수가 높은 순으로 정렬"]
+    sort4["점수가 높은 순으로 정렬<br/>(같으면 동점 규칙 적용)"]
     five4{"보여 줄 후보가<br/>5곳 이상인가요?"}
     top4["위에서부터 5곳 고르기"]
     few4["있는 만큼 고르고<br/>조건 완화 안내"]
@@ -360,6 +361,7 @@ flowchart TD
 
 - 점수는 정해진 규칙으로 계산하고, AI는 추천 이유만 씁니다. AI가 실패해도 결과는 보여 줍니다.
 - 배점(제안): 여행 목적 35, 예산 25, 시기 20, 교통·동행 15, 위생 5
+- 여행 목적 점수는 그 도시의 관광지 중 고른 목적에 맞는 분류의 비율로 계산합니다. 계산 방법과 동점 규칙은 [구현 명세 5번](spec.md#5-추천-규칙)에 있습니다.
 - 점수에는 기본 조건(Q02~Q06, Q08~Q10)만 씁니다. 추가 목적과 선택 설문(Q13~Q40)은 점수에 더하지 않습니다.
 - 자료가 없거나, 답하지 않았거나, 단순한 선호라는 이유로 여행지를 빼지 않습니다. 필수 조건(Q40)도 공식 자료로 맞지 않음이 확인될 때만 적용합니다.
 - 자료가 없으면 점수를 지어내지 않고 "확인 필요"로 표시합니다.
@@ -564,6 +566,7 @@ flowchart TD
 - 한국은 네이버 지도, 해외는 구글 지도를 씁니다.
 - 중국은 화면에 OpenFreeMap을 쓰고 길찾기는 고덕지도 링크로 엽니다 (제안).
 - 지도를 불러오지 못해도 주소 목록으로 위치를 알 수 있습니다.
+- 네이버·구글 지도 Key를 제때 받지 못하면 OpenFreeMap을 쓸지 팀에서 정합니다 (제안).
 
 ---
 
@@ -582,7 +585,7 @@ flowchart TD
     kind81{"어떤 작업인가요?"}
     ended81{"여행이 끝났나요?"}
     wait81[/"여행을 다녀온 뒤<br/>작성하도록 안내"/]
-    write81[/"글·후기·별점 작성"/]
+    write81[/"글·후기·별점 작성·수정"/]
     valid81{"입력이 올바른가요?"}
     error81[/"입력 오류 안내"/]
     save81[("게시글 저장")]
@@ -626,12 +629,14 @@ flowchart TD
 | 관련 기능 | 커뮤니티 |
 | 이용 상황 | 9번 |
 | 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
-| Vue 페이지 | `/community`, `/community/:id`, `/community/new` |
+| Vue 페이지 | `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` |
 | API | `GET·POST /api/v1/posts/`, `GET·PATCH·DELETE /api/v1/posts/{id}/`, `POST·DELETE /api/v1/posts/{id}/likes/`, `POST /api/v1/posts/{id}/comments/`, `PATCH·DELETE /api/v1/comments/{id}/` |
 | DB 모델 | Post, Comment, PostLike, Trip |
 
 - 글 읽기는 누구나, 쓰기·댓글·좋아요는 로그인한 회원만 할 수 있습니다.
-- 글과 댓글의 수정·삭제는 작성자만 할 수 있습니다.
+- 글과 댓글의 수정·삭제는 작성자만 할 수 있습니다. 글은 글 수정 화면(`/community/:id/edit`)에서 고칩니다.
+- 같은 글에 좋아요를 여러 번 눌러도 한 번만 저장합니다.
+- 시연할 수 있게 예시 글, 댓글, 공개 코스를 fixture로 준비합니다 ([구현 명세 8번](spec.md#8-데이터-수집)).
 - 여행 후기는 여행 종료일이 지난 뒤에 쓸 수 있습니다.
 - 게시글에 여행을 연결해도 설문 답변과 숙소 위치는 보여 주지 않습니다.
 
@@ -932,7 +937,7 @@ flowchart TD
 |---|---|---|
 | 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
 | Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
-| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
+| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
 | API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/` |
 | 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4, 5, 9-1, 10 |
 | 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/schedule` |
@@ -984,7 +989,7 @@ flowchart TD
 | 네이버 지도와 구글 지도의 무료 이용량 | 7 |
 | TourAPI와 여행경보 API의 이용 허락 범위 | 4, 10 |
 | 중국 말고 구글 지도를 쓸 수 없는 나라 | 7 |
-| 사용할 생성형 AI 모델과 사용량 | 4, 5, 9-1 |
+| SSAFY GMS에서 쓸 생성형 AI 모델과 사용량 | 4, 5, 9-1 |
 | 예산을 "크게" 넘는 기준과 추천에서 뺄 여행경보 단계 | 4 |
 | 위생 등 자료가 없는 여행지의 점수 비교와 정렬 | 4 |
 | 치안·의료·숙소·혼잡도·이동 경로 자료의 출처 | 3, 4, 5, 10 |
