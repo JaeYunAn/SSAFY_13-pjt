@@ -1,7 +1,7 @@
 """선택 설문(Trip.preferences) 검사. 규칙은 docs/spec.md 4번에 있다."""
 from rest_framework import serializers
 
-from places.models import Attraction
+from places.models import Attraction, Lodging
 
 ANY = '상관없음'
 
@@ -101,17 +101,14 @@ class PreferencesSerializer(serializers.Serializer):
     neighborhood = _one_of('조용한 지역', '번화가')
 
     # 숙소 수준과 시설
-    lodging_types = _many_of('호텔', '리조트', '게스트하우스·호스텔', '펜션·독채', '아파트형')
+    lodging_types = _many_of(*Lodging.KINDS)
     lodging_grade = _one_of('실속형', '표준형', '고급형')
     lodging_cleanliness = _level()
     room_comfort = _level()
     noise_control = _level()
     value_for_money = _level()
     nightly_lodging_budget = _number(0, allow_null=True)
-    lodging_facilities = _many_of(
-        'wifi', 'breakfast', 'pool', 'gym', 'parking', 'laundry',
-        'climate_control', 'elevator', 'kitchen', 'luggage_storage',
-    )
+    lodging_facilities = _many_of(*Lodging.FACILITIES)
 
     # 위생
     restaurant_hygiene = _level()

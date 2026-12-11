@@ -2,7 +2,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from places.models import Attraction, Destination
+from places.models import Attraction, Destination, Lodging
 
 
 def _choices(names):
@@ -22,6 +22,10 @@ class Trip(models.Model):
     destination = models.ForeignKey(
         Destination, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='trips',
+    )
+    # 고른 숙소. 본인에게만 보여 주고 공개 코스와 복제에는 넣지 않는다.
+    lodging = models.ForeignKey(
+        Lodging, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
     copied_from = models.ForeignKey(
         'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='copies'
@@ -128,3 +132,28 @@ class Recommendation(models.Model):
 
     def __str__(self):
         return f'{self.trip} {self.rank}위 {self.destination}'
+
+
+class LodgingRecommendation(models.Model):
+    """숙소 추천 결과"""
+
+    trip = models.ForeignKey(
+        Trip, on_delete=models.CASCADE, related_name='lodging_recommendations'
+    )
+    lodging = models.ForeignKey(Lodging, on_delete=models.CASCADE, related_name='+')
+    rank = models.PositiveSmallIntegerField('순위')
+    score = models.PositiveSmallIntegerField('점수')
+    # 항목별 점수. 계산할 수 없는 항목은 null이다.
+    score_detail = models.JSONField('항목별 점수')
+    ai_reason = models.TextField('추천 이유')
+
+    class Meta:
+        ordering = ['rank']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['trip', 'lodging'], name='unique_lodging_recommendation'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.trip} {self.rank}위 {self.lodging}'

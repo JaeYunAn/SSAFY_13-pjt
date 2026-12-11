@@ -73,14 +73,14 @@ def is_excluded(trip, destination):
     return cost > trip.budget * OVER_BUDGET_LIMIT
 
 
-def total_score(detail):
+def total_score(detail, max_scores=MAX_SCORES):
     """계산한 항목의 만점 합계를 100점으로 바꾼 점수"""
     known = [name for name, score in detail.items() if score is not None]
     if not known:
         return 0
     return (
         100 * sum(detail[name] for name in known)
-        / sum(MAX_SCORES[name] for name in known)
+        / sum(max_scores[name] for name in known)
     )
 
 
