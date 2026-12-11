@@ -207,7 +207,9 @@ class WorldTests(LodgingTestCase):
     def place(number, name, tourism='hotel', **tags):
         return {
             'type': 'node', 'id': number, 'lat': 34.7, 'lon': 135.5,
-            'tags': {'name': name, 'tourism': tourism, **tags},
+            'tags': {
+                'name': name, 'tourism': tourism, 'website': 'https://a.kr', **tags,
+            },
         }
 
     def collect(self, *answers):
@@ -228,6 +230,7 @@ class WorldTests(LodgingTestCase):
             self.place(1, 'Sea Resort', stars='superior', internet_access='yes'),
             building,
             self.place(3, '닫힌 곳', access='private'),
+            self.place(4, '알 수 없는 곳', website=''),
         ]})
         # 해외 도시만 조회한다.
         self.assertEqual(fetch.call_count, 1)

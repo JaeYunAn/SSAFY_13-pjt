@@ -25,7 +25,7 @@ PER_CITY = 15       # 도시마다 모을 숙소 수
 NEAR_SPOTS = 5      # 이 수만큼 가까운 관광지까지의 평균 거리로 위치를 비교한다.
 
 HOTEL, RESORT, HOSTEL, PENSION, APARTMENT = Lodging.KINDS
-RESORT_WORDS = ('리조트', 'resort')
+RESORT_WORDS = r'리조트|\bresort\b'
 
 # TourAPI 분류 코드의 앞부분 → 숙소 종류. 모텔과 캠핑장은 모으지 않는다.
 TOUR_KINDS = {
@@ -59,6 +59,16 @@ OSM_WAIT_SECONDS = 4
 OSM_KINDS = {
     'hotel': HOTEL, 'hostel': HOSTEL, 'guest_house': HOSTEL,
     'apartment': APARTMENT, 'chalet': PENSION,
+}
+# 이 가운데 하나도 적혀 있지 않으면 기숙사나 상가를 잘못 적은 곳이 많아 모으지 않는다.
+OSM_DETAIL_TAGS = (
+    'website', 'contact:website', 'url', 'phone', 'contact:phone', 'email',
+    'contact:email', 'addr:street', 'addr:full', 'addr:housenumber', 'brand',
+    'stars', 'internet_access', 'rooms',
+)
+# 모은 결과를 보고 뺀 곳
+OSM_EXCLUDED_IDS = {
+    'node/4471082091': 'universal kigyo: 숙소가 아니라 회사',
 }
 CENTER_METERS = 8000  # 도시 중심에서 찾을 반경
 SPOT_METERS = 1500    # 관광지마다 찾을 반경. 관광지가 도심에서 먼 여행지가 있다.
@@ -252,7 +262,7 @@ def _grade_group(grade):
 
 
 def _kind_by_name(kind, name):
-    is_resort = any(word in name.lower() for word in RESORT_WORDS)
+    is_resort = re.search(RESORT_WORDS, name.lower())
     return RESORT if kind == HOTEL and is_resort else kind
 
 
@@ -391,6 +401,9 @@ def _from_osm(element):
     latitude, longitude = _point(element)
     if latitude is None or tags.get('access') in ('no', 'private'):
         return None
+    source_id = f'{element["type"]}/{element["id"]}'
+    if source_id in OSM_EXCLUDED_IDS or not any(map(tags.get, OSM_DETAIL_TAGS)):
+        return None
     name = tags.get('name:ko') or tags.get('name:en') or tags['name']
     street = ' '.join(
         tags[key] for key in ('addr:street', 'addr:housenumber') if tags.get(key)
@@ -409,7 +422,7 @@ def _from_osm(element):
         'price': None, 'capacity': None,
         'facilities': _osm_facilities(tags), 'nearby': {},
         'source': OSM_SOURCE,
-        'source_id': f'{element["type"]}/{element["id"]}',
+        'source_id': source_id,
     }
 
 
