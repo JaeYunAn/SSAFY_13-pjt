@@ -400,11 +400,11 @@ class PublicDataTests(BookTestCase):
 
     def test_hours_are_split_into_lines(self):
         text = '[여름]09:00~18:00[겨울] 09:00- 17:00※ 문의- 매주 월(1일)- 공휴일 10:00 - 12:00'
-        self.assertEqual(public_data._plain_text(text), '\n'.join([
+        self.assertEqual(public_data.plain_text(text), '\n'.join([
             '[여름]09:00~18:00', '[겨울] 09:00- 17:00', '※ 문의- 매주 월(1일)',
             '- 공휴일 10:00 - 12:00',
         ]))
-        self.assertEqual(public_data._plain_text(None), '')
+        self.assertEqual(public_data.plain_text(None), '')
 
     def test_tour_saves_places_when_hours_fail(self):
         self.add_city()

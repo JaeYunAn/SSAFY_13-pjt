@@ -59,6 +59,52 @@ class Attraction(models.Model):
         return self.name
 
 
+class Lodging(models.Model):
+    """숙소. 자료에 없는 값은 비워 두고 화면에 "확인 필요"로 보여 준다."""
+
+    # 설문 Q25의 숙소 유형과 같은 이름을 쓴다.
+    KINDS = ['호텔', '리조트', '게스트하우스·호스텔', '펜션·독채', '아파트형']
+    # 설문 Q33의 시설 코드
+    FACILITIES = [
+        'wifi', 'breakfast', 'pool', 'gym', 'parking', 'laundry',
+        'climate_control', 'elevator', 'kitchen', 'luggage_storage',
+    ]
+
+    destination = models.ForeignKey(
+        Destination, on_delete=models.CASCADE, related_name='lodgings'
+    )
+    name = models.CharField('이름', max_length=200)
+    kind = models.CharField(
+        '종류', max_length=30, choices=[(name, name) for name in KINDS]
+    )
+    address = models.CharField('주소', max_length=300, blank=True)
+    latitude = models.FloatField('위도')
+    longitude = models.FloatField('경도')
+    image_url = models.URLField('사진 주소', max_length=1000, blank=True)
+    grade = models.PositiveSmallIntegerField('등급(별 개수)', null=True, blank=True)
+    # 가장 싼 객실의 비수기 1박 요금과 그 객실의 최대 인원
+    price = models.PositiveIntegerField('1박 참고 요금(원)', null=True, blank=True)
+    capacity = models.PositiveSmallIntegerField('객실 최대 인원', null=True, blank=True)
+    # {"parking": true, "kitchen": false}. 확인되지 않은 시설은 넣지 않는다.
+    facilities = models.JSONField('시설', default=dict, blank=True)
+    # {"transit": 120, "shops": null}. 가장 가까운 곳까지의 직선거리(m)이다.
+    # 3km 안에서 찾지 못했으면 null, 자료가 없으면 넣지 않는다.
+    nearby = models.JSONField('주변 시설까지의 거리', default=dict, blank=True)
+    source = models.CharField('출처', max_length=30)
+    source_id = models.CharField('출처에서 쓰는 번호', max_length=50)
+
+    class Meta:
+        ordering = ['id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['source', 'source_id'], name='unique_lodging_source'
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class AttractionLike(models.Model):
     """관심 관광지"""
 

@@ -8,4 +8,8 @@ urlpatterns = [
     path('trips/', views.TripListView.as_view()),
     path('trips/<int:pk>/', views.TripDetailView.as_view()),
     path('trips/<int:pk>/recommendations/', views.RecommendationView.as_view()),
+    path(
+        'trips/<int:pk>/lodging-recommendations/',
+        views.LodgingRecommendationView.as_view(),
+    ),
 ]

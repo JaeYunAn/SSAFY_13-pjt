@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import AttractionPicker from './AttractionPicker.vue'
 import SurveyQuestion from './SurveyQuestion.vue'
+import { needsLodging, nextStep } from './steps'
 import { ANY, CARDS, LODGING_STATUS, NEEDS, PURPOSES, TRANSPORTS, many, one } from './survey'
 import './trips.css'
 
@@ -84,6 +85,12 @@ const guessedCity = computed(() =>
 )
 const cityIsDecided = computed(() => Boolean(destination.value || guessedCity.value))
 const isLodged = computed(() => preferences.value.lodging_status === '정했어요')
+const submitText = computed(() => {
+  if (saving.value) return '저장하는 중'
+  if (!cityIsDecided.value) return '여행지 추천받기'
+  const toLodging = needsLodging(form.start_date, form.end_date, preferences.value)
+  return toLodging ? '숙소 추천받기' : '일정 작성하기'
+})
 
 function setPreference(key, value) {
   if (value === undefined) delete preferences.value[key]
@@ -283,10 +290,7 @@ async function save() {
       ? await client.patch(`/trips/${tripId.value}/`, makeRequest())
       : await client.post('/trips/', makeRequest())
     localStorage.removeItem(DRAFT_KEY)
-    await router.push({
-      name: data.destination ? 'trip-schedule' : 'trip-recommend',
-      params: { id: data.id },
-    })
+    await router.push(nextStep(data))
   } catch (error) {
     const found = error.response?.status === 400 ? error.response.data : null
     await showErrors(found ?? { save: '저장하지 못했습니다. 다시 시도해 주세요.' })
@@ -477,9 +481,7 @@ async function save() {
       <p v-if="errorOf('save')" class="error" role="alert">{{ errorOf('save') }}</p>
       <div class="actions">
         <button v-if="!tripId" type="button" @click="saveDraftNow">임시 저장</button>
-        <button class="primary" :disabled="saving">
-          {{ saving ? '저장하는 중' : cityIsDecided ? '일정 작성하기' : '여행지 추천받기' }}
-        </button>
+        <button class="primary" :disabled="saving">{{ submitText }}</button>
       </div>
     </form>
   </section>

@@ -192,6 +192,9 @@
   border: 1px solid var(--trip-line);
   border-radius: 0.5rem;
 }
+.trip-page .result.chosen {
+  border: 2px solid var(--trip-blue);
+}
 .trip-page .rank {
   font-size: 1.5rem;
   font-weight: bold;

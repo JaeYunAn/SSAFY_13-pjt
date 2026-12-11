@@ -84,12 +84,12 @@
 | places | Destination | `name`(100), `country_code`(2), `latitude`, `longitude`, `image_url`(빈 값 가능), `alert_level`(정수, NULL 가능), `daily_cost`(정수, NULL 가능), `best_months`(JSON), `tags`(JSON), `water`, `toilet`, `internet`(정수, NULL 가능) |
 | places | Attraction | `destination`, `name`(200), `category`(30), `address`(300), `latitude`, `longitude`, `open_hours`(긴 글), `image_url`, `source` + `source_id`(함께 UNIQUE) |
 | places | AttractionLike | `user` + `attraction`(함께 UNIQUE), `created_at` |
-| places | Lodging (만들 예정) | `destination`, `name`(200), `kind`(30), `address`(300), `latitude`, `longitude`, `image_url`(빈 값 가능), `grade`(별 개수, NULL 가능), `price`(1박 참고 요금, NULL 가능), `facilities`(JSON), `nearby`(JSON, 가까운 정류장·식당·편의점·병원까지의 직선거리), `source` + `source_id`(함께 UNIQUE) |
-| trips | Trip | `user`, `destination`(NULL 가능), `lodging`(고른 숙소, NULL 가능. 만들 예정), `copied_from`(복제한 원본 Trip, NULL 가능), `title`(100), `purpose`(20), `start_date`, `end_date`, `people`, `budget`(NULL 가능), `transport`(20), `need_water`, `need_toilet`, `need_internet`(0~2), `is_public`, **`preferences`(JSON, 기본값 `{}`)** |
+| places | Lodging | `destination`, `name`(200), `kind`(30), `address`(300), `latitude`, `longitude`, `image_url`(빈 값 가능), `grade`(별 개수, NULL 가능), `price`(1박 참고 요금, NULL 가능), `capacity`(그 객실의 최대 인원, NULL 가능), `facilities`(JSON), `nearby`(JSON, 가까운 정류장·식당·편의점·병원까지의 직선거리), `source` + `source_id`(함께 UNIQUE) |
+| trips | Trip | `user`, `destination`(NULL 가능), `lodging`(고른 숙소, NULL 가능), `copied_from`(복제한 원본 Trip, NULL 가능), `title`(100), `purpose`(20), `start_date`, `end_date`, `people`, `budget`(NULL 가능), `transport`(20), `need_water`, `need_toilet`, `need_internet`(0~2), `is_public`, **`preferences`(JSON, 기본값 `{}`)** |
 | trips | TripAttraction | `trip` + `attraction`(함께 UNIQUE) |
 | trips | ScheduleItem | `trip`, `attraction`(NULL 가능), `title`(100), `date`, `start_time`, `end_time`, `cost`, `is_fixed` |
 | trips | Recommendation | `trip` + `destination`(함께 UNIQUE), `rank`, `score`(정수), `score_detail`(JSON), `ai_reason`(긴 글) |
-| trips | LodgingRecommendation (만들 예정) | `trip` + `lodging`(함께 UNIQUE), `rank`, `score`(정수), `score_detail`(JSON), `ai_reason`(긴 글) |
+| trips | LodgingRecommendation | `trip` + `lodging`(함께 UNIQUE), `rank`, `score`(정수), `score_detail`(JSON), `ai_reason`(긴 글) |
 | community | Post | `user`, `trip`(NULL 가능), `category`(10), `title`(100), `content`, `rating`(NULL 가능), `created_at` |
 | community | Comment | `post`, `user`, `content`, `created_at` |
 | community | PostLike | `user` + `post`(함께 UNIQUE) |
@@ -99,6 +99,8 @@
 - 가고 싶은 관광지는 `TripAttraction`, 이미 정한 일정은 `ScheduleItem.is_fixed = True`로 저장합니다.
 - 면허·흡연·음주와 민감정보는 회원에게만 저장하고 `preferences`에 복사하지 않습니다.
 - Lodging의 `kind`는 Q25의 숙소 종류와 같고, `facilities`의 이름은 Q33의 시설 코드와 같습니다. 자료에 없는 값은 넣지 않으며 "확인 필요"라는 뜻입니다.
+- `nearby`는 `{"transit": 120, "restaurants": 60, "shops": null, "medical": 350}`처럼 가장 가까운 곳까지의 직선거리(m)입니다. 3km 안에서 찾지 못했으면 `null`이고, 그 도시의 자료가 없으면 넣지 않습니다.
+- `price`는 가장 싼 객실의 비수기 주중 요금입니다.
 - 고른 숙소(`Trip.lodging`)는 본인 여행에서만 보여 줍니다. 공개 코스, 게시글, 코스 복제에는 넣지 않습니다.
 - 앞으로 모을 추가 자료(치안 등)의 모델은 출처를 확인한 뒤 설계합니다.
 
@@ -249,7 +251,7 @@ API 17(여행 생성), 19(조회), 20(수정)에 함께 적용합니다.
 
 이 기준으로 같은 데이터를 계산하면 1등 동점이 많아도 4곳입니다.
 
-### 숙소 추천 (제안)
+### 숙소 추천
 
 2026-12-11에 추가하기로 정했습니다. 여행지를 고르면 그 도시의 숙소 5곳을 추천하고, 고른 숙소를 일정의 거점으로 씁니다. 예약과 결제는 만들지 않습니다.
 
@@ -262,19 +264,21 @@ API 17(여행 생성), 19(조회), 20(수정)에 함께 적용합니다.
 
 | 항목 | 배점 | 문항 | 계산 방법 |
 |---|---|---|---|
-| 위치 | 45 | Q17, Q19~Q23 | 중요하다고 고른 곳(도심, 관광지, 정류장, 식당, 편의점·마트, 병원·약국)까지의 직선거리. 1km 안이면 만점, 3km부터 0점, 그 사이는 비례. 중요도가 클수록 많이 반영. 고른 곳이 없으면 관광지까지의 거리로 계산 |
+| 위치 | 45 | Q17, Q19~Q23 | 중요하다고 고른 곳(도심, 관광지, 정류장, 식당, 편의점·마트, 병원·약국)까지의 직선거리. 1km 안이면 만점, 3km부터 0점, 그 사이는 비례. 중요도가 클수록 많이 반영. 고른 곳이 없거나 자료가 하나도 없으면 관광지까지의 거리로 계산 |
 | 종류·등급 | 20 | Q25, Q26 | 고른 종류와 등급에 맞으면 만점. 둘 다 골랐으면 반씩 나눔. 실속형은 1~2성, 표준형은 3성, 고급형은 4~5성 |
-| 시설 | 20 | Q33 | 고른 시설 가운데 있다고 확인된 시설의 비율 |
+| 시설 | 20 | Q33 | 고른 시설 가운데 있는지 없는지 확인된 것만으로 구한 비율. 하나도 확인되지 않았으면 `null` |
 | 가격 | 15 | Q31 | 전체 일행의 1박 참고 요금이 희망 예산 안이면 만점, 예산의 1.5배에서 0점이 되도록 비례 감점 |
 | 합계 | 100 |  |  |
 
 - 관광지까지의 거리는 가고 싶은 관광지(Q07)의 평균 거리입니다. 고르지 않았으면 가까운 관광지 5곳의 평균을 씁니다.
 - 답하지 않았거나 자료가 없는 항목은 `null`로 두고 남은 항목을 100점으로 바꿉니다 (11번의 2와 같음).
-- 점수가 같으면 `null`이 적은 곳, 관광지와 가까운 곳, 이름 순서로 정합니다.
+- 점수가 같으면 `null`이 적은 곳, 고른 시설이 더 많이 확인된 곳, 관광지와 가까운 곳, 이름 순서로 정합니다.
+- 일행이 여러 명이면 객실 최대 인원으로 나눠 필요한 객실 수를 구합니다. 최대 인원을 모르면 2명으로 봅니다.
+- 제주, 오키나와, 발리는 넓은 섬이라 여행지 좌표가 도심이 아닙니다. 도심까지의 거리를 재지 않고 "확인 필요"로 보여 줍니다.
 - 치안(Q14~Q16), 주변 환경(Q24), 청결·쾌적함·방음·만족도(Q27~Q30)는 자료를 찾지 못했습니다. 점수에 넣지 않고 "확인 필요"로 보여 줍니다.
-- 필수 조건(Q40)은 맞지 않는 것이 공식 자료로 확인된 숙소에만 적용해 뺍니다.
+- 필수 조건(Q40)은 맞지 않는 것이 공식 자료로 확인된 숙소에만 적용해 뺍니다. 지금은 확인할 수 있는 공식 자료가 없어서 빼지 않고 "확인 필요"로 보여 줍니다.
 - 화면에는 "직선거리", "참고 요금"이라고 적습니다. 걷는 시간이나 실제 요금처럼 보이지 않게 합니다.
-- 여행지를 바꾸면 고른 숙소와 저장한 숙소 추천 결과를 지웁니다.
+- 여행지를 바꾸면 고른 숙소와 저장한 숙소 추천 결과를 지웁니다. 인원, 선택 설문, 가고 싶은 관광지를 바꾸면 추천 결과만 지웁니다. 숙소를 따로 정했다고(Q13) 답하면 고른 숙소도 지웁니다.
 
 ### 설문을 쓰는 곳
 
@@ -358,7 +362,7 @@ API 17(여행 생성), 19(조회), 20(수정)에 함께 적용합니다.
 | 해외 관광지 (검토 중) | 전 세계 관광지 이름(한국어), 좌표, 사진 | Wikidata | SPARQL 조회 후 fixture 저장 | 무료. 데이터는 CC0, 사진은 장마다 조건이 달라 출처 표시 | 탐색, 상세, 일정 |
 | 세계유산 (검토 중) | 세계유산 이름, 나라, 설명, 좌표 | UNESCO World Heritage List | 공개 데이터 API 호출 | 무료. CC BY-SA 4.0, 출처 표시 | 탐색, 추천 |
 | 국내 숙소 | 숙소 이름, 주소, 좌표, 사진, 종류, 일부 시설과 참고 요금 | 한국관광공사 TourAPI (공공데이터포털) | REST API 호출 후 fixture 저장 | 무료. 국내 관광지와 같음 | 숙소 추천, 일정 |
-| 해외 숙소·주변 시설 (검토 중) | 숙소 이름, 좌표, 종류, 일부 시설과 등급. 정류장, 식당, 편의점, 병원 위치 | OpenStreetMap | Overpass API 조회 후 fixture 저장 | 무료. ODbL, "© OpenStreetMap contributors" 표시 | 숙소 추천, 일정 |
+| 해외 숙소·주변 시설 | 숙소 이름, 좌표, 종류, 일부 시설과 등급. 정류장, 식당, 편의점, 병원 위치 | OpenStreetMap | Overpass API 조회 후 fixture 저장 | 무료. ODbL, "© OpenStreetMap contributors" 표시 | 숙소 추천, 일정 |
 | 물·화장실·인터넷 | 나라별 안전한 물, 위생 시설, 인터넷 이용 비율 | World Bank Open Data | REST API 호출 | 무료. CC BY 4.0, 출처 표시 | 추천(위생) |
 | 여행경보 | 나라별 여행경보 단계 | 외교부 (공공데이터포털) | REST API 호출 후 fixture 저장 | 무료. 이용허락범위 제한 없음 | 추천(제외) |
 | 여행 경비·좋은 시기 | 여행지별 하루 경비, 여행하기 좋은 달 | 출처 조사 중 (작업 1.4). 후보는 11번의 3 | 확정 후 작성 | 확인 예정 | 추천(예산·시기) |
@@ -374,22 +378,25 @@ API 17(여행 생성), 19(조회), 20(수정)에 함께 적용합니다.
 - **영업시간**: TourAPI의 글을 그대로 저장합니다. Wikidata에서 모은 관광지도 TourAPI에 이름과 위치가 같은 곳이 있으면 채웁니다. 없으면 "확인 필요"입니다.
 - **여행경보**: 나라 전체에 내려진 단계를 씁니다. 일부 지역에만 내려졌으면 `places/data/alert_checks.json`에 적어 둔 도시만 채웁니다. 외교부 자료가 그때와 달라지거나 자료에 없는 나라는 비워 두고 "확인 필요"로 표시합니다.
 
-### 숙소를 모으는 기준 (제안)
+### 숙소를 모으는 기준
 
 - 국내와 해외 모두 도시마다 15곳까지 모읍니다. 국내는 숙소마다 상세 정보를 두 번 더 불러야 해서, 30개 도시를 하루 1,000번 안에 모으기 위해서입니다.
+- 종류와 등급이 고르게, 관광지와 가깝고 사진이나 시설 자료가 있는 곳부터 고릅니다. 모텔과 캠핑장은 모으지 않습니다.
+- 국내 참고 요금은 가장 싼 객실의 비수기 주중 요금입니다. 무료인지 알 수 없는 인터넷은 무료 Wi-Fi로 치지 않습니다.
 - 해외 숙소는 한국어 이름이 거의 없어서 영어나 현지 이름을 그대로 보여 줍니다.
 - Overpass API는 응답하지 않을 때가 있습니다. 서비스에서 바로 부르지 않고 미리 모아 `places/fixtures/`에 저장합니다.
+- `overpass-api.de`는 OpenStreetMap을 고치는 작업에 쓰는 서버라 많이 조회하지 않습니다. 어느 프로젝트나 쓸 수 있는 `overpass.private.coffee`를 씁니다.
 
-2026-12-11에 몇 도시를 조회한 결과입니다. 국내는 도시 중심에서 20km, 해외는 8km 안입니다.
+2026-12-11에 모은 결과는 숙소 1,254곳입니다. 여행지 86곳에 모두 있습니다.
 
-| 도시 | 숙소 수 | 확인한 것 |
+| 구분 | 숙소 | 자료가 있는 숙소 |
 |---|---|---|
-| 부산 | 133곳 | 사진 있는 곳 100곳. 주차·취사·객실 정보는 일부만 있음 |
-| 단양 | 13곳 | 사진 있는 곳 9곳 |
-| 서울 | 399곳 |  |
-| 시안 | 245곳 | 등급이 있는 곳 1곳, 요금 없음 |
-| 리스본 | 687곳 | 등급이 있는 곳 176곳, 요금 없음 |
-| 파리 | 2,130곳 | 등급이 있는 곳 976곳, 요금 없음 |
+| 국내 30개 도시 | 414곳 | 사진 314곳, 참고 요금 131곳, 시설 261곳. 등급 자료는 없음 |
+| 해외 56개 도시 | 840곳 | 등급 322곳, 시설 572곳, 사진 14곳. 요금 자료는 없음 |
+
+- 속초, 부여, 진주, 단양, 남원, 파주는 자료가 적어 15곳보다 적습니다.
+- 국내 숙소의 주차, 취사, 부대시설은 109곳만 채웠습니다. TourAPI의 하루 호출 수를 다 써서, 다음 날 `python manage.py collect_lodgings korea`를 다시 실행하면 이어서 채웁니다.
+- 정류장, 식당, 편의점, 병원까지의 거리는 아직 없습니다. 2026-12-11에는 조회 서버가 고장 나 있었습니다. 서버가 고쳐지면 `python manage.py collect_lodgings nearby`로 채웁니다.
 
 ### 커뮤니티 예시 데이터 (F34)
 
@@ -785,7 +792,7 @@ Refresh 토큰을 사용할 수 없게 한다
 없음
 
 [응답]
-200 { "id": 7, "purpose": "휴식", "destination": 3, "lodging": null, "is_public": false }
+200 { "id": 7, "purpose": "휴식", "destination": 3, "lodging": null, "lodging_name": null, "is_public": false }
 403 내 여행이 아님 / 404 여행 없음
 ```
 
@@ -857,7 +864,7 @@ Refresh 토큰을 사용할 수 없게 한다
 
 `POST /api/v1/trips/{id}/lodging-recommendations/` · 로그인 필요
 
-고른 여행지의 숙소 점수를 계산해 5위까지 AI 추천 이유와 함께 저장한다. 계산하지 못한 점수는 `null`로 둔다
+고른 여행지의 숙소 점수를 계산해 5위까지 AI 추천 이유와 함께 저장한다. 계산하지 못한 점수는 `null`로 둔다. `rooms`는 일행에게 필요한 객실 수, `total_price`는 일행 전체의 1박 참고 요금이다. `distances`는 직선거리(m)이며, 3km 안에서 찾지 못했으면 `null`이고 모르면 넣지 않는다
 
 ```text
 [요청]
@@ -865,11 +872,13 @@ Refresh 토큰을 사용할 수 없게 한다
 
 [응답]
 201 [ { "rank": 1, "lodging": 52, "name": "숙소 이름", "kind": "호텔", "grade": null,
-  "price": null, "facilities": { "parking": true }, "image_url": "...", "source": "TourAPI", "score": 82,
+  "address": "...", "price": null, "rooms": 1, "total_price": null, "facilities": { "parking": true },
+  "distances": { "city_center": 1200, "attractions_nearby": 800, "transit_nearby": null },
+  "image_url": "...", "source": "TourAPI", "source_id": "...", "score": 82,
   "score_detail": { "location": 40, "kind": 20, "facilities": 10, "price": null },
   "ai_reason": "..." }, ... ]
 200 [ ] (그 도시의 숙소 자료가 없을 때)
-400 여행지를 먼저 선택해야 함 / 403 내 여행이 아님 / 404 여행 없음
+400 { "detail": "여행지를 먼저 골라 주세요." } / 403 내 여행이 아님 / 404 여행 없음
 ```
 
 #### 44. 숙소 추천 결과 조회 API
@@ -1208,8 +1217,8 @@ Refresh 토큰을 사용할 수 없게 한다
 | 15 | 홈의 "인기 여행지" 기준 | 관심 등록이 많은 관광지가 있는 도시 순서 |
 | 16 | 사용할 생성형 AI의 모델과 주소 | SSAFY GMS의 `gpt-6-luna`를 씀. 키는 `AI_API_KEY`, 주소는 `https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions`. 2026-12-11에 호출되는 것을 확인함. 호출하는 함수 하나로 분리 |
 | 17 | 지도 Key를 제때 받지 못할 때 | 지도 연동을 시작하는 날(간트차트 3.3)까지 Key가 없으면 Key 없이 쓰는 OpenFreeMap을 쓸지 팀에서 정함. 새 패키지가 필요하므로 묻고 설치 |
-| 18 | 숙소 점수의 배점과 계산 방법 | [5번](#5-추천-규칙)의 "숙소 추천". 위치 45, 종류·등급 20, 시설 20, 가격 15 |
-| 19 | 해외 숙소와 주변 시설(정류장, 식당, 편의점, 병원)의 출처 | OpenStreetMap. 숙소는 자료가 있는 것을 확인함. 주변 시설은 확인 필요이며, 구하지 못하면 관광지와 도심까지의 거리만 계산 |
+| 18 | 숙소 점수의 배점과 계산 방법 | [5번](#5-추천-규칙)의 "숙소 추천". 위치 45, 종류·등급 20, 시설 20, 가격 15. 이대로 구현함 |
+| 19 | 해외 숙소와 주변 시설(정류장, 식당, 편의점, 병원)의 출처 | OpenStreetMap. 숙소는 모음. 주변 시설은 조회 서버를 쓸 수 없어 아직 못 모았고, 그동안 관광지와 도심까지의 거리만 계산 |
 
 ---
 
@@ -1219,9 +1228,9 @@ Refresh 토큰을 사용할 수 없게 한다
 
 | 명세서 번호 | 강사님 지시사항 | 우리 계획 | 간트차트 | 상태 |
 |---|---|---|---|---|
-| F1301 | 1. 추천 기능 | F14~F18, F35~F37, API 17~23, 43~44, 추천 규칙(5번) | 2.5, 2.9, 3.4, 3.7 | 여행지 추천은 완료. 예산·시기 점수는 자료를 구하면 넣음. 숙소 추천은 시작 전 |
+| F1301 | 1. 추천 기능 | F14~F18, F35~F37, API 17~23, 43~44, 추천 규칙(5번) | 2.5, 2.9, 3.4, 3.7 | 여행지 추천은 완료. 예산·시기 점수는 자료를 구하면 넣음. 숙소 추천은 구현함 |
 | F1303, NF1304 | 2. 커뮤니티 기능 | F27~F32, F34, API 30~42. 관련 페이지 6개 | 2.7, 2.8, 3.6 | 시작 전 |
-| F1304 | 3. RESTful | NF01, API 44개(10번) | API를 만드는 모든 작업 | 44개 중 23개를 만듦 |
+| F1304 | 3. RESTful | NF01, API 44개(10번) | API를 만드는 모든 작업 | 44개 중 25개를 만듦 |
 | F1302 | 4. API 활용 | 데이터 수집, 생성형 AI, 지도 | 1.7, 2.4, 2.6, 3.3 | 데이터 수집과 추천 이유 AI는 완료. 일정 AI와 지도는 Key를 받았고 구현 전 |
 | NF1301 |  | NF08, 협업 규칙(`README.md`) | 4.4, 4.5 | 진행 중 |
 | NF1302 |  | NF03, 보안(7번) | 1.7 | `.env` 설정 완료 |

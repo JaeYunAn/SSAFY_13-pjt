@@ -3,7 +3,8 @@ from rest_framework import serializers
 
 from places.models import Attraction
 
-from .models import Recommendation, Trip
+from .lodging_scoring import room_count, total_price
+from .models import LodgingRecommendation, Recommendation, Trip
 from .preferences import PreferencesSerializer, StrictIntegerField
 
 # 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
@@ -11,6 +12,8 @@ SCORE_FIELDS = (
     'purpose', 'start_date', 'end_date', 'people', 'budget', 'transport',
     'need_water', 'need_toilet', 'need_internet',
 )
+# 이 조건이나 가고 싶은 관광지가 바뀌면 숙소 추천 결과가 맞지 않게 된다.
+LODGING_SCORE_FIELDS = ('destination', 'people', 'preferences')
 
 
 class TripListSerializer(serializers.ModelSerializer):
@@ -38,6 +41,9 @@ class TripSerializer(serializers.ModelSerializer):
     destination_name = serializers.CharField(
         source='destination.name', default=None, read_only=True
     )
+    lodging_name = serializers.CharField(
+        source='lodging.name', default=None, read_only=True
+    )
     wanted_attractions = serializers.PrimaryKeyRelatedField(
         many=True, required=False,
         queryset=Attraction.objects.select_related('destination'),
@@ -48,7 +54,8 @@ class TripSerializer(serializers.ModelSerializer):
         model = Trip
         fields = [
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
-            'transport', 'destination', 'destination_name', 'wanted_attractions',
+            'transport', 'destination', 'destination_name', 'lodging', 'lodging_name',
+            'wanted_attractions',
             'need_water', 'need_toilet', 'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
@@ -66,6 +73,8 @@ class TripSerializer(serializers.ModelSerializer):
         self._check_extra_purposes(attrs)
         if 'destination' in attrs or 'wanted_attractions' in attrs:
             self._check_city(attrs)
+        if attrs.get('lodging'):
+            self._check_lodging(attrs)
         return attrs
 
     def _value(self, attrs, name):
@@ -115,6 +124,12 @@ class TripSerializer(serializers.ModelSerializer):
         elif cities:
             attrs['destination'] = cities.pop()
 
+    def _check_lodging(self, attrs):
+        if attrs['lodging'].destination != self._value(attrs, 'destination'):
+            raise serializers.ValidationError(
+                {'lodging': ['여행지에 있는 숙소를 골라 주세요.']}
+            )
+
     @staticmethod
     def _make_title(trip):
         return f'{trip.destination or trip.start_date} 여행'
@@ -131,7 +146,10 @@ class TripSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def update(self, trip, validated_data):
         attractions = validated_data.pop('wanted_attractions', None)
-        before = {name: getattr(trip, name) for name in SCORE_FIELDS}
+        before = {
+            name: getattr(trip, name) for name in (*SCORE_FIELDS, *LODGING_SCORE_FIELDS)
+        }
+        before_attractions = set(trip.wanted_attractions.all())
         # 회원이 제목을 정하지 않았으면 여행지에 맞춰 다시 만든다.
         remake_title = (
             'title' not in validated_data and trip.title == self._make_title(trip)
@@ -140,11 +158,24 @@ class TripSerializer(serializers.ModelSerializer):
             setattr(trip, name, value)
         if remake_title:
             trip.title = self._make_title(trip)
+
+        changed = {name for name, value in before.items() if getattr(trip, name) != value}
+        # 도시를 바꿨거나 회원이 숙소를 따로 정했으면 골라 둔 숙소를 지운다.
+        found_own = (
+            'preferences' in changed
+            and trip.preferences.get('lodging_status') == '정했어요'
+        )
+        if 'lodging' not in validated_data and ('destination' in changed or found_own):
+            trip.lodging = None
         trip.save()
         if attractions is not None:
             trip.wanted_attractions.set(attractions)
-        if any(getattr(trip, name) != value for name, value in before.items()):
+            if set(attractions) != before_attractions:
+                changed.add('wanted_attractions')
+        if changed & set(SCORE_FIELDS):
             trip.recommendations.all().delete()
+        if changed & {*LODGING_SCORE_FIELDS, 'wanted_attractions'}:
+            trip.lodging_recommendations.all().delete()
         return trip
 
 
@@ -165,3 +196,38 @@ class RecommendationSerializer(serializers.ModelSerializer):
             'alert_level', 'water', 'toilet', 'internet',
             'score', 'score_detail', 'ai_reason',
         ]
+
+
+class LodgingRecommendationSerializer(serializers.ModelSerializer):
+    """추천한 숙소. context에 trip과 distances(거리를 재는 Distances)가 필요하다."""
+
+    name = serializers.CharField(source='lodging.name')
+    kind = serializers.CharField(source='lodging.kind')
+    address = serializers.CharField(source='lodging.address')
+    grade = serializers.IntegerField(source='lodging.grade')
+    price = serializers.IntegerField(source='lodging.price')
+    rooms = serializers.SerializerMethodField()
+    total_price = serializers.SerializerMethodField()
+    facilities = serializers.JSONField(source='lodging.facilities')
+    distances = serializers.SerializerMethodField()
+    image_url = serializers.CharField(source='lodging.image_url')
+    source = serializers.CharField(source='lodging.source')
+    source_id = serializers.CharField(source='lodging.source_id')
+
+    class Meta:
+        model = LodgingRecommendation
+        fields = [
+            'rank', 'lodging', 'name', 'kind', 'address', 'grade',
+            'price', 'rooms', 'total_price', 'facilities', 'distances',
+            'image_url', 'source', 'source_id',
+            'score', 'score_detail', 'ai_reason',
+        ]
+
+    def get_rooms(self, row):
+        return room_count(self.context['trip'], row.lodging)
+
+    def get_total_price(self, row):
+        return total_price(self.context['trip'], row.lodging)
+
+    def get_distances(self, row):
+        return self.context['distances'].measure(row.lodging)

@@ -91,19 +91,30 @@ def _unknown_scores(trip, result):
 def _ask_ai(trip, results):
     records = json.loads(RECORD_PATH.read_text(encoding='utf-8'))['indicators']
     destinations = [_describe_result(trip, result, records) for result in results]
-    answer = ai.ask(PROMPT % tuple(
-        json.dumps(value, ensure_ascii=False, indent=1)
-        for value in (_describe_trip(trip), destinations)
-    ))
+    return ask_reasons(
+        fill_prompt(PROMPT, _describe_trip(trip), destinations),
+        [result['destination'].pk for result in results],
+    )
+
+
+def fill_prompt(prompt, *values):
+    """AI에 보낼 글의 %s 자리에 JSON을 넣는다."""
+    return prompt % tuple(
+        json.dumps(value, ensure_ascii=False, indent=1) for value in values
+    )
+
+
+def ask_reasons(prompt, pks):
+    """AI가 쓴 이유를 번호 → 이유로 돌려준다."""
+    answer = ai.ask(prompt)
     written = answer.get('reasons') if isinstance(answer, dict) else None
     if not isinstance(written, dict):
         raise ai.AiError('AI 응답에 추천 이유가 없습니다.')
 
     reasons = {}
-    for result in results:
-        pk = result['destination'].pk
+    for pk in pks:
         reason = written.get(str(pk))
-        # 이상한 답은 버린다. 그 여행지에는 기본 문구가 남는다.
+        # 이상한 답은 버린다. 그 번호에는 기본 문구가 남는다.
         if isinstance(reason, str) and 0 < len(reason.strip()) <= MAX_REASON_LENGTH:
             reasons[pk] = ' '.join(reason.split())
     return reasons

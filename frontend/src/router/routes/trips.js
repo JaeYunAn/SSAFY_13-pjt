@@ -18,6 +18,12 @@ export default [
     meta: { requiresAuth: true },
   },
   {
+    path: '/trips/:id/lodging',
+    name: 'trip-lodging',
+    component: () => import('@/views/trips/TripLodgingView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/trips/:id/schedule',
     name: 'trip-schedule',
     component: () => import('@/views/trips/TripScheduleView.vue'),

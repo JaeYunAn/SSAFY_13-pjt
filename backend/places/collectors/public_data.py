@@ -102,7 +102,7 @@ def collect_tour(book, log):
     can_load_hours = True
     for index, city in enumerate(cities, 1):
         name = city['fields']['name']
-        rows = _load_city(key, name)
+        rows = load_city(key, name)
         _add_attractions(book, city, rows, counts)
         log(f'[{index}/{len(cities)}] {name}: {len(rows)}곳에서 고름')
         if can_load_hours:
@@ -124,7 +124,7 @@ def collect_alerts(book, log, check_path=ALERT_CHECK_PATH):
     key = get_public_data_key()
     alerts = {}
     for row in _load_alerts(key):
-        level = _number(row.get('alarm_lvl'))
+        level = to_number(row.get('alarm_lvl'))
         if row.get('country_iso_alp2') and level is not None:
             alerts.setdefault(row['country_iso_alp2'], []).append(
                 [int(level), row.get('region_ty') or '', (row.get('remark') or '').strip()]
@@ -151,8 +151,8 @@ def collect_alerts(book, log, check_path=ALERT_CHECK_PATH):
         log('단계를 정하지 못해 "확인 필요"로 둔 여행지: ' + ', '.join(unknown))
 
 
-def _load_city(key, name):
-    """도시의 행정구역에 있는 장소를 모두 받는다."""
+def load_city(key, name, **filters):
+    """도시의 행정구역에 있는 장소를 모두 받는다. filters로 종류를 정할 수 있다."""
     if name not in TOUR_AREAS:
         raise CollectError(f'places/collectors/cities.py의 TOUR_AREAS에 {name}이 없습니다.')
     others = {
@@ -165,11 +165,11 @@ def _load_city(key, name):
         while True:
             params = {
                 'lDongRegnCd': code[:2], 'arrange': 'R',
-                'numOfRows': TOUR_PAGE_SIZE, 'pageNo': page,
+                'numOfRows': TOUR_PAGE_SIZE, 'pageNo': page, **filters,
             }
             if code[2:]:
                 params['lDongSignguCd'] = code[2:]
-            found = _load_tour(key, 'areaBasedList2', params)
+            found = load_tour(key, 'areaBasedList2', params)
             rows += found
             if len(found) < TOUR_PAGE_SIZE:
                 break
@@ -203,7 +203,7 @@ def _add_attractions(book, city, rows, counts):
             if need <= 0:
                 break
             row = place['row']
-            latitude, longitude = _number(row.get('mapy')), _number(row.get('mapx'))
+            latitude, longitude = to_number(row.get('mapy')), to_number(row.get('mapx'))
             if book.has_similar(row['title'], latitude, longitude):
                 counts['중복'] += 1
                 continue
@@ -248,7 +248,7 @@ def _nearest(fields, rows):
     """이름이 같은 곳 가운데 같은 장소로 볼 만큼 가까운 곳"""
     found = []
     for row in rows:
-        latitude, longitude = _number(row.get('mapy')), _number(row.get('mapx'))
+        latitude, longitude = to_number(row.get('mapy')), to_number(row.get('mapx'))
         if latitude is None or longitude is None:
             continue
         distance = distance_km(
@@ -261,12 +261,12 @@ def _nearest(fields, rows):
 
 def _load_hours(key, row):
     """'09:00~18:00'과 쉬는 날을 합친 글. 모르면 빈 문자열."""
-    found = _load_tour(key, 'detailIntro2', {
+    found = load_tour(key, 'detailIntro2', {
         'contentId': row['contentid'], 'contentTypeId': row['contenttypeid'],
         'numOfRows': 1, 'pageNo': 1,
     })
     hours, closed = (
-        _plain_text(found[0].get(field)) if found else ''
+        plain_text(found[0].get(field)) if found else ''
         for field in HOURS_FIELDS[row['contenttypeid']]
     )
     lines = [hours] if hours else []
@@ -275,7 +275,7 @@ def _load_hours(key, row):
     return '\n'.join(lines)
 
 
-def _load_tour(key, operation, params):
+def load_tour(key, operation, params):
     data = fetch_json(f'{TOUR_URL}/{operation}', {
         'serviceKey': key, 'MobileOS': 'ETC', 'MobileApp': 'Pumja',
         '_type': 'json', **params,
@@ -332,7 +332,7 @@ def _clean_title(title):
     return short or title.strip()
 
 
-def _plain_text(value):
+def plain_text(value):
     """<br> 같은 HTML을 없애고 줄을 정리한다."""
     text = re.sub(r'<br\s*/?>', '\n', value or '', flags=re.IGNORECASE)
     text = html.unescape(re.sub(r'<[^>]+>', '', text))
@@ -342,7 +342,7 @@ def _plain_text(value):
     return '\n'.join(line for line in lines if line)
 
 
-def _number(value):
+def to_number(value):
     try:
         return float(value)
     except (TypeError, ValueError):

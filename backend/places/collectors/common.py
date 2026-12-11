@@ -15,7 +15,7 @@ APP_DIR = Path(__file__).resolve().parent.parent
 FIXTURE_PATH = APP_DIR / 'fixtures' / 'places.json'
 
 USER_AGENT = 'Pumja/1.0'
-TIMEOUT_SECONDS = 80
+TIMEOUT_SECONDS = 100
 MAX_TRIES = 3
 RETRY_WAIT_SECONDS = 5
 MAX_WAIT_SECONDS = 180
