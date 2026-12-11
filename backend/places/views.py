@@ -74,8 +74,9 @@ class AttractionLikeView(APIView):
 
     def post(self, request, pk):
         attraction = get_object_or_404(Attraction, pk=pk)
-        AttractionLike.objects.get_or_create(user=request.user, attraction=attraction)
-        return Response({'attraction': pk, 'liked': True}, status=status.HTTP_201_CREATED)
+        _, created = AttractionLike.objects.get_or_create(user=request.user, attraction=attraction)
+        response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        return Response({'attraction': pk, 'liked': True}, status=response_status)
 
     def delete(self, request, pk):
         AttractionLike.objects.filter(user=request.user, attraction_id=pk).delete()
