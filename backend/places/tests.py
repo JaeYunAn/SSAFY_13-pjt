@@ -202,9 +202,9 @@ class AttractionApiTests(TestCase):
         list_url = '/api/v1/accounts/me/likes/'
 
         self.assertEqual(self.client.get(list_url).data['count'], 0)
-        for _ in range(2):
+        for expected_status in (201, 200):
             response = self.client.post(like_url)
-            self.assertEqual(response.status_code, 201)
+            self.assertEqual(response.status_code, expected_status)
             self.assertEqual(response.data, {'attraction': self.beach.id, 'liked': True})
         results = self.client.get(list_url).data['results']
         self.assertEqual([row['id'] for row in results], [self.beach.id])
