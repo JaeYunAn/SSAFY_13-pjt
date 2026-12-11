@@ -1,0 +1,38 @@
+.account-form {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+form,
+fieldset {
+  display: grid;
+  gap: 0.75rem;
+}
+
+section + section {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ddd;
+}
+
+label {
+  display: block;
+}
+
+input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+}
+
+button {
+  justify-self: start;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+}
+
+[role='alert'] {
+  color: #9c2525;
+}

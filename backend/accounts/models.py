@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -9,3 +10,12 @@ class User(AbstractUser):
     has_license = models.BooleanField('운전면허', default=False)
     smokes = models.BooleanField('흡연', default=False)
     drinks = models.BooleanField('음주', default=False)
+
+
+class SensitiveInfo(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sensitive_info'
+    )
+    allergies = models.CharField('알레르기', max_length=200, blank=True)
+    religion = models.CharField('종교', max_length=50, blank=True)
+    agreed_at = models.DateTimeField('동의 시각')
