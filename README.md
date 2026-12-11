@@ -1,93 +1,218 @@
-# 13-pjt
+# Travel Project
 
+사용자 상황 적응형 AI 여행 설계 플랫폼
 
+## 프로젝트 소개
 
-## Getting started
+사용자의 여행 준비 단계와 확정된 조건을 분석하고,
+부족한 여행 계획을 보완하며 변화하는 상황에 맞춰
+여행 일정을 유연하게 설계하는 서비스입니다.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 기술 스택
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Frontend
+- Vue 3
+- Vite
+- Vue Router
+- Pinia
+- Axios
+- Prettier
 
-## Add your files
+### Backend
+- Python
+- Django
+- Django REST Framework
+- SQLite
+- django-cors-headers
+- python-dotenv
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 프로젝트 구조
 
+```text
+프로젝트 폴더/
+├── backend/                Django (accounts, places, trips, community)
+├── frontend/               Vue
+├── docs/
+│   ├── spec.md             구현 명세 (모델, 설문, API)
+│   ├── flowchart.md        플로우차트와 작업 분담
+│   └── implementation-prompt.md  AI 도구에 줄 구현 프롬프트
+├── tools/gantt.ps1         간트차트 점검·수정 도구
+├── *_간트차트.xlsx          일정과 진행 상황
+├── *_품자.docx             기획서
+├── AGENTS.md               Codex가 따르는 작업 규칙
+└── README.md
 ```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/yoon833065/13-pjt.git
-git branch -M master
-git push -uf origin master
+
+## 프로젝트 실행 방법
+
+### 1. Backend (Windows Git Bash)
+
+```bash
+cd backend
+python -m venv venv
+source venv/Scripts/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py runserver
 ```
 
-## Integrate with your tools
+> 프로젝트 폴더를 통째로 복사했다면 `venv`가 옛 폴더를 가리킵니다. `python -m venv --clear venv`로 다시 만든 뒤 패키지를 설치합니다.
 
-* [Set up project integrations](https://lab.ssafy.com/yoon833065/13-pjt/-/settings/integrations)
+### 2. Frontend (새 터미널)
 
-## Collaborate with your team
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### 3. API Key
 
-## Test and Deploy
+아직 발급받지 않았습니다. 발급받으면 `backend/.env`와 `frontend/.env`에 직접 적습니다. 이름은 각 폴더의 `.env.example`에 있습니다.
 
-Use the built-in continuous integration in GitLab.
+## 개발 서버
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+- Backend: http://127.0.0.1:8000
+- Frontend: http://localhost:5173
 
-***
+## 진행 상황 점검
 
-# Editing this README
+코드를 받은 뒤 아래 순서대로 확인합니다.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 1. 최신 코드 받기
 
-## Suggestions for a good README
+작업하던 변경이 있으면 먼저 커밋합니다.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+git fetch origin
+git switch develop
+git pull
+```
 
-## Name
-Choose a self-explaining name for your project.
+받은 뒤 바뀐 파일이 있으면 맞춰 줍니다.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+| 바뀐 파일 | 할 일 |
+|---|---|
+| `backend/requirements.txt` | 가상환경을 켜고 `python -m pip install -r requirements.txt` |
+| `backend/*/migrations/` | `python manage.py migrate` |
+| `frontend/package-lock.json` | `npm ci` |
+| `.env.example` | 내 `.env`에 새 항목 추가 |
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+> 2026-12-10에 User 모델이 바뀌었습니다. 그 전에 만든 `backend/db.sqlite3`가 있으면 지우고 `python manage.py migrate`를 다시 실행합니다.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### 2. 간트차트로 진행 상황 보기
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+프로젝트 맨 위 폴더에서 실행합니다. 늦은 작업, 지금 하는 작업, 다음 작업을 알려 줍니다.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+powershell -ExecutionPolicy Bypass -File tools/gantt.ps1
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Excel이 없는 컴퓨터에서는 실행되지 않습니다. 그때는 간트차트 파일을 직접 열어 봅니다.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### 3. 최근에 바뀐 내용 보기
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+git log --oneline -10
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 4. 코드가 잘 작동하는지 확인하기
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+가상환경을 켠 상태에서 실행합니다.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+```bash
+cd backend
+python manage.py test
+cd ../frontend
+npm run build
+```
 
-## License
-For open source projects, say how it is licensed.
+## 작업하고 올리는 방법
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 1. 브랜치를 만들고 작업하기
+
+```bash
+git fetch origin
+git switch develop
+git pull
+git switch -c feature/기능이름
+```
+
+작업이 끝나면 테스트를 실행하고 커밋합니다.
+
+### 2. develop에 합치기
+
+```bash
+git fetch origin
+git switch develop
+git merge --ff-only origin/develop
+git merge origin/master
+git merge feature/기능이름
+```
+
+합친 뒤 테스트를 다시 실행합니다.
+
+### 3. 간트차트 고치기
+
+간트차트는 **작업을 한 단계 끝낼 때마다** 고칩니다. 엑셀과 워드를 닫고 실행합니다.
+
+```bash
+powershell -ExecutionPolicy Bypass -File tools/gantt.ps1 -Wbs 2.2 -Progress 50
+git add "*간트차트.xlsx" "*품자.docx"
+git commit -m "docs: 간트차트 갱신"
+```
+
+- 엑셀을 고치면서 기획서에 있는 간트차트 그림도 함께 바꿉니다.
+- 진행률을 적으면 상태는 자동으로 바뀝니다. 100은 이번에 `master`까지 올릴 작업에만 적습니다.
+- 날짜 바꾸기와 작업 추가 방법은 `tools/gantt.ps1` 맨 위에 있습니다.
+- 엑셀을 직접 고쳤다면 `-Sync`를 붙여 실행해 기획서 그림을 맞춥니다.
+
+### 4. develop과 master에 올리기
+
+`develop`과 `master`는 항상 같게 유지합니다.
+
+```bash
+git push --atomic origin develop develop:master
+```
+
+푸시가 거절되면 상대가 먼저 올린 것입니다. `--force`는 쓰지 말고 다음 순서대로 합니다.
+
+1. `git fetch origin`과 `git merge origin/develop`을 실행합니다.
+2. 간트차트나 기획서가 충돌하면 상대가 올린 파일을 선택합니다.
+
+   ```bash
+   git checkout --theirs -- "*간트차트.xlsx" "*품자.docx"
+   git add "*간트차트.xlsx" "*품자.docx"
+   git commit --no-edit
+   ```
+
+3. 간트차트 고치기(3번)부터 다시 합니다.
+
+## VS Code에서 Codex로 작업하기
+
+1. VS Code에서 프로젝트 맨 위 폴더를 엽니다. `backend`나 `frontend` 폴더만 열면 안 됩니다.
+2. Codex에 아래처럼 말합니다.
+
+| 하고 싶은 일 | Codex에 할 말 |
+|---|---|
+| 진행 상황 점검 | 최신 코드를 받고 진행 상황을 점검해 줘 |
+| 처음 구현 시작 | docs/implementation-prompt.md를 끝까지 읽고 그대로 진행해 줘 |
+| 작업 시작 | 간트차트 2.3 작업을 시작해 줘 |
+| 작업 마무리 | 작업을 마무리하고 간트차트를 갱신해서 올려 줘 |
+
+Codex는 `AGENTS.md`를 자동으로 읽고 같은 규칙으로 작업합니다. `git push`나 Excel 실행을 허락해 달라고 하면 내용을 확인하고 허락합니다.
+
+## 협업 규칙
+
+| 브랜치 | 쓰임 |
+|---|---|
+| `master` | 최종 제출용 안정 버전 |
+| `develop` | 개발 코드를 합치는 곳. 항상 `master`와 같게 유지 |
+| `feature/*` | 기능 개발. `develop`에서 만듦 |
+| `docs/*` | 문서 작성 |
+
+- `settings.py`, `urls.py`처럼 함께 쓰는 파일은 고치기 전에 서로 알립니다.
+- `.env`와 명세서 PDF는 Git에 올리지 않습니다.
+- 사람별 담당과 작업 순서는 [플로우차트 문서](docs/flowchart.md#2인-작업-분담)에 있습니다.

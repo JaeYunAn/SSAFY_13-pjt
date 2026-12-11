@@ -1,0 +1,26 @@
+export default [
+  {
+    path: '/trips',
+    name: 'trips',
+    component: () => import('@/views/trips/TripListView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/trips/new',
+    name: 'trip-new',
+    component: () => import('@/views/trips/TripNewView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/trips/:id/recommend',
+    name: 'trip-recommend',
+    component: () => import('@/views/trips/TripRecommendView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/trips/:id/schedule',
+    name: 'trip-schedule',
+    component: () => import('@/views/trips/TripScheduleView.vue'),
+    meta: { requiresAuth: true },
+  },
+]

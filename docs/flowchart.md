@@ -1,0 +1,993 @@
+# 품자 플로우차트
+
+AI 기반 맞춤형 여행 추천 및 일정 설계 플랫폼의 설계 문서입니다. 앱 코드를 작성하기 전에 화면과 기능의 흐름을 정리했습니다.
+
+모델, 설문 문항, API의 요청과 응답은 [구현 명세](spec.md)에 있습니다.
+
+## 읽는 방법
+
+| 도형 | 뜻 | 도형 | 뜻 |
+|---|---|---|---|
+| 둥근 막대 | 시작·끝 | 마름모 | 판단 |
+| 네모 | 처리 | 원통 | DB |
+| 기울어진 네모 | 화면·입력·출력 | 양옆에 줄이 있는 네모 | 외부 API |
+
+- **(제안)**: 아직 확정하지 않은 내용입니다.
+- **(선택)**: 필수 기능을 만든 뒤 여유가 있을 때 만듭니다.
+- **점선 테두리**: 나중에 만들 기능입니다.
+- **여행지와 관광지**: 여행지는 도시, 관광지는 그 도시 안의 장소입니다.
+
+### 모든 차트에 적용하는 규칙
+
+- 로그인 토큰이 만료되면 자동으로 다시 발급받고, 실패하면 로그인 화면으로 보냅니다.
+- 우리 서버가 응답하지 않으면 오류 안내와 "다시 시도" 버튼을 보여 줍니다.
+
+### 차트 목록
+
+| 번호 | 차트 | 번호 | 차트 |
+|---|---|---|---|
+| 1 | 전체 서비스 흐름 | 7 | 지도 표시 |
+| 2-1 | 회원가입·로그인 | 8-1 | 커뮤니티와 여행 후기 |
+| 2-2 | 프로필과 민감정보 | 8-2 | 코스 공유·복제 |
+| 3 | 여행 조건 입력 | 9-1 | 남은 일정 재설계 |
+| 4 | 여행지 Top 5 추천 | 9-2 | 동행인 의견 조율 |
+| 5 | 일정 작성·수정 | 10 | 데이터 수집 |
+| 6 | 관광지 탐색·상세·관심 등록 | | |
+
+---
+
+## 1. 전체 서비스 흐름
+
+```mermaid
+flowchart TD
+    open1(["서비스 접속"])
+    home1[/"홈 화면"/]
+    login1{"로그인했나요?"}
+    browse1[/"관광지·공개 코스 둘러보기<br/>(차트 6, 8-2)"/]
+    member1{"회원 기능을 이용할까요?"}
+    auth1["회원가입·로그인 (차트 2-1)"]
+    fixed1[/"이미 정한 항목 확인<br/>(차트 3)"/]
+    cond1[/"기본 조건과 선택 설문 입력<br/>(차트 3)"/]
+    save1[("여행 저장")]
+    place1{"도시가 정해졌나요?"}
+    score1["점수 계산과 Top 5 추천<br/>(차트 4)"]
+    pick1[/"회원이 여행지 직접 선택"/]
+    plan1["일정 작성·수정 (차트 5)"]
+    map1[/"지도에서 동선 확인<br/>(차트 7)"/]
+    travel1["여행하기"]
+    broken1{"여행 중 계획이 틀어졌나요?"}
+    redo1["남은 일정 재설계<br/>(차트 9-1)"]
+    review1[/"후기 작성·코스 공유<br/>(차트 8-1, 8-2)"/]
+    close1(["이용 종료"])
+
+    open1 --> home1 --> login1
+    login1 -->|예| fixed1
+    login1 -->|아니오| browse1
+    browse1 --> member1
+    member1 -->|예| auth1
+    member1 -->|아니오| close1
+    auth1 --> fixed1
+    fixed1 --> cond1
+    cond1 --> save1 --> place1
+    place1 -->|예| plan1
+    place1 -->|아니오| score1
+    score1 --> pick1 --> plan1
+    plan1 --> map1 --> travel1 --> broken1
+    broken1 -->|예| redo1
+    broken1 -->|아니오| review1
+    redo1 --> travel1
+    review1 --> close1
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 기능 11개 전체 |
+| 이용 상황 | 1~5, 7~9번 |
+| 명세서 번호 | F1201, F1202, F1206, F1207 |
+| Vue 페이지 | `/`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
+| API | `POST /api/v1/trips/`, `POST /api/v1/trips/{id}/recommendations/`, `POST /api/v1/trips/{id}/ai-schedules/` |
+| DB 모델 | User, Trip, Recommendation, ScheduleItem |
+
+- 로그인하지 않아도 관광지와 공개 코스는 볼 수 있습니다.
+- 여행지(도시)가 정해진 회원은 추천을 건너뛰고 바로 일정을 작성합니다.
+- 여행지와 관광지 데이터는 관리자가 미리 수집해 둡니다 (차트 10).
+
+---
+
+## 2. 회원가입·로그인·프로필
+
+### 2-1. 회원가입·로그인
+
+```mermaid
+flowchart TD
+    open21(["회원가입·로그인 시작"])
+    account21{"계정이 있나요?"}
+    signup21[/"아이디·비밀번호·별명 입력"/]
+    dup21{"이미 있는 아이디인가요?"}
+    dupmsg21[/"다른 아이디 입력 안내"/]
+    rule21{"비밀번호가 규칙에 맞고<br/>서로 같나요?"}
+    rulemsg21[/"비밀번호 규칙 안내"/]
+    save21[("회원 정보 저장")]
+    form21[/"아이디·비밀번호 입력"/]
+    match21{"아이디와 비밀번호가 맞나요?"}
+    fail21[/"로그인 오류 안내"/]
+    token21["로그인 토큰(JWT) 발급"]
+    prev21{"로그인 전에 보던<br/>화면이 있나요?"}
+    back21[/"보던 화면으로 이동"/]
+    home21[/"홈 화면으로 이동"/]
+    close21(["로그인 완료"])
+
+    open21 --> account21
+    account21 -->|예| form21
+    account21 -->|아니오| signup21
+    signup21 --> dup21
+    dup21 -->|예| dupmsg21
+    dup21 -->|아니오| rule21
+    dupmsg21 --> signup21
+    rule21 -->|예| save21
+    rule21 -->|아니오| rulemsg21
+    rulemsg21 --> signup21
+    save21 --> form21
+    form21 --> match21
+    match21 -->|예| token21
+    match21 -->|아니오| fail21
+    fail21 --> form21
+    token21 --> prev21
+    prev21 -->|예| back21
+    prev21 -->|아니오| home21
+    back21 --> close21
+    home21 --> close21
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 회원관리 |
+| 이용 상황 | 모든 상황에서 먼저 필요 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, NF1202 |
+| Vue 페이지 | `/signup`, `/login` |
+| API | `POST /api/v1/accounts/signup/`, `POST /api/v1/accounts/login/`, `POST /api/v1/accounts/token/refresh/`, `POST /api/v1/accounts/logout/` |
+| DB 모델 | User |
+
+- 아이디가 겹치거나 비밀번호가 규칙에 맞지 않으면 이유를 알려 주고 다시 입력받습니다.
+- 로그인하면 JWT를 발급하고, 보던 화면이 있으면 그 화면으로 돌려보냅니다.
+- 로그아웃과 회원 탈퇴는 흐름이 단순해 그리지 않았습니다.
+
+### 2-2. 프로필과 민감정보
+
+```mermaid
+flowchart TD
+    open22(["프로필 열기"])
+    token22{"로그인 토큰이 유효한가요?"}
+    renew22{"토큰을 다시 발급받았나요?"}
+    login22[/"로그인 화면 (차트 2-1)"/]
+    form22[/"별명·면허·흡연·음주 입력"/]
+    valid22{"입력이 올바른가요?"}
+    error22[/"입력 오류 안내"/]
+    save22[("프로필 저장")]
+    agree22{"민감정보 수집에 동의하나요?"}
+    sens22[/"알레르기·종교 입력"/]
+    savesens22[("민감정보와 동의 시각 저장")]
+    skip22["민감정보 없이 계속 이용"]
+    remove22[("저장된 민감정보 삭제")]
+    done22[/"저장 완료 안내"/]
+    close22(["끝"])
+
+    open22 --> token22
+    token22 -->|예| form22
+    token22 -->|아니오| renew22
+    renew22 -->|예| form22
+    renew22 -->|아니오| login22
+    login22 --> close22
+    form22 --> valid22
+    valid22 -->|예| save22
+    valid22 -->|아니오| error22
+    error22 --> form22
+    save22 --> agree22
+    agree22 -->|동의함| sens22
+    agree22 -->|동의하지 않음| skip22
+    agree22 -->|동의 철회| remove22
+    sens22 --> savesens22 --> done22
+    skip22 --> done22
+    remove22 --> done22
+    done22 --> close22
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 프로필, 회원관리 |
+| 이용 상황 | 모든 상황에서 사용 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, NF1202 |
+| Vue 페이지 | `/profile` |
+| API | `GET·PATCH·DELETE /api/v1/accounts/me/`, `PUT·DELETE /api/v1/accounts/me/sensitive/` |
+| DB 모델 | User, SensitiveInfo |
+
+- 알레르기와 종교는 따로 동의한 회원만 입력합니다 (제안).
+- 동의하지 않아도 서비스를 모두 이용할 수 있고, 동의를 철회하면 저장된 값을 지웁니다.
+- 알레르기와 종교는 여행 설문에 복사하지 않고, AI에도 보내지 않습니다.
+
+---
+
+## 3. 여행 조건 입력
+
+```mermaid
+flowchart TD
+    open3(["여행 조건 입력 시작"])
+    login3{"로그인했나요?"}
+    auth3[/"로그인 화면 (차트 2-1)"/]
+    load3[/"공통 질문지 열기<br/>(프로필과 임시 저장한 답변 불러오기)"/]
+    status3{"이미 정한 것이 무엇인가요?<br/>(여러 개 고를 수 있음)"}
+    place3[/"여행지(도시) 선택"/]
+    spot3[/"가고 싶은 관광지 선택"/]
+    same3{"관광지가 모두<br/>한 도시에 있나요?"}
+    fill3["그 도시를 여행지로 채우기"]
+    some3[/"정해진 일정만 입력하고 고정"/]
+    all3[/"전체 일정 입력"/]
+    lodge3[/"숙소 이름과 주소 입력"/]
+    both3{"도시도 정했나요?"}
+    city3[/"도시를 고르도록 안내"/]
+    base3[/"기본 조건 입력<br/>(목적·날짜·인원은 필수)"/]
+    card3[/"선택 설문에 답하기<br/>(카드마다 건너뛸 수 있음)"/]
+    valid3{"입력이 올바른가요?"}
+    error3[/"잘못된 항목 안내"/]
+    save3[("여행 조건과 설문 저장")]
+    fix3[("정해진 일정이 있으면<br/>고정 일정으로 저장")]
+    dest3{"도시가 정해졌나요?"}
+    rec3["여행지 Top 5 추천<br/>(차트 4)"]
+    full3{"일정이 모두 있나요?"}
+    make3["빈 시간의 일정 작성<br/>(차트 5)"]
+    check3["입력한 일정 확인<br/>(차트 5)"]
+    close3(["조건 입력 완료"])
+
+    open3 --> login3
+    login3 -->|예| load3
+    login3 -->|아니오| auth3
+    auth3 --> load3
+    load3 --> status3
+    status3 -->|1번 없음| base3
+    status3 -->|2번 여행지| place3
+    status3 -->|3번 관광지| spot3
+    status3 -->|4번 일정 일부| some3
+    status3 -->|5번 일정 전부, 선택| all3
+    status3 -->|숙소| lodge3
+    place3 --> base3
+    spot3 --> same3
+    same3 -->|예| fill3
+    same3 -->|아니오| city3
+    fill3 --> base3
+    some3 --> base3
+    all3 --> base3
+    lodge3 --> both3
+    both3 -->|예| base3
+    both3 -->|아니오| city3
+    city3 --> place3
+    base3 --> card3 --> valid3
+    valid3 -->|예| save3
+    valid3 -->|아니오| error3
+    error3 --> base3
+    save3 --> fix3 --> dest3
+    dest3 -->|예| full3
+    dest3 -->|아니오| rec3
+    full3 -->|예| check3
+    full3 -->|아니오| make3
+    rec3 --> close3
+    make3 --> close3
+    check3 --> close3
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 추천 시스템, 일정 관리 |
+| 이용 상황 | 1~5번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, F1209 |
+| Vue 페이지 | `/trips/new` |
+| API | `GET /api/v1/accounts/me/`, `GET /api/v1/accounts/me/likes/`, `GET /api/v1/destinations/`, `GET /api/v1/attractions/`, `POST /api/v1/trips/`, `POST /api/v1/trips/{id}/schedules/` |
+| DB 모델 | User, SensitiveInfo, Trip, TripAttraction, ScheduleItem, Destination, Attraction |
+
+- 질문지는 하나만 만듭니다. 이미 정한 것을 먼저 고르고, 남은 질문에 답합니다.
+- 목적·날짜·인원은 꼭 답해야 합니다. 다른 질문은 건너뛰거나 "상관없음"을 고를 수 있습니다.
+- 선택 설문은 치안, 숙소, 위생, 일정 선호 카드로 나눕니다. 숙소를 정했으면 희망 숙소 카드는 접어 둡니다.
+- 도시가 정해진 회원은 추천을 건너뜁니다. 숙소만 정했거나 여러 도시의 관광지를 골랐으면 도시를 먼저 고르게 합니다.
+- 고른 도시와 관광지의 도시가 다르면 저장하지 않고 안내합니다.
+
+**질문 항목** (문항 전체는 [구현 명세 3번](spec.md#3-설문-40문항))
+
+| 저장 위치 | 항목 |
+|---|---|
+| 회원 | 면허, 흡연, 음주, 알레르기, 종교 (Q12). 설문에 복사하지 않음 |
+| 여행 | 여행지, 목적, 날짜, 인원, 예산, 교통, 물·화장실·인터넷 중요도 (Q01~Q06, Q08~Q10) |
+| 여행의 `preferences` | 추가 목적과 선택 설문: 치안, 숙소, 식당 위생, 일정 선호 (Q02, Q13~Q40) |
+| 가고 싶은 관광지 | 꼭 가고 싶은 관광지 (Q07) |
+| 일정 | 이미 정한 일정 (Q11) |
+| 여행지 | 물·화장실·인터넷 수준, 여행경보 |
+
+---
+
+## 4. 여행지 Top 5 추천
+
+```mermaid
+flowchart TD
+    open4(["추천 시작"])
+    load4[("여행 조건과<br/>여행지 후보 불러오기")]
+    exclude4["제외: 여행경보가 높은 곳,<br/>예산을 크게 넘는 곳,<br/>필수 조건에 안 맞는 것이 확인된 곳"]
+    left4{"남은 후보가 있나요?"}
+    none4[/"결과 없음 안내와<br/>조건 완화 제안"/]
+    score4["기본 조건으로 점수 계산"]
+    sort4["점수가 높은 순으로 정렬"]
+    five4{"보여 줄 후보가<br/>5곳 이상인가요?"}
+    top4["위에서부터 5곳 고르기"]
+    few4["있는 만큼 고르고<br/>조건 완화 안내"]
+    ai4[["생성형 AI: 추천 이유 작성"]]
+    aiok4{"AI 응답이 정상인가요?"}
+    basic4["항목별 점수로<br/>기본 문구 만들기"]
+    save4[("추천 결과 저장")]
+    show4[/"추천 결과 화면<br/>(확인된 조건과 확인 필요한 조건 구분)"/]
+    like4{"마음에 드는 곳이 있나요?"}
+    more4{"다음 순위가 남아 있나요?"}
+    edit4[/"여행 조건 다시 입력<br/>(차트 3)"/]
+    pick4[("선택한 여행지 저장")]
+    close4(["일정 작성으로 이동<br/>(차트 5)"])
+
+    open4 --> load4 --> exclude4 --> left4
+    left4 -->|예| score4
+    left4 -->|아니오| none4
+    none4 --> edit4
+    score4 --> sort4 --> five4
+    five4 -->|예| top4
+    five4 -->|아니오| few4
+    top4 --> ai4
+    few4 --> ai4
+    ai4 --> aiok4
+    aiok4 -->|예| save4
+    aiok4 -->|아니오| basic4
+    basic4 --> save4
+    save4 --> show4 --> like4
+    like4 -->|예| pick4
+    like4 -->|아니오| more4
+    more4 -->|예| five4
+    more4 -->|아니오| edit4
+    edit4 --> load4
+    pick4 --> close4
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 추천 시스템 |
+| 이용 상황 | 1번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, F1209, F1211 |
+| Vue 페이지 | `/trips/:id/recommend` |
+| API | `POST·GET /api/v1/trips/{id}/recommendations/`, `PATCH /api/v1/trips/{id}/` |
+| DB 모델 | Trip, Destination, Recommendation, User, SensitiveInfo |
+
+- 점수는 정해진 규칙으로 계산하고, AI는 추천 이유만 씁니다. AI가 실패해도 결과는 보여 줍니다.
+- 배점(제안): 여행 목적 35, 예산 25, 시기 20, 교통·동행 15, 위생 5
+- 점수에는 기본 조건(Q02~Q06, Q08~Q10)만 씁니다. 추가 목적과 선택 설문(Q13~Q40)은 점수에 더하지 않습니다.
+- 자료가 없거나, 답하지 않았거나, 단순한 선호라는 이유로 여행지를 빼지 않습니다. 필수 조건(Q40)도 공식 자료로 맞지 않음이 확인될 때만 적용합니다.
+- 자료가 없으면 점수를 지어내지 않고 "확인 필요"로 표시합니다.
+- 물·화장실·인터넷은 나라 단위 지표입니다. AI가 도시나 시설의 평가처럼 설명하지 않게 합니다.
+- 알레르기, 종교, 흡연, 음주는 점수에 넣지 않고 주의 문구로 보여 줍니다.
+
+---
+
+## 5. 일정 작성·수정
+
+```mermaid
+flowchart TD
+    open5(["일정 작성 시작"])
+    own5{"로그인한 본인의 여행인가요?"}
+    deny5[/"로그인 또는 권한 안내"/]
+    dest5{"여행지가 정해졌나요?"}
+    cond5[/"여행 조건 입력으로 이동<br/>(차트 3)"/]
+    fix5["예약된 일정 고정"]
+    full5{"일정이 이미 모두 있나요?"}
+    time5["하루 가능 시간 계산"]
+    pref5["선택 설문 반영<br/>(숙소 위치·이동·식사·휴식·접근성)"]
+    group5["가까운 관광지끼리 묶기"]
+    mode5{"누가 일정을 작성하나요?"}
+    ai5[["생성형 AI: 일정 초안 작성"]]
+    aiok5{"AI 응답이 정상이고<br/>목록에 있는 관광지만 있나요?"}
+    manual5[/"일정 직접 입력·수정"/]
+    hours5{"시간이 겹치지 않고<br/>영업시간과 휴무일이 맞나요?"}
+    move5{"고른 이동 시간 안인가요?"}
+    change5["다른 시간이나 장소로 바꾸기"]
+    budget5{"예산 안인가요?"}
+    over5{"예산을 넘어도 저장할까요?"}
+    save5[("일정 저장")]
+    show5[/"일정 화면"/]
+    edit5{"고칠 것이 있나요?"}
+    close5(["일정 작성 끝"])
+
+    open5 --> own5
+    own5 -->|예| dest5
+    own5 -->|아니오| deny5
+    deny5 --> close5
+    dest5 -->|예| fix5
+    dest5 -->|아니오| cond5
+    cond5 --> close5
+    fix5 --> full5
+    full5 -->|예| hours5
+    full5 -->|아니오| time5
+    time5 --> pref5 --> group5 --> mode5
+    mode5 -->|AI| ai5
+    mode5 -->|회원| manual5
+    ai5 --> aiok5
+    aiok5 -->|예| hours5
+    aiok5 -->|아니오, 직접 작성 안내| manual5
+    manual5 --> hours5
+    hours5 -->|예| move5
+    hours5 -->|정보 없음, 확인 필요 표시| move5
+    hours5 -->|아니오| change5
+    move5 -->|예| budget5
+    move5 -->|정보 없음, 확인 필요 표시| budget5
+    move5 -->|아니오| change5
+    change5 --> hours5
+    budget5 -->|예| save5
+    budget5 -->|아니오| over5
+    over5 -->|예| save5
+    over5 -->|아니오| manual5
+    save5 --> show5 --> edit5
+    edit5 -->|예| manual5
+    edit5 -->|아니오| close5
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 일정 관리 |
+| 이용 상황 | 1~5번 (5번은 선택) |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, F1211 |
+| Vue 페이지 | `/trips/:id/schedule`, `/trips` |
+| API | `POST /api/v1/trips/{id}/ai-schedules/`, `GET·POST /api/v1/trips/{id}/schedules/`, `PATCH·DELETE /api/v1/trips/{id}/schedules/{schedule_id}/` |
+| DB 모델 | Trip, ScheduleItem, Attraction |
+
+- 예약된 일정은 바꾸지 않고, 남은 시간에 가까운 관광지끼리 묶어 넣습니다.
+- 일정이 이미 모두 있으면 새로 만들지 않고 확인부터 합니다.
+- AI가 만든 일정도 시간 겹침, 영업시간, 이동 시간, 예산을 확인한 뒤 저장합니다. 경로 정보가 없으면 이동 시간을 "확인 필요"로 표시합니다.
+- AI에는 일정에 필요한 선호만 보냅니다. 알레르기·종교와 개인을 알 수 있는 정보는 보내지 않습니다.
+- AI가 실패하면 다시 시도하거나 직접 작성하도록 안내합니다.
+
+---
+
+## 6. 관광지 탐색·상세·관심 등록
+
+```mermaid
+flowchart TD
+    open6(["관광지 찾기 시작"])
+    list6[/"관광지 목록 화면"/]
+    search6[/"나라·도시·분류·검색어 입력"/]
+    query6[("여행지·관광지 조회")]
+    ok6{"조회에 성공했나요?"}
+    error6[/"오류 안내와 다시 시도 버튼"/]
+    found6{"검색 결과가 있나요?"}
+    none6[/"결과 없음 안내와<br/>다른 검색어 제안"/]
+    detail6[/"관광지 상세 화면"/]
+    act6{"무엇을 할까요?"}
+    login6{"로그인했나요?"}
+    auth6[/"로그인 화면 (차트 2-1)"/]
+    liked6{"이미 관심 등록했나요?"}
+    add6[("관심 관광지 저장")]
+    remove6[("관심 관광지 삭제")]
+    likes6[/"관심 관광지 목록 화면"/]
+    plan6["내 일정에 추가 (차트 5)"]
+    close6(["끝"])
+
+    open6 --> list6 --> search6 --> query6 --> ok6
+    ok6 -->|예| found6
+    ok6 -->|아니오| error6
+    error6 --> search6
+    found6 -->|예| detail6
+    found6 -->|아니오| none6
+    none6 --> search6
+    detail6 --> act6
+    act6 -->|관심 등록·취소| login6
+    act6 -->|일정에 추가| plan6
+    act6 -->|그만 보기| close6
+    login6 -->|예| liked6
+    login6 -->|아니오| auth6
+    auth6 --> detail6
+    liked6 -->|예| remove6
+    liked6 -->|아니오| add6
+    add6 --> likes6
+    remove6 --> likes6
+    likes6 --> close6
+    plan6 --> close6
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 관광지 탐색, 관광지 상세, 관심 관광지 |
+| 이용 상황 | 2번, 3번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
+| Vue 페이지 | `/places`, `/places/:id`, `/likes` |
+| API | `GET /api/v1/destinations/`, `GET /api/v1/attractions/`, `GET /api/v1/attractions/{id}/`, `POST·DELETE /api/v1/attractions/{id}/likes/`, `GET /api/v1/accounts/me/likes/` |
+| DB 모델 | Destination, Attraction, AttractionLike |
+
+- 목록과 상세 화면은 로그인하지 않아도 볼 수 있습니다.
+- 로그인하지 않고 관심 등록을 누르면, 로그인한 뒤 보던 관광지로 돌아옵니다.
+
+---
+
+## 7. 지도 표시
+
+```mermaid
+flowchart TD
+    open7(["지도 열기"])
+    coord7{"위치 좌표가 있나요?"}
+    google7{"구글 지도를<br/>쓸 수 있는 나라인가요?"}
+    which7{"어느 나라인가요?"}
+    gmap7[["구글 지도 API"]]
+    naver7[["네이버 지도 API"]]
+    other7[["OpenFreeMap 지도 (제안)"]]
+    load7{"지도를 불러왔나요?"}
+    retry7{"다시 시도할까요?"}
+    addr7[/"주소 목록으로 대신 표시"/]
+    mark7["관광지 위치 표시"]
+    plan7{"일정에서 열었나요?"}
+    line7["방문 순서대로 선 연결"]
+    show7[/"지도 화면"/]
+    route7{"길찾기가 필요한가요?"}
+    link7[/"나라에 맞는<br/>길찾기 링크 열기"/]
+    close7(["끝"])
+
+    open7 --> coord7
+    coord7 -->|예| google7
+    coord7 -->|아니오| addr7
+    google7 -->|예| gmap7
+    google7 -->|아니오| which7
+    which7 -->|한국| naver7
+    which7 -->|중국 등| other7
+    gmap7 --> load7
+    naver7 --> load7
+    other7 --> load7
+    load7 -->|예| mark7
+    load7 -->|아니오| retry7
+    retry7 -->|예| google7
+    retry7 -->|아니오| addr7
+    mark7 --> plan7
+    plan7 -->|예| line7
+    plan7 -->|아니오| show7
+    line7 --> show7
+    show7 --> route7
+    route7 -->|예| link7
+    route7 -->|아니오| close7
+    link7 --> close7
+    addr7 --> close7
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 지도 |
+| 이용 상황 | 1~5번, 7번, 8번 |
+| 명세서 번호 | F1202, F1203, F1206, F1207, F1208, NF1202 |
+| Vue 페이지 | `/places/:id`, `/trips/:id/schedule`, `/courses/:id` |
+| API | `GET /api/v1/attractions/{id}/`, `GET /api/v1/trips/{id}/schedules/`, `GET /api/v1/courses/{id}/`, 외부 지도 API |
+| DB 모델 | Attraction, Destination, ScheduleItem |
+
+- 한국은 네이버 지도, 해외는 구글 지도를 씁니다.
+- 중국은 화면에 OpenFreeMap을 쓰고 길찾기는 고덕지도 링크로 엽니다 (제안).
+- 지도를 불러오지 못해도 주소 목록으로 위치를 알 수 있습니다.
+
+---
+
+## 8. 커뮤니티·코스 공유·복제
+
+### 8-1. 커뮤니티와 여행 후기
+
+```mermaid
+flowchart TD
+    open81(["커뮤니티 열기"])
+    list81[/"게시글 목록 화면<br/>(글이 없으면 글쓰기 안내)"/]
+    act81{"무엇을 할까요?"}
+    read81[/"게시글 상세 화면"/]
+    login81{"로그인했나요?"}
+    auth81[/"로그인 화면 (차트 2-1)"/]
+    kind81{"어떤 작업인가요?"}
+    ended81{"여행이 끝났나요?"}
+    wait81[/"여행을 다녀온 뒤<br/>작성하도록 안내"/]
+    write81[/"글·후기·별점 작성"/]
+    valid81{"입력이 올바른가요?"}
+    error81[/"입력 오류 안내"/]
+    save81[("게시글 저장")]
+    react81[("댓글·좋아요 저장")]
+    owner81{"작성자인가요?"}
+    deny81[/"권한 없음 안내"/]
+    edit81{"수정과 삭제 중 무엇인가요?"}
+    remove81[("게시글 삭제")]
+    close81(["끝"])
+
+    open81 --> list81 --> act81
+    act81 -->|글 읽기| read81
+    act81 -->|쓰기·댓글·좋아요·수정·삭제| login81
+    read81 --> close81
+    login81 -->|예| kind81
+    login81 -->|아니오| auth81
+    auth81 --> list81
+    kind81 -->|자유 글 쓰기| write81
+    kind81 -->|여행 후기 쓰기| ended81
+    kind81 -->|댓글·좋아요| react81
+    kind81 -->|수정·삭제| owner81
+    ended81 -->|예| write81
+    ended81 -->|아니오| wait81
+    wait81 --> list81
+    write81 --> valid81
+    valid81 -->|예| save81
+    valid81 -->|아니오| error81
+    error81 --> write81
+    save81 --> read81
+    react81 --> read81
+    owner81 -->|예| edit81
+    owner81 -->|아니오| deny81
+    deny81 --> read81
+    edit81 -->|수정| write81
+    edit81 -->|삭제| remove81
+    remove81 --> list81
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 커뮤니티 |
+| 이용 상황 | 9번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
+| Vue 페이지 | `/community`, `/community/:id`, `/community/new` |
+| API | `GET·POST /api/v1/posts/`, `GET·PATCH·DELETE /api/v1/posts/{id}/`, `POST·DELETE /api/v1/posts/{id}/likes/`, `POST /api/v1/posts/{id}/comments/`, `PATCH·DELETE /api/v1/comments/{id}/` |
+| DB 모델 | Post, Comment, PostLike, Trip |
+
+- 글 읽기는 누구나, 쓰기·댓글·좋아요는 로그인한 회원만 할 수 있습니다.
+- 글과 댓글의 수정·삭제는 작성자만 할 수 있습니다.
+- 여행 후기는 여행 종료일이 지난 뒤에 쓸 수 있습니다.
+- 게시글에 여행을 연결해도 설문 답변과 숙소 위치는 보여 주지 않습니다.
+
+### 8-2. 코스 공유·복제
+
+```mermaid
+flowchart TD
+    open82(["코스 공유·복제 시작"])
+    what82{"무엇을 할까요?"}
+    own82{"로그인한 본인의 여행인가요?"}
+    deny82[/"로그인 또는 권한 안내"/]
+    item82{"작성한 일정이 있나요?"}
+    need82[/"일정을 먼저 작성하도록 안내<br/>(차트 5)"/]
+    public82{"다른 사람에게 공개할까요?"}
+    yes82[("공개로 저장")]
+    no82[("비공개로 저장")]
+    list82[/"공개 코스 목록 화면"/]
+    found82{"공개된 코스가 있나요?"}
+    none82[/"볼 수 있는 코스 없음 안내"/]
+    detail82[/"코스 상세 화면"/]
+    copyq82{"내 여행으로 복제할까요?"}
+    login82{"로그인했나요?"}
+    auth82[/"로그인 화면 (차트 2-1)"/]
+    still82{"아직 공개 중인 코스인가요?"}
+    copy82[("내 여행으로 복제<br/>(비공개, 설문과 숙소 위치는 제외)")]
+    custom82["날짜·인원·예산에 맞게 개인화<br/>(차트 5)"]
+    close82(["끝"])
+
+    open82 --> what82
+    what82 -->|내 코스 공유| own82
+    what82 -->|다른 코스 보기| list82
+    own82 -->|예| item82
+    own82 -->|아니오| deny82
+    deny82 --> close82
+    item82 -->|예| public82
+    item82 -->|아니오| need82
+    need82 --> close82
+    public82 -->|예| yes82
+    public82 -->|아니오| no82
+    yes82 --> close82
+    no82 --> close82
+    list82 --> found82
+    found82 -->|예| detail82
+    found82 -->|아니오| none82
+    none82 --> close82
+    detail82 --> copyq82
+    copyq82 -->|예| login82
+    copyq82 -->|아니오| close82
+    login82 -->|예| still82
+    login82 -->|아니오| auth82
+    auth82 --> detail82
+    still82 -->|예| copy82
+    still82 -->|아니오| none82
+    copy82 --> custom82 --> close82
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 여행 코스 공유 |
+| 이용 상황 | 7번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
+| Vue 페이지 | `/trips`, `/courses`, `/courses/:id`, `/trips/:id/schedule` |
+| API | `PATCH /api/v1/trips/{id}/`, `GET /api/v1/courses/`, `GET /api/v1/courses/{id}/`, `POST /api/v1/courses/{id}/copies/` |
+| DB 모델 | Trip, ScheduleItem |
+
+- 코스는 본인이 공개한 것만 다른 사람에게 보입니다.
+- 복제한 코스는 비공개로 시작하고, 고쳐도 원래 코스는 바뀌지 않습니다.
+- 설문 답변과 숙소 위치는 공개 코스에 보이지 않고, 복제할 때도 넘어가지 않습니다.
+
+---
+
+## 9. 일정 재설계와 동행인 의견 조율
+
+### 9-1. 남은 일정 재설계 (선택)
+
+```mermaid
+flowchart TD
+    open91(["여행 중 계획이 틀어짐"])
+    own91{"로그인한 본인의 여행인가요?"}
+    deny91[/"로그인 또는 권한 안내"/]
+    reason91[/"이유와 현재 시각 입력"/]
+    split91["지난 일정은 두고<br/>남은 일정만 고르기"]
+    left91{"남은 일정이 있나요?"}
+    none91[/"다시 짤 일정 없음 안내"/]
+    fix91["예약된 일정 고정"]
+    ai91[["생성형 AI: 남은 일정 작성"]]
+    aiok91{"AI 응답이 정상인가요?"}
+    manual91[/"회원이 직접 일정 고치기"/]
+    check91{"영업시간과 예산에 맞나요?"}
+    preview91[/"바뀐 일정 미리 보기"/]
+    accept91{"이대로 바꿀까요?"}
+    save91[("바뀐 일정 저장")]
+    keep91["원래 일정 유지"]
+    close91(["끝"])
+
+    open91 --> own91
+    own91 -->|예| reason91
+    own91 -->|아니오| deny91
+    deny91 --> close91
+    reason91 --> split91 --> left91
+    left91 -->|예| fix91
+    left91 -->|아니오| none91
+    none91 --> close91
+    fix91 --> ai91 --> aiok91
+    aiok91 -->|예| check91
+    aiok91 -->|아니오| manual91
+    manual91 --> check91
+    check91 -->|예| preview91
+    check91 -->|아니오| manual91
+    preview91 --> accept91
+    accept91 -->|예| save91
+    accept91 -->|아니오| keep91
+    save91 --> close91
+    keep91 --> close91
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 일정 관리 |
+| 이용 상황 | 8번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208, F1211 |
+| Vue 페이지 | `/trips/:id/schedule` |
+| API | `POST /api/v1/trips/{id}/reschedules/`, `PATCH /api/v1/trips/{id}/schedules/{schedule_id}/` |
+| DB 모델 | Trip, ScheduleItem, Attraction |
+
+- 지난 일정과 예약된 일정은 그대로 두고 남은 일정만 다시 짭니다.
+- 바뀐 일정을 먼저 보여 주고, 회원이 동의해야 저장합니다.
+- AI에 보내는 정보와 확인 방법은 차트 5와 같습니다.
+
+### 9-2. 동행인 의견 조율 (나중에)
+
+```mermaid
+flowchart TD
+    open92(["의견 조율 시작"])
+    invite92[/"동행인에게 초대 링크 보내기"/]
+    join92{"동행인이 참여했나요?"}
+    again92[/"다시 초대하도록 안내"/]
+    vote92[/"관광지마다 찬성·반대 고르기"/]
+    save92[("의견 저장")]
+    same92{"의견이 같은가요?"}
+    count92["찬성이 많은 순으로 정리"]
+    tie92{"동점인 곳이 있나요?"}
+    owner92[/"여행을 만든 회원이 결정"/]
+    apply92["일정에 반영 (차트 5)"]
+    close92(["끝"])
+
+    open92 --> invite92 --> join92
+    join92 -->|예| vote92
+    join92 -->|아니오| again92
+    again92 --> close92
+    vote92 --> save92 --> same92
+    same92 -->|예| apply92
+    same92 -->|아니오| count92
+    count92 --> tie92
+    tie92 -->|예| owner92
+    tie92 -->|아니오| apply92
+    owner92 --> apply92
+    apply92 --> close92
+
+    classDef later stroke-dasharray: 6 4
+    class open92,invite92,join92,again92,vote92,save92,same92,count92,tie92,owner92,apply92,close92 later
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 일정 관리 |
+| 이용 상황 | 6번 |
+| 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
+| Vue 페이지 | 확인 필요 (나중에 설계) |
+| API | 확인 필요 (나중에 설계) |
+| DB 모델 | Trip, ScheduleItem, 의견을 저장할 모델은 확인 필요 |
+
+- 나중에 만들 기능이라 모두 점선으로 그렸습니다.
+- 의견이 다르면 찬성이 많은 순으로 정하고, 동점이면 여행을 만든 회원이 결정합니다 (제안).
+
+---
+
+## 10. 데이터 수집
+
+```mermaid
+flowchart TD
+    open10(["관리자가 수집 시작"])
+    area10{"국내와 해외 중 어디인가요?"}
+    key10{"API Key가 있나요?"}
+    keymsg10[/"API Key 설정 안내"/]
+    tour10[["한국관광공사 TourAPI"]]
+    wiki10[["Wikidata·UNESCO (제안)"]]
+    ok10{"호출에 성공했나요?"}
+    retry10{"더 시도할 수 있나요?"}
+    log10[/"실패 기록 남기기"/]
+    valid10{"이름과 좌표가 모두 있나요?"}
+    dup10{"이미 있는 데이터인가요?"}
+    skip10["건너뛰기"]
+    add10["수집 목록에 추가"]
+    count10{"500개 이상 모았나요?"}
+    more10["지역과 분류를 늘려<br/>추가 수집"]
+    fixture10["fixture 파일(JSON)로 저장"]
+    load10[("여행지·관광지 저장")]
+    loadok10{"저장에 성공했나요?"}
+    repair10["오류를 확인하고<br/>fixture 고치기"]
+    close10(["수집 끝"])
+
+    open10 --> area10
+    area10 -->|국내| key10
+    area10 -->|해외| wiki10
+    key10 -->|예| tour10
+    key10 -->|아니오| keymsg10
+    keymsg10 --> close10
+    tour10 --> ok10
+    wiki10 --> ok10
+    ok10 -->|예| valid10
+    ok10 -->|아니오| retry10
+    retry10 -->|예| area10
+    retry10 -->|아니오| log10
+    log10 --> close10
+    valid10 -->|예| dup10
+    valid10 -->|아니오| skip10
+    dup10 -->|예| skip10
+    dup10 -->|아니오| add10
+    skip10 --> count10
+    add10 --> count10
+    count10 -->|예| fixture10
+    count10 -->|아니오| more10
+    more10 --> area10
+    fixture10 --> load10 --> loadok10
+    loadok10 -->|예| close10
+    loadok10 -->|아니오| repair10
+    repair10 --> fixture10
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 데이터 수집 |
+| 이용 상황 | 모든 상황의 바탕이 되는 데이터 |
+| 명세서 번호 | F1202, F1204, F1205, NF1202 |
+| Vue 페이지 | 없음 (관리자가 서버에서 실행) |
+| API | 우리 API 없음, 외부 API만 호출 |
+| DB 모델 | Destination, Attraction |
+
+- 이름이나 좌표가 빠진 데이터와 이미 있는 데이터는 건너뜁니다.
+- 500개보다 적으면 지역과 분류를 늘려 다시 수집합니다.
+- 완성한 fixture는 팀원 모두 `loaddata` 명령으로 불러와 같은 데이터를 씁니다.
+- 물·화장실·인터넷 지표와 여행경보도 모아 여행지 데이터에 넣습니다.
+- 치안, 의료, 숙소, 혼잡도, 이동 경로 자료는 아직 후보입니다. 출처와 이용 조건을 확인한 뒤 모읍니다.
+- 아직 API Key를 발급받지 않았습니다 (간트차트 1.7). 발급 전에는 Key가 필요 없는 출처부터 모읍니다.
+
+---
+
+## 확인표
+
+### 기능 11개
+
+| 기능 | 차트 | 기능 | 차트 |
+|---|---|---|---|
+| 회원관리 | 2-1, 2-2 | 추천 시스템 | 3, 4 |
+| 프로필 | 2-2 | 일정 관리 | 5, 9-1, 9-2 |
+| 데이터 수집 | 10 | 지도 | 7 |
+| 관광지 탐색 | 6 | 커뮤니티 | 8-1 |
+| 관광지 상세 | 6 | 여행 코스 공유 | 8-2 |
+| 관심 관광지 | 6 | | |
+
+### 이용 상황 9가지
+
+| 번호 | 상황 | 차트 | 우선순위 (제안) |
+|---|---|---|---|
+| 1 | 아무것도 정하지 않음 | 3, 4, 5 | 필수 |
+| 2 | 여행지만 정함 | 3, 5 | 필수 |
+| 3 | 가고 싶은 관광지가 있음 | 3, 5 | 필수 |
+| 4 | 일정이 일부 있음 | 3, 5 | 필수 |
+| 5 | 일정이 모두 있음 | 3, 5 | 선택 |
+| 6 | 동행인과 의견이 다름 | 9-2 | 나중에 |
+| 7 | 다른 사람의 코스를 참고 | 8-2 | 필수 |
+| 8 | 여행 중 계획이 틀어짐 | 9-1 | 선택 |
+| 9 | 여행을 다녀온 뒤 | 8-1 | 필수 |
+
+---
+
+## 2인 작업 분담
+
+관련 명세서 번호: F1203, F1210, NF1201
+
+### 방식 비교
+
+| 비교 | 기능별 분담 | 프론트·백엔드 분담 |
+|---|---|---|
+| 방법 | 한 사람이 맡은 기능의 화면과 API를 모두 만듦 | 한 사람은 화면만, 한 사람은 API만 만듦 |
+| 좋은 점 | 상대를 기다리지 않고 기능을 끝낼 수 있음. 둘 다 Django와 Vue를 익힘 | 같은 기술에 집중할 수 있음 |
+| 아쉬운 점 | 공통 파일에서 충돌이 날 수 있음 | API가 끝나야 화면을 확인할 수 있음. 모든 기능을 둘이 함께 맞춰야 함 |
+| 파일 충돌 | 앱과 폴더가 나뉘어 적음 | 폴더가 나뉘어 적음 |
+
+**추천: 기능별 분담.** 기능이 11개로 많고 사람이 두 명이라, 서로 기다리는 시간을 줄이는 것이 가장 중요합니다. 공통 파일의 충돌은 아래 방법으로 줄일 수 있습니다.
+
+### 사람별 담당 (임시)
+
+담당은 나중에 바꿀 예정입니다. Django 앱 4개 구성은 제안입니다.
+
+| 구분 | 강현서 (팀장) | 안재윤 (팀원) |
+|---|---|---|
+| 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
+| Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
+| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
+| API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/` |
+| 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4, 5, 9-1, 10 |
+| 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/schedule` |
+
+### 함께 수정하는 파일과 충돌 줄이기
+
+| 파일 | 충돌을 줄이는 방법 |
+|---|---|
+| `backend/config/settings.py` | 앱 4개와 JWT 설정을 처음에 한 번에 넣고, 이후에는 고치기 전에 알림 |
+| `backend/config/urls.py` | 앱마다 `urls.py`를 따로 만들고, 여기에는 연결 주소만 적음 |
+| `backend/requirements.txt`, `frontend/package.json` | 패키지를 설치하기 전에 알리고, 한 사람씩 올림 |
+| `frontend/src/router/index.js` | 기능마다 라우터 파일을 나누고, 여기에서는 합치기만 함 |
+| `frontend/src/App.vue` | 처음에 메뉴와 공통 틀을 함께 만든 뒤에는 되도록 고치지 않음 |
+| User 모델 | 강현서만 수정. 다른 앱에서는 `settings.AUTH_USER_MODEL`로 연결 |
+| trips 앱 | 안재윤이 모델을 관리. 코스 공유 코드는 별도 파일에 작성 |
+| migrations | 모델을 맡은 사람만 만들고, 상대가 만든 파일은 고치지 않음 |
+| `.env.example` | 키 이름을 추가하면 바로 알림. 실제 값은 적지 않음 |
+
+### 먼저 만들 것과 합치는 순서
+
+첫 migrate를 하기 전에 User 모델을 먼저 만들어야 합니다. 나중에 바꾸면 DB를 다시 만들어야 할 수 있습니다.
+
+| 순서 | 할 일 | 브랜치 | 담당 |
+|---|---|---|---|
+| 1 | `develop`을 `master`와 같게 맞추기 | `develop` | 함께 |
+| 2 | 앱 4개, User 모델, JWT 설정, 라우터 틀 만들기 | `feature/setup` (제안) | 함께 |
+| 3 | 여행지·관광지 모델과 데이터 수집 | `feature/data` | 안재윤 |
+| 3 | 회원가입·로그인·프로필 | `feature/accounts` | 강현서 |
+| 4 | 여행 조건·추천 | `feature/recommend` | 안재윤 |
+| 4 | 관광지 탐색·상세·관심 | `feature/places` | 강현서 |
+| 5 | 일정 작성·AI 일정 | `feature/schedule` | 안재윤 |
+| 5 | 지도 | `feature/map` | 강현서 |
+| 6 | 커뮤니티·코스 공유 | `feature/community` | 강현서 |
+| 7 | 전체 확인 후 `develop`을 `master`에 합치기 | `develop` | 함께 |
+
+- 순서 번호가 같은 일은 동시에 진행합니다.
+- 기능을 시작하기 전에 `develop`을 내려받고, 끝나면 상대가 확인한 뒤 `develop`에 합칩니다.
+
+---
+
+## 확인 필요 목록
+
+정해지기 전까지 쓸 임시 기준은 [구현 명세 11번](spec.md#11-아직-정하지-않은-것)에 있습니다.
+
+| 내용 | 관련 차트 |
+|---|---|
+| 해외 데이터 출처를 Wikidata·UNESCO로 확정할지 | 10 |
+| 해외 관광지의 영업시간, 여행지별 하루 경비와 좋은 시기의 출처 | 4, 5, 10 |
+| 네이버 지도와 구글 지도의 무료 이용량 | 7 |
+| TourAPI와 여행경보 API의 이용 허락 범위 | 4, 10 |
+| 중국 말고 구글 지도를 쓸 수 없는 나라 | 7 |
+| 사용할 생성형 AI 모델과 사용량 | 4, 5, 9-1 |
+| 예산을 "크게" 넘는 기준과 추천에서 뺄 여행경보 단계 | 4 |
+| 위생 등 자료가 없는 여행지의 점수 비교와 정렬 | 4 |
+| 치안·의료·숙소·혼잡도·이동 경로 자료의 출처 | 3, 4, 5, 10 |
+| 여행 조건을 임시 저장하는 곳 | 3 |
+| 코스를 복제할 때 여행 조건의 처음 값 | 8-2 |
+| 동행인 의견 조율의 페이지, API, DB 모델 | 9-2 |
