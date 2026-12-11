@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
-import { ANY, NEEDS, describeAnswers, optionsOf } from './survey'
+import { nextStep } from './steps'
+import { ANY, CARDS, NEEDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
 const TOP_COUNT = 5
@@ -66,9 +67,20 @@ const answered = computed(() => SCORES.map(({ key }) => key).filter((key) => !sk
 const checked = computed(() =>
   answered.value.filter(isChecked).map((key) => basicConditions.value[key]),
 )
+// 숙소 조건은 여행지를 고른 뒤 숙소 추천 화면에서 보여 준다.
+const splitAnswers = computed(() => {
+  const keys = CARDS.filter((card) => card.lodging).flatMap((card) => card.questions)
+  const isLodging = ([key]) => keys.some((question) => question.key === key)
+  const entries = Object.entries(trip.value.preferences)
+  return {
+    lodging: Object.fromEntries(entries.filter(isLodging)),
+    others: Object.fromEntries(entries.filter((entry) => !isLodging(entry))),
+  }
+})
+const hasLodgingAnswers = computed(() => describeAnswers(splitAnswers.value.lodging).length > 0)
 const unchecked = computed(() => [
   ...answered.value.filter((key) => !isChecked(key)).map((key) => basicConditions.value[key]),
-  ...describeAnswers(trip.value.preferences),
+  ...describeAnswers(splitAnswers.value.others),
 ])
 
 const cautions = computed(() => {
@@ -117,8 +129,10 @@ async function choose(place) {
   choosing.value = place.destination
   chooseError.value = ''
   try {
-    await client.patch(`/trips/${trip.value.id}/`, { destination: place.destination })
-    await router.push({ name: 'trip-schedule', params: { id: trip.value.id } })
+    const { data } = await client.patch(`/trips/${trip.value.id}/`, {
+      destination: place.destination,
+    })
+    await router.push(nextStep(data))
   } catch (failure) {
     chooseError.value =
       failure.response?.data?.wanted_attractions?.[0] ??
@@ -220,6 +234,9 @@ watch(
           <ul>
             <li v-for="text in checked" :key="text">{{ text }}</li>
           </ul>
+          <p v-if="hasLodgingAnswers" class="sub">
+            숙소 조건은 여행지를 고른 뒤 숙소를 추천할 때 씁니다.
+          </p>
         </div>
         <div v-if="unchecked.length">
           <h2>확인이 필요한 조건</h2>
