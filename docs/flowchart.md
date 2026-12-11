@@ -31,8 +31,9 @@ AI 기반 맞춤형 여행 추천 및 일정 설계 플랫폼의 설계 문서�
 | 2-1 | 회원가입·로그인 | 8-1 | 커뮤니티와 여행 후기 |
 | 2-2 | 프로필과 민감정보 | 8-2 | 코스 공유·복제 |
 | 3 | 여행 조건 입력 | 9-1 | 남은 일정 재설계 |
-| 4 | 여행지 Top 5 추천 | 9-2 | 동행인 의견 조율 |
-| 5 | 일정 작성·수정 | 10 | 데이터 수집 |
+| 4-1 | 여행지 Top 5 추천 | 9-2 | 동행인 의견 조율 |
+| 4-2 | 숙소 Top 5 추천 | 10 | 데이터 수집 |
+| 5 | 일정 작성·수정 | | |
 | 6 | 관광지 탐색·상세·관심 등록 | | |
 
 ---
@@ -51,8 +52,10 @@ flowchart TD
     cond1[/"기본 조건과 선택 설문 입력<br/>(차트 3)"/]
     save1[("여행 저장")]
     place1{"도시가 정해졌나요?"}
-    score1["점수 계산과 Top 5 추천<br/>(차트 4)"]
+    score1["여행지 Top 5 추천<br/>(차트 4-1)"]
     pick1[/"회원이 여행지 직접 선택"/]
+    stay1{"숙소를 골라야 하나요?"}
+    lodge1["숙소 Top 5 추천과 선택<br/>(차트 4-2)"]
     plan1["일정 작성·수정 (차트 5)"]
     map1[/"지도에서 동선 확인<br/>(차트 7)"/]
     travel1["여행하기"]
@@ -70,9 +73,12 @@ flowchart TD
     auth1 --> fixed1
     fixed1 --> cond1
     cond1 --> save1 --> place1
-    place1 -->|예| plan1
+    place1 -->|예| stay1
     place1 -->|아니오| score1
-    score1 --> pick1 --> plan1
+    score1 --> pick1 --> stay1
+    stay1 -->|예| lodge1
+    stay1 -->|아니오| plan1
+    lodge1 --> plan1
     plan1 --> map1 --> travel1 --> broken1
     broken1 -->|예| redo1
     broken1 -->|아니오| review1
@@ -85,13 +91,13 @@ flowchart TD
 | 관련 기능 | 기능 11개 전체 |
 | 이용 상황 | 1~5, 7~9번 |
 | 명세서 번호 | F1201, F1202, F1206, F1207 |
-| Vue 페이지 | `/`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
-| API | `POST /api/v1/trips/`, `POST /api/v1/trips/{id}/recommendations/`, `POST /api/v1/trips/{id}/ai-schedules/` |
-| DB 모델 | User, Trip, Recommendation, ScheduleItem |
+| Vue 페이지 | `/`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule` |
+| API | `POST /api/v1/trips/`, `POST /api/v1/trips/{id}/recommendations/`, `POST /api/v1/trips/{id}/lodging-recommendations/`, `POST /api/v1/trips/{id}/ai-schedules/` |
+| DB 모델 | User, Trip, Recommendation, LodgingRecommendation, ScheduleItem |
 
 - 로그인하지 않아도 관광지와 공개 코스는 볼 수 있습니다.
-- 여행지(도시)가 정해진 회원은 추천을 건너뛰고 바로 일정을 작성합니다.
-- 여행지와 관광지 데이터는 관리자가 미리 수집해 둡니다 (차트 10).
+- 여행지(도시)가 정해진 회원은 여행지 추천을 건너뜁니다. 숙소도 정했거나 당일 여행이면 숙소 추천도 건너뛰고 바로 일정을 작성합니다.
+- 여행지와 관광지, 숙소 데이터는 관리자가 미리 수집해 둡니다 (차트 10).
 
 ---
 
@@ -233,8 +239,10 @@ flowchart TD
     save3[("여행 조건과 설문 저장")]
     fix3[("정해진 일정이 있으면<br/>고정 일정으로 저장")]
     dest3{"도시가 정해졌나요?"}
-    rec3["여행지 Top 5 추천<br/>(차트 4)"]
+    rec3["여행지 Top 5 추천<br/>(차트 4-1)"]
     full3{"일정이 모두 있나요?"}
+    stay3{"숙소를 골라야 하나요?"}
+    hotel3["숙소 Top 5 추천<br/>(차트 4-2)"]
     make3["빈 시간의 일정 작성<br/>(차트 5)"]
     check3["입력한 일정 확인<br/>(차트 5)"]
     close3(["조건 입력 완료"])
@@ -269,7 +277,10 @@ flowchart TD
     dest3 -->|예| full3
     dest3 -->|아니오| rec3
     full3 -->|예| check3
-    full3 -->|아니오| make3
+    full3 -->|아니오| stay3
+    stay3 -->|예| hotel3
+    stay3 -->|아니오| make3
+    hotel3 --> close3
     rec3 --> close3
     make3 --> close3
     check3 --> close3
@@ -287,7 +298,7 @@ flowchart TD
 - 질문지는 하나만 만듭니다. 이미 정한 것을 먼저 고르고, 남은 질문에 답합니다.
 - 목적·날짜·인원은 꼭 답해야 합니다. 다른 질문은 건너뛰거나 "상관없음"을 고를 수 있습니다.
 - 선택 설문은 치안, 숙소, 위생, 일정 선호 카드로 나눕니다. 숙소를 정했으면 희망 숙소 카드는 접어 둡니다.
-- 도시가 정해진 회원은 추천을 건너뜁니다. 숙소만 정했거나 여러 도시의 관광지를 골랐으면 도시를 먼저 고르게 합니다.
+- 도시가 정해진 회원은 여행지 추천을 건너뛰고 숙소를 고릅니다. 숙소도 정했거나 당일 여행이면 바로 일정을 작성합니다. 숙소만 정했거나 여러 도시의 관광지를 골랐으면 도시를 먼저 고르게 합니다.
 - 고른 도시와 관광지의 도시가 다르면 저장하지 않고 안내합니다.
 
 **질문 항목** (문항 전체는 [구현 명세 3번](spec.md#3-설문-40문항))
@@ -303,7 +314,9 @@ flowchart TD
 
 ---
 
-## 4. 여행지 Top 5 추천
+## 4. 여행지와 숙소 추천
+
+### 4-1. 여행지 Top 5 추천
 
 ```mermaid
 flowchart TD
@@ -326,7 +339,7 @@ flowchart TD
     more4{"다음 순위가 남아 있나요?"}
     edit4[/"여행 조건 다시 입력<br/>(차트 3)"/]
     pick4[("선택한 여행지 저장")]
-    close4(["일정 작성으로 이동<br/>(차트 5)"])
+    close4(["숙소 추천으로 이동<br/>(차트 4-2)"])
 
     open4 --> load4 --> exclude4 --> left4
     left4 -->|예| score4
@@ -362,11 +375,69 @@ flowchart TD
 - 점수는 정해진 규칙으로 계산하고, AI는 추천 이유만 씁니다. AI가 실패해도 결과는 보여 줍니다.
 - 배점(제안): 여행 목적 35, 예산 25, 시기 20, 교통·동행 15, 위생 5
 - 여행 목적 점수는 그 도시의 Wikidata 관광지 중 고른 목적에 맞는 분류의 비율로 계산합니다. 계산 방법과 동점 규칙은 [구현 명세 5번](spec.md#5-추천-규칙)에 있습니다.
-- 점수에는 기본 조건(Q02~Q06, Q08~Q10)만 씁니다. 추가 목적과 선택 설문(Q13~Q40)은 점수에 더하지 않습니다.
+- 점수에는 기본 조건(Q02~Q06, Q08~Q10)만 씁니다. 추가 목적과 선택 설문(Q13~Q40)은 여행지 점수에 더하지 않습니다.
 - 자료가 없거나, 답하지 않았거나, 단순한 선호라는 이유로 여행지를 빼지 않습니다. 필수 조건(Q40)도 공식 자료로 맞지 않음이 확인될 때만 적용합니다.
 - 자료가 없으면 점수를 지어내지 않고 "확인 필요"로 표시합니다.
 - 물·화장실·인터넷은 나라 단위 지표입니다. AI가 도시나 시설의 평가처럼 설명하지 않게 합니다.
 - 알레르기, 종교, 흡연, 음주는 점수에 넣지 않고 주의 문구로 보여 줍니다.
+
+### 4-2. 숙소 Top 5 추천
+
+```mermaid
+flowchart TD
+    open42(["숙소 추천 시작"])
+    own42{"로그인한 본인의 여행이고<br/>여행지가 정해졌나요?"}
+    cond42[/"이유를 안내하고<br/>알맞은 화면으로 이동"/]
+    need42{"숙소를 골라야 하나요?<br/>(숙박 여행이고 숙소를 정하지 않음)"}
+    load42[("여행지의 숙소와<br/>숙소 조건 불러오기")]
+    left42{"숙소 자료가 있나요?"}
+    none42[/"숙소 자료 없음 안내"/]
+    score42["숙소 조건으로 점수 계산<br/>(자료가 없는 조건은 확인 필요)"]
+    top42["점수가 높은 순으로<br/>5곳까지 고르기"]
+    ai42[["생성형 AI: 추천 이유 작성"]]
+    aiok42{"AI 응답이 정상인가요?"}
+    basic42["항목별 점수로<br/>기본 문구 만들기"]
+    save42[("숙소 추천 결과 저장")]
+    show42[/"숙소 추천 화면<br/>(확인된 조건과 확인 필요한 조건 구분)"/]
+    pick42{"숙소를 골랐나요?"}
+    keep42[("고른 숙소 저장")]
+    plan42(["일정 작성으로 이동<br/>(차트 5)"])
+    close42(["끝"])
+
+    open42 --> own42
+    own42 -->|예| need42
+    own42 -->|아니오| cond42
+    cond42 --> close42
+    need42 -->|예| load42
+    need42 -->|아니오| plan42
+    load42 --> left42
+    left42 -->|예| score42
+    left42 -->|아니오| none42
+    none42 --> plan42
+    score42 --> top42 --> ai42 --> aiok42
+    aiok42 -->|예| save42
+    aiok42 -->|아니오| basic42
+    basic42 --> save42
+    save42 --> show42 --> pick42
+    pick42 -->|예| keep42
+    pick42 -->|아니오, 건너뛰기| plan42
+    keep42 --> plan42
+```
+
+| 구분 | 내용 |
+|---|---|
+| 관련 기능 | 추천 시스템 |
+| 이용 상황 | 1~4번 |
+| 명세서 번호 | F1301, F1302 (13회차) |
+| Vue 페이지 | `/trips/:id/lodging` |
+| API | `POST·GET /api/v1/trips/{id}/lodging-recommendations/`, `PATCH /api/v1/trips/{id}/` |
+| DB 모델 | Trip, Lodging, LodgingRecommendation, Attraction |
+
+- 점수는 정해진 규칙으로 계산하고, AI는 추천 이유만 씁니다. 배점과 계산 방법은 [구현 명세 5번](spec.md#5-추천-규칙)에 있습니다.
+- 선택 설문에서 고른 위치, 종류·등급, 시설, 가격 조건을 점수에 씁니다.
+- 치안·청결·방음은 자료를 찾지 못해 점수에 넣지 않고 "확인 필요"로 표시합니다.
+- 고른 숙소는 일정의 거점으로 씁니다. 본인 여행에서만 보여 주고, 공개 코스와 복제한 코스에는 넣지 않습니다.
+- 예약과 결제는 만들지 않습니다.
 
 ---
 
@@ -383,7 +454,7 @@ flowchart TD
     full5{"일정이 이미 모두 있나요?"}
     time5["하루 가능 시간 계산"]
     pref5["선택 설문 반영<br/>(숙소 위치·이동·식사·휴식·접근성)"]
-    group5["가까운 관광지끼리 묶기"]
+    group5["숙소를 기준으로<br/>가까운 관광지끼리 묶기"]
     mode5{"누가 일정을 작성하나요?"}
     ai5[["생성형 AI: 일정 초안 작성"]]
     aiok5{"AI 응답이 정상이고<br/>목록에 있는 관광지만 있나요?"}
@@ -438,8 +509,9 @@ flowchart TD
 | 명세서 번호 | F1202, F1205, F1206, F1207, F1208, F1211 |
 | Vue 페이지 | `/trips/:id/schedule`, `/trips` |
 | API | `POST /api/v1/trips/{id}/ai-schedules/`, `GET·POST /api/v1/trips/{id}/schedules/`, `PATCH·DELETE /api/v1/trips/{id}/schedules/{schedule_id}/` |
-| DB 모델 | Trip, ScheduleItem, Attraction |
+| DB 모델 | Trip, ScheduleItem, Attraction, Lodging |
 
+- 숙소를 골랐으면(차트 4-2) 하루 일정을 숙소에서 출발해 숙소로 돌아오는 순서로 짭니다. 거리는 직선거리로 계산합니다.
 - 예약된 일정은 바꾸지 않고, 남은 시간에 가까운 관광지끼리 묶어 넣습니다.
 - 일정이 이미 모두 있으면 새로 만들지 않고 확인부터 합니다.
 - AI가 만든 일정도 시간 겹침, 영업시간, 이동 시간, 예산을 확인한 뒤 저장합니다. 경로 정보가 없으면 이동 시간을 "확인 필요"로 표시합니다.
@@ -823,7 +895,7 @@ flowchart TD
     key10{"API Key가 있나요?"}
     keymsg10[/"API Key 설정 안내"/]
     tour10[["한국관광공사 TourAPI"]]
-    wiki10[["Wikidata·UNESCO (제안)"]]
+    wiki10[["Wikidata·UNESCO·OpenStreetMap<br/>(제안)"]]
     ok10{"호출에 성공했나요?"}
     retry10{"더 시도할 수 있나요?"}
     log10[/"실패 기록 남기기"/]
@@ -834,7 +906,7 @@ flowchart TD
     count10{"500개 이상 모았나요?"}
     more10["지역과 분류를 늘려<br/>추가 수집"]
     fixture10["fixture 파일(JSON)로 저장"]
-    load10[("여행지·관광지 저장")]
+    load10[("여행지·관광지·숙소 저장")]
     loadok10{"저장에 성공했나요?"}
     repair10["오류를 확인하고<br/>fixture 고치기"]
     close10(["수집 끝"])
@@ -874,13 +946,14 @@ flowchart TD
 | 명세서 번호 | F1202, F1204, F1205, NF1202 |
 | Vue 페이지 | 없음 (관리자가 서버에서 실행) |
 | API | 우리 API 없음, 외부 API만 호출 |
-| DB 모델 | Destination, Attraction |
+| DB 모델 | Destination, Attraction, Lodging |
 
 - 이름이나 좌표가 빠진 데이터와 이미 있는 데이터는 건너뜁니다.
 - 500개보다 적으면 지역과 분류를 늘려 다시 수집합니다.
 - 완성한 fixture는 팀원 모두 `loaddata` 명령으로 불러와 같은 데이터를 씁니다.
 - 물·화장실·인터넷 지표와 여행경보도 모아 여행지 데이터에 넣습니다.
-- 치안, 의료, 숙소, 혼잡도, 이동 경로 자료는 아직 후보입니다. 출처와 이용 조건을 확인한 뒤 모읍니다.
+- 숙소도 같은 방법으로 모읍니다. 국내는 TourAPI, 해외는 OpenStreetMap(검토 중)을 씁니다.
+- 치안, 의료, 혼잡도, 이동 경로 자료는 아직 후보입니다. 출처와 이용 조건을 확인한 뒤 모읍니다.
 - Key가 필요 없는 출처(Wikidata, World Bank)를 먼저 모으고, Key가 필요한 출처(TourAPI, 여행경보)를 이어서 모읍니다.
 
 ---
@@ -891,7 +964,7 @@ flowchart TD
 
 | 기능 | 차트 | 기능 | 차트 |
 |---|---|---|---|
-| 회원관리 | 2-1, 2-2 | 추천 시스템 | 3, 4 |
+| 회원관리 | 2-1, 2-2 | 추천 시스템 | 3, 4-1, 4-2 |
 | 프로필 | 2-2 | 일정 관리 | 5, 9-1, 9-2 |
 | 데이터 수집 | 10 | 지도 | 7 |
 | 관광지 탐색 | 6 | 커뮤니티 | 8-1 |
@@ -902,10 +975,10 @@ flowchart TD
 
 | 번호 | 상황 | 차트 | 우선순위 (제안) |
 |---|---|---|---|
-| 1 | 아무것도 정하지 않음 | 3, 4, 5 | 필수 |
-| 2 | 여행지만 정함 | 3, 5 | 필수 |
-| 3 | 가고 싶은 관광지가 있음 | 3, 5 | 필수 |
-| 4 | 일정이 일부 있음 | 3, 5 | 필수 |
+| 1 | 아무것도 정하지 않음 | 3, 4-1, 4-2, 5 | 필수 |
+| 2 | 여행지만 정함 | 3, 4-2, 5 | 필수 |
+| 3 | 가고 싶은 관광지가 있음 | 3, 4-2, 5 | 필수 |
+| 4 | 일정이 일부 있음 | 3, 4-2, 5 | 필수 |
 | 5 | 일정이 모두 있음 | 3, 5 | 선택 |
 | 6 | 동행인과 의견이 다름 | 9-2 | 나중에 |
 | 7 | 다른 사람의 코스를 참고 | 8-2 | 필수 |
@@ -937,10 +1010,10 @@ flowchart TD
 |---|---|---|
 | 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
 | Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
-| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/schedule` |
+| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule` |
 | API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/` |
-| 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4, 5, 9-1, 10 |
-| 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/schedule` |
+| 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4-1, 4-2, 5, 9-1, 10 |
+| 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/lodging`, `feature/schedule` |
 
 ### 함께 수정하는 파일과 충돌 줄이기
 
@@ -968,6 +1041,7 @@ flowchart TD
 | 3 | 회원가입·로그인·프로필 | `feature/accounts` | 강현서 |
 | 4 | 여행 조건·추천 | `feature/recommend` | 안재윤 |
 | 4 | 관광지 탐색·상세·관심 | `feature/places` | 강현서 |
+| 4 | 숙소 수집·추천 | `feature/lodging` | 안재윤 |
 | 5 | 일정 작성·AI 일정 | `feature/schedule` | 안재윤 |
 | 5 | 지도 | `feature/map` | 강현서 |
 | 6 | 커뮤니티·코스 공유 | `feature/community` | 강현서 |
@@ -985,13 +1059,14 @@ flowchart TD
 | 내용 | 관련 차트 |
 |---|---|
 | 해외 데이터 출처를 Wikidata·UNESCO로 확정할지 | 10 |
-| 해외 관광지의 영업시간, 여행지별 하루 경비와 좋은 시기의 출처 | 4, 5, 10 |
+| 해외 관광지의 영업시간, 여행지별 하루 경비와 좋은 시기의 출처 | 4-1, 5, 10 |
 | 네이버 지도와 구글 지도의 무료 이용량 | 7 |
 | 중국 말고 구글 지도를 쓸 수 없는 나라 | 7 |
-| SSAFY GMS에서 생성형 AI를 쓸 수 있는 양 | 4, 5, 9-1 |
-| 예산을 "크게" 넘는 기준과 추천에서 뺄 여행경보 단계 | 4 |
-| 위생 등 자료가 없는 여행지의 점수 비교와 정렬 | 4 |
-| 치안·의료·숙소·혼잡도·이동 경로 자료의 출처 | 3, 4, 5, 10 |
+| SSAFY GMS에서 생성형 AI를 쓸 수 있는 양 | 4-1, 4-2, 5, 9-1 |
+| 예산을 "크게" 넘는 기준과 추천에서 뺄 여행경보 단계 | 4-1 |
+| 위생 등 자료가 없는 여행지의 점수 비교와 정렬 | 4-1 |
+| 해외 숙소와 주변 시설(정류장·식당·편의점·병원) 자료의 출처 | 4-2, 10 |
+| 치안·의료·혼잡도·이동 경로 자료의 출처 | 3, 4-1, 4-2, 5, 10 |
 | 여행 조건을 임시 저장하는 곳 | 3 |
 | 코스를 복제할 때 여행 조건의 처음 값 | 8-2 |
 | 동행인 의견 조율의 페이지, API, DB 모델 | 9-2 |
