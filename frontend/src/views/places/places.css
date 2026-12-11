@@ -1,0 +1,144 @@
+﻿.places-screen {
+  --place-accent: #155e52;
+  --place-border: #dce6e2;
+  color: #192d29;
+}
+
+.places-screen h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.2;
+  margin-block: 0.6em;
+}
+
+.places-screen a {
+  color: var(--place-accent);
+}
+.places-screen button,
+.places-screen select,
+.places-screen input {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #9eafaa;
+  border-radius: 0.4rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.places-screen button {
+  cursor: pointer;
+}
+.places-screen button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.places-screen .primary {
+  background: var(--place-accent);
+  color: white;
+  border-color: var(--place-accent);
+}
+
+.place-filters,
+.place-pages,
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.place-filters {
+  padding: 1rem;
+  background: #eef5f2;
+  border-radius: 0.75rem;
+}
+
+.place-filters label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.place-filters select,
+.place-filters input {
+  max-width: 100%;
+}
+
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.place-card {
+  border: 1px solid var(--place-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.place-card-body {
+  padding: 0 1rem 1rem;
+}
+.place-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.place-meta {
+  color: #47615a;
+  font-size: 0.9rem;
+}
+
+.place-photo {
+  margin: 0;
+}
+.place-photo img,
+.place-photo-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #edf3ef;
+}
+
+.place-photo-empty {
+  display: grid;
+  place-items: center;
+}
+.place-photo figcaption {
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  color: #47615a;
+}
+.place-photo figcaption a,
+.place-photo figcaption span {
+  margin-inline-start: 0.35rem;
+}
+.place-pages {
+  align-items: center;
+  justify-content: center;
+  margin-block: 1.5rem;
+}
+
+.place-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.5rem;
+}
+
+.place-detail .place-photo {
+  border: 1px solid var(--place-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.place-detail dt {
+  font-weight: 700;
+}
+.place-detail dd {
+  margin: 0 0 1rem;
+  white-space: pre-line;
+}
+.place-actions {
+  align-items: center;
+}

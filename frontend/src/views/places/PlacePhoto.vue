@@ -1,0 +1,61 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+
+const props = defineProps({ place: { type: Object, required: true } })
+const failed = ref(false)
+watch(
+  () => props.place.image_url,
+  () => {
+    failed.value = false
+  },
+)
+
+const photoSource = computed(() => {
+  if (!props.place.image_url) return null
+  let url
+  try {
+    url = new URL(props.place.image_url)
+  } catch {
+    return null
+  }
+  const file = url.pathname.match(/^\/wiki\/Special:FilePath\/(.+)$/i)?.[1]
+  if (url.hostname === 'commons.wikimedia.org' && file) {
+    return { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:' + file }
+  }
+  if (url.hostname === 'upload.wikimedia.org' && url.pathname.startsWith('/wikipedia/commons/')) {
+    const parts = url.pathname.split('/')
+    const filename = parts.at(parts.includes('thumb') ? -2 : -1)
+    return { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:' + filename }
+  }
+  return null
+})
+
+const wikidata = computed(() => props.place.source?.toLowerCase() === 'wikidata')
+</script>
+
+<template>
+  <figure class="place-photo">
+    <img
+      v-if="place.image_url && !failed"
+      :src="place.image_url"
+      :alt="place.name"
+      loading="lazy"
+      @error="failed = true"
+    />
+    <div v-else class="place-photo-empty">사진 확인 필요</div>
+    <figcaption>
+      <div>
+        데이터 출처
+        <a
+          v-if="wikidata && /^Q\d+$/.test(place.source_id)"
+          :href="'https://www.wikidata.org/wiki/' + place.source_id"
+          >Wikidata</a
+        ><span v-else>{{ place.source?.trim() || '확인 필요' }}</span>
+      </div>
+      <div>
+        사진 출처 <a v-if="photoSource" :href="photoSource.url">{{ photoSource.name }}</a
+        ><span v-else>확인 필요</span>
+      </div>
+    </figcaption>
+  </figure>
+</template>
