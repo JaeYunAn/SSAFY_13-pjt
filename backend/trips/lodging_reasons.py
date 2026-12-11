@@ -3,7 +3,8 @@ import logging
 
 from . import ai
 from .lodging_scoring import (
-    MAX_SCORES, confirmed_facilities, skipped_scores, total_price, wanted_places,
+    MAX_SCORES, confirmed_facilities, measured_places, skipped_scores, total_price,
+    wanted_places,
 )
 from .reasons import LEVELS, ask_reasons, fill_prompt
 
@@ -67,8 +68,8 @@ def basic_reason(trip, result):
     """항목별 점수로 만든 2문장"""
     nearest = [
         (meters, PLACE_NAMES[key])
-        for key in wanted_places(trip.preferences)
-        if (meters := result['distances'].get(key)) is not None
+        for key in measured_places(trip.preferences, result['distances'])
+        if (meters := result['distances'][key]) is not None
     ]
     if nearest:
         meters, name = min(nearest)

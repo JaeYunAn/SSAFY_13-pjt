@@ -100,10 +100,19 @@ def wanted_places(preferences):
     return wanted or {'attractions_nearby': 1}
 
 
+def measured_places(preferences, distances):
+    """거리를 잴 수 있는 곳 → 중요도. 고른 곳을 하나도 못 재면 관광지를 본다."""
+    wanted = wanted_places(preferences)
+    measured = {key: weight for key, weight in wanted.items() if key in distances}
+    if not measured and 'attractions_nearby' in distances:
+        return {'attractions_nearby': 1}
+    return measured
+
+
 def location_score(preferences, distances):
     items = [
         (weight, _closeness(distances[key]))
-        for key, weight in wanted_places(preferences).items() if key in distances
+        for key, weight in measured_places(preferences, distances).items()
     ]
     if not items:
         return None

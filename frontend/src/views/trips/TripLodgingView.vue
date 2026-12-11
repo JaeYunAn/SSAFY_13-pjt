@@ -59,7 +59,6 @@ function scoreText(lodging, { key, max }) {
 
 function distanceText(lodging, key) {
   const meters = lodging.distances[key]
-  if (meters === undefined) return '확인 필요'
   if (meters === null) return '3km 안에서 찾지 못함'
   return meters < 1000 ? `${meters}m` : `${(meters / 1000).toFixed(1)}km`
 }
@@ -94,7 +93,7 @@ const conditions = computed(() => {
     } else if (isKnown(key)) checked[key] = answer
     else unchecked[key] = answer
   }
-  const usesDefault = !PLACES.some(({ key }) => answers.value[key])
+  const usesDefault = !PLACES.some(({ key }) => answers.value[key] && isKnown(key))
   return {
     checked: [...(usesDefault ? ['관광지와 가까운 곳'] : []), ...describeAnswers(checked)],
     unchecked: describeAnswers(unchecked),
@@ -102,6 +101,12 @@ const conditions = computed(() => {
 })
 
 const sources = computed(() => new Set(lodgings.value.map(({ source }) => source)))
+// 정류장, 식당, 상점, 병원까지의 거리는 OpenStreetMap 자료다.
+const usesOpenStreetMap = computed(
+  () =>
+    sources.value.has('OpenStreetMap') ||
+    lodgings.value.some(({ distances }) => 'transit_nearby' in distances),
+)
 
 async function load() {
   const url = `/trips/${route.params.id}/`
@@ -215,8 +220,10 @@ watch(
               <b>직선거리</b>
               <dl class="scores">
                 <template v-for="place in PLACES" :key="place.key">
-                  <dt>{{ place.name }}</dt>
-                  <dd>{{ distanceText(lodging, place.key) }}</dd>
+                  <template v-if="place.key in lodging.distances">
+                    <dt>{{ place.name }}</dt>
+                    <dd>{{ distanceText(lodging, place.key) }}</dd>
+                  </template>
                 </template>
               </dl>
             </details>
@@ -267,9 +274,12 @@ watch(
           주중 요금이라 실제와 다를 수 있습니다. 예약하기 전에 숙소에 확인해 주세요.
         </p>
         <p class="sub">
-          숙소 자료:
-          <template v-if="sources.has('TourAPI')">한국관광공사 · 주변 시설 자료: </template>
-          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          자료 출처:
+          <template v-if="sources.has('TourAPI')">한국관광공사</template>
+          <template v-if="sources.has('TourAPI') && usesOpenStreetMap"> · </template>
+          <a v-if="usesOpenStreetMap" href="https://www.openstreetmap.org/copyright"
+            >© OpenStreetMap contributors</a
+          >
         </p>
       </template>
     </template>

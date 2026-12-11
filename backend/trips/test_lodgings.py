@@ -248,6 +248,8 @@ class LodgingScoreTests(SimpleTestCase):
         self.assertEqual(score(answers, {'transit_nearby': 100, 'shops_nearby': None}), 30)
         # 자료가 없는 곳은 빼고 계산한다.
         self.assertEqual(score(answers, {'transit_nearby': 100, 'city_center': 9000}), 45)
+        # 고른 곳을 하나도 못 재면 관광지까지의 거리로 계산한다.
+        self.assertEqual(score(answers, {'city_center': 0, 'attractions_nearby': 2000}), 22.5)
         self.assertIsNone(score(answers, {'city_center': 0}))
 
     def test_kind(self):
