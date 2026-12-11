@@ -1,7 +1,7 @@
-<script setup>
-import PagePlaceholder from '@/components/PagePlaceholder.vue'
+﻿<script setup>
+import PlaceCatalog from './PlaceCatalog.vue'
 </script>
 
 <template>
-  <PagePlaceholder title="관광지" />
+  <PlaceCatalog />
 </template>

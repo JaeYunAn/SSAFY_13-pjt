@@ -1,8 +1,11 @@
-from rest_framework import generics
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Attraction, Destination
+from .models import Attraction, AttractionLike, Destination
 from .serializers import (
     AttractionDetailSerializer,
     AttractionListSerializer,
@@ -44,6 +47,8 @@ class AttractionListView(generics.ListAPIView):
     def get_queryset(self):
         params = self.request.query_params
         queryset = Attraction.objects.select_related('destination')
+        if country := params.get('country', '').strip():
+            queryset = queryset.filter(destination__country_code__iexact=country)
         if destination := params.get('destination', '').strip():
             # 너무 긴 숫자는 DB가 처리하지 못한다.
             if not destination.isdecimal() or len(destination) > 18:
@@ -62,3 +67,28 @@ class AttractionDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     queryset = Attraction.objects.select_related('destination')
     serializer_class = AttractionDetailSerializer
+
+
+class AttractionLikeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        attraction = get_object_or_404(Attraction, pk=pk)
+        AttractionLike.objects.get_or_create(user=request.user, attraction=attraction)
+        return Response({'attraction': pk, 'liked': True}, status=status.HTTP_201_CREATED)
+
+    def delete(self, request, pk):
+        AttractionLike.objects.filter(user=request.user, attraction_id=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MyAttractionListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = AttractionListSerializer
+
+    def get_queryset(self):
+        return (
+            Attraction.objects.select_related('destination')
+            .filter(likes__user=self.request.user)
+            .order_by('-likes__id')
+        )

@@ -1,0 +1,202 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import client from '@/api/client'
+import PlacePhoto from './PlacePhoto.vue'
+import './places.css'
+
+const props = defineProps({ favorites: Boolean })
+const categories = ['휴식', '맛집', '자연', '문화', '쇼핑', '활동']
+const regions = new Intl.DisplayNames(['ko'], { type: 'region' })
+const destinations = ref([])
+const countries = computed(() =>
+  [...new Set(destinations.value.map((city) => city.country_code))]
+    .map((code) => ({ code, name: regions.of(code) }))
+    .sort((first, second) => first.name.localeCompare(second.name, 'ko')),
+)
+const country = ref('')
+const destination = ref('')
+const cities = computed(() =>
+  destinations.value.filter((city) => !country.value || city.country_code === country.value),
+)
+const category = ref('')
+const search = ref('')
+const filters = ref({})
+const page = ref(1)
+const reload = ref(0)
+const result = ref(null)
+const loading = ref(true)
+const error = ref('')
+const destinationError = ref(false)
+const removing = ref(null)
+const actionError = ref('')
+
+async function loadDestinations() {
+  destinationError.value = false
+  try {
+    const collected = []
+    let nextPage = 1
+    while (nextPage) {
+      const { data } = await client.get('/destinations/', { params: { page: nextPage } })
+      collected.push(...data.results)
+      nextPage = data.next ? nextPage + 1 : 0
+    }
+    destinations.value = collected
+  } catch {
+    destinationError.value = true
+  }
+}
+
+if (!props.favorites) loadDestinations()
+
+watch(
+  [filters, page, reload],
+  async (_, __, onCleanup) => {
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    loading.value = true
+    error.value = ''
+    try {
+      const endpoint = props.favorites ? '/accounts/me/likes/' : '/attractions/'
+      const { data } = await client.get(endpoint, {
+        params: { ...filters.value, page: page.value },
+        signal: controller.signal,
+      })
+      result.value = data
+    } catch (err) {
+      if (controller.signal.aborted) return
+      if (err.response?.status === 404 && page.value > 1) {
+        page.value -= 1
+        return
+      }
+      error.value = '관광지를 불러오지 못했습니다.'
+    } finally {
+      if (!controller.signal.aborted) loading.value = false
+    }
+  },
+  { immediate: true },
+)
+
+function applyFilters() {
+  filters.value = {
+    country: country.value,
+    destination: destination.value,
+    category: category.value,
+    q: search.value.trim(),
+  }
+  page.value = 1
+}
+
+function changeCountry() {
+  destination.value = ''
+  applyFilters()
+}
+
+async function remove(place) {
+  actionError.value = ''
+  removing.value = place.id
+  try {
+    await client.delete('/attractions/' + place.id + '/likes/')
+    if (result.value.results.length === 1 && page.value > 1) page.value -= 1
+    else reload.value += 1
+  } catch {
+    actionError.value = '관심 등록을 취소하지 못했습니다. 다시 시도해 주세요.'
+  } finally {
+    removing.value = null
+  }
+}
+</script>
+
+<template>
+  <section class="places-screen">
+    <h1>{{ favorites ? '관심 관광지' : '관광지 찾기' }}</h1>
+    <template v-if="!favorites">
+      <form class="place-filters" @submit.prevent="applyFilters">
+        <label
+          >나라
+          <select v-model="country" @change="changeCountry">
+            <option value="">모든 나라</option>
+            <option v-for="region in countries" :key="region.code" :value="region.code">
+              {{ region.name }}
+            </option>
+          </select>
+        </label>
+        <label
+          >도시
+          <select v-model="destination" @change="applyFilters">
+            <option value="">모든 도시</option>
+            <option v-for="city in cities" :key="city.id" :value="city.id">{{ city.name }}</option>
+          </select>
+        </label>
+        <label
+          >분류
+          <select v-model="category" @change="applyFilters">
+            <option value="">모든 분류</option>
+            <option v-for="name in categories" :key="name">{{ name }}</option>
+          </select>
+        </label>
+        <label
+          >관광지 이름 <input v-model="search" type="search" placeholder="관광지 이름으로 검색"
+        /></label>
+        <button class="primary">검색</button>
+      </form>
+      <p v-if="destinationError" role="alert">
+        나라와 도시를 불러오지 못했습니다.
+        <button type="button" @click="loadDestinations">다시 시도</button>
+      </p>
+    </template>
+    <p v-if="actionError" role="alert">{{ actionError }}</p>
+    <p v-if="loading" role="status">관광지를 불러오는 중입니다.</p>
+    <p v-else-if="error" role="alert">
+      {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
+    </p>
+    <template v-else-if="result">
+      <p v-if="!result.count">
+        {{
+          favorites
+            ? '저장한 관광지가 없습니다.'
+            : '검색 결과가 없습니다. 다른 검색어나 분류를 선택해 보세요.'
+        }}
+        <RouterLink v-if="favorites" :to="{ name: 'places' }">관광지 찾기</RouterLink>
+      </p>
+      <template v-else>
+        <p role="status">관광지 {{ result.count }}곳</p>
+        <ul class="place-grid">
+          <li v-for="place in result.results" :key="place.id" class="place-card">
+            <PlacePhoto :place="place" />
+            <div class="place-card-body">
+              <p class="place-meta">{{ place.destination_name }} · {{ place.category }}</p>
+              <h2>
+                <RouterLink :to="{ name: 'place-detail', params: { id: place.id } }">{{
+                  place.name
+                }}</RouterLink>
+              </h2>
+              <p>주소 {{ place.address?.trim() || '확인 필요' }}</p>
+              <button
+                v-if="favorites"
+                type="button"
+                :disabled="removing !== null"
+                @click="remove(place)"
+              >
+                {{ removing === place.id ? '취소 중' : '관심 취소' }}
+              </button>
+            </div>
+          </li>
+        </ul>
+        <nav v-if="result.previous || result.next" class="place-pages" aria-label="관광지 페이지">
+          <button
+            type="button"
+            :disabled="!result.previous || removing !== null"
+            @click="page -= 1"
+          >
+            이전
+          </button>
+          <span>{{ page }}쪽</span>
+          <button type="button" :disabled="!result.next || removing !== null" @click="page += 1">
+            다음
+          </button>
+        </nav>
+      </template>
+    </template>
+  </section>
+</template>
