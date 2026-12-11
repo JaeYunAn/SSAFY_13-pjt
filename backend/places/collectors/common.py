@@ -19,6 +19,7 @@ TIMEOUT_SECONDS = 80
 MAX_TRIES = 3
 RETRY_WAIT_SECONDS = 5
 MAX_WAIT_SECONDS = 180
+SIMILAR_KM = 1  # 이름이 비슷한 관광지를 같은 곳으로 볼 거리
 
 
 class CollectError(Exception):
@@ -83,6 +84,11 @@ def distance_km(lat1, lng1, lat2, lng2):
     return 6371 * 2 * math.asin(math.sqrt(half))
 
 
+def plain_name(name):
+    """띄어쓰기와 대소문자가 달라도 같은 이름인지 비교하기 위한 이름"""
+    return name.replace(' ', '').lower()
+
+
 def pick_evenly(items, limit):
     """분류가 한쪽으로 몰리지 않게 분류마다 하나씩 돌아가며 고른다.
 
@@ -122,13 +128,9 @@ class PlaceBook:
             for row in self.attractions
         }
         self._names = {
-            (row['fields']['destination'], self._plain(row['fields']['name']))
+            (row['fields']['destination'], plain_name(row['fields']['name']))
             for row in self.attractions
         }
-
-    @staticmethod
-    def _plain(name):
-        return name.replace(' ', '').lower()
 
     @staticmethod
     def _next_pk(rows):
@@ -164,7 +166,7 @@ class PlaceBook:
         if fields.get('latitude') is None or fields.get('longitude') is None:
             return '빠진 값'
         source_key = (fields['source'], fields['source_id'])
-        name_key = (destination_pk, self._plain(fields['name']))
+        name_key = (destination_pk, plain_name(fields['name']))
         if source_key in self._ids or name_key in self._names:
             return '중복'
         self._ids.add(source_key)
@@ -178,6 +180,23 @@ class PlaceBook:
             },
         })
         return '추가'
+
+    def has_similar(self, name, latitude, longitude):
+        """이름이 서로 포함되는 가까운 관광지가 있는지 확인한다.
+
+        '해운대'와 '해운대해수욕장'처럼 출처마다 이름이 조금씩 다르기 때문이다.
+        """
+        if not name or latitude is None or longitude is None:
+            return False
+        name = plain_name(name)
+        for row in self.attractions:
+            saved = row['fields']
+            saved_name = plain_name(saved['name'])
+            if (name in saved_name or saved_name in name) and distance_km(
+                latitude, longitude, saved['latitude'], saved['longitude']
+            ) <= SIMILAR_KM:
+                return True
+        return False
 
     def update_tags(self):
         """도시에 있는 관광지 분류로 여행지의 목적 태그를 만든다."""

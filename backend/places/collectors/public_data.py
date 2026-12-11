@@ -1,100 +1,278 @@
 """공공데이터포털에서 국내 관광지와 나라별 여행경보를 모은다. Key가 필요하다.
 
-주소와 항목 이름은 공공데이터포털의 공식 설명을 따랐다.
 - 국문 관광정보 서비스: https://www.data.go.kr/data/15101578/openapi.do
 - 국가·지역별 여행경보: https://www.data.go.kr/data/15076237/openapi.do
 
-아직 Key가 없어서 실제 응답은 확인하지 못했다. Key를 받으면 먼저 확인한다.
+TourAPI는 개발 계정으로 하루 1,000번까지 부를 수 있다. 한 번 모을 때 관광지
+목록에 약 50번, 영업시간에 관광지마다 1번씩 쓴다.
 """
-from .common import CollectError, fetch_json, get_public_data_key
+import html
+import json
+import re
+
+from .cities import TOUR_AREAS
+from .common import (
+    APP_DIR, CollectError, distance_km, fetch_json, get_public_data_key,
+    pick_evenly, plain_name,
+)
 
 TOUR_SOURCE = 'TourAPI'
 TOUR_URL = 'https://apis.data.go.kr/B551011/KorService2'
 ALERT_URL = 'https://apis.data.go.kr/1262000/TravelAlarmService2/getTravelAlarmList2'
+ALERT_CHECK_PATH = APP_DIR / 'data' / 'alert_checks.json'
 
-TOUR_RADIUS_METERS = 20000  # TourAPI가 허락하는 최댓값
-TOUR_ROWS = 10              # 여행지와 종류마다 모을 관광지 수
+TOUR_PAGE_SIZE = 1000
+TOUR_PER_CATEGORY = 4  # 도시마다 분류별로 모을 관광지 수
 
-# TourAPI 관광타입 → 우리 분류. 12(관광지)는 분류 이름을 보고 정한다.
-TOUR_TYPES = {'12': None, '14': '문화', '28': '활동', '38': '쇼핑', '39': '맛집'}
-# 분류 이름에 이 낱말이 있으면 해당 분류로 본다. 위에 있는 것을 먼저 본다.
-TOUR_WORDS = [
-    ('휴식', ['휴양', '휴식', '온천', '공원', '힐링', '웰니스']),
-    ('자연', ['자연']),
-    ('활동', ['체험', '레저', '레포츠', '테마파크']),
-    ('쇼핑', ['쇼핑', '시장']),
-    ('문화', ['역사', '문화', '건축', '유적']),
-]
+# TourAPI 분류 코드의 앞부분 → 우리 분류. 앞에 적은 종류를 먼저 고른다.
+# 여기에 없는 종류(숙박, 축제, 면세점, 편의점, 수영장, 낚시터 등)는 모으지 않는다.
+TOUR_KINDS = {
+    '휴식': (
+        'NA0407 NA0406 EX0501 '   # 수목원·정원, 휴양림, 온천
+        'VE0305 VE0301'           # 주제공원, 시민공원
+    ),
+    '맛집': 'FD01 FD0501 FD0301',  # 관광식당, 카페, 제과점
+    '자연': (
+        'NA0209 NA0101 NA0208 '   # 해변, 산, 해안절경
+        'NA0103 NA0104 NA0205 '   # 폭포, 계곡, 섬
+        'NA0301 NA0202 NA0303 '   # 동굴, 호수, 기암괴석
+        'NA0401 NA0402 NA0403 NA0404 NA0304 NA0405 '  # 자연공원, 습지, 생태관광지
+        'NA0203 NA0201 NA0207'    # 저수지, 강, 포구
+    ),
+    '문화': (
+        'VE0401 HS0106 VE0701 HS0301 '  # 문화거리, 민속마을, 박물관, 절
+        'HS0101 HS0102 VE0102 VE0706 '  # 고궁, 성, 전망대, 미술관
+        'HS0104 HS0108 VE0402 HS0302 '  # 고택, 옛 무덤, 마을, 성당·교회
+        'VE0702 HS0111 HS0112'          # 기념관, 근대 건축물, 역사 유적
+    ),
+    '쇼핑': (
+        'SH0602 SH0601 SH0201 SH0202 SH0101 '  # 시장, 쇼핑몰, 아웃렛, 백화점
+        'SH0701 SH0502'                        # 기타 쇼핑시설, 전문상가
+    ),
+    '활동': (
+        'RIDE VE0201 EX0301 EX0701 '  # 탈거리, 테마파크, 체험마을, 유람선
+        'VE0203 VE0204 VE0202 '       # 동물원, 수족관, 워터파크
+        'LS0208 LS0108 LS0119 '       # 래프팅, 스키, 둘레길
+        'EX0302 EX0303 LS0103 '       # 목장, 농장, 카트
+        'LS0303 LS0203 VE0205 LS0401'  # 패러글라이딩, 요트, 천문대, 복합 레저
+    ),
+}
+KIND_CATEGORY = {
+    kind: category for category, kinds in TOUR_KINDS.items() for kind in kinds.split()
+}
+KIND_ORDER = list(KIND_CATEGORY)
+# 케이블카 같은 탈거리는 여러 분류 코드에 흩어져 있어서 이름으로 찾는다.
+RIDE_WORDS = ('케이블카', '레일바이크', '모노레일')
+# 이름에 이 낱말이 있으면 여행지로 보기 어려워 모으지 않는다.
+EXCLUDED_WORDS = (
+    '체육공원', '안전체험', '휴게소', '도매시장', '도매센터', '여객선터미널',
+)
+# 모은 결과를 보고 뺀 곳. Wikidata에서 모은 관광지와 같은 곳이다.
+EXCLUDED_IDS = {
+    '125766': '등명낙가사: 등명락가사와 같은 곳',
+    '126240': '조계산도립공원: 조계산과 같은 곳',
+    '126730': '순천만습지: 순천만과 같은 곳',
+    '127411': '팔공산국립공원: 팔공산과 같은 곳',
+    '132636': '울산 중앙전통시장: 울산중앙시장과 같은 곳',
+    '716410': '지리산 반야봉: 반야봉과 같은 곳',
+    '1437568': '언양알프스시장: 언양시장과 같은 곳',
+}
+
+# 관광타입 → 영업시간과 쉬는 날이 들어 있는 항목. 타입마다 항목 이름이 다르다.
+HOURS_FIELDS = {
+    '12': ('usetime', 'restdate'),
+    '14': ('usetimeculture', 'restdateculture'),
+    '28': ('usetimeleports', 'restdateleports'),
+    '38': ('opentime', 'restdateshopping'),
+    '39': ('opentimefood', 'restdatefood'),
+}
+SAME_PLACE_KM = 2  # 이름이 같은 곳을 같은 장소로 볼 거리
 
 
 def collect_tour(book, log):
-    """국내 여행지 주변의 관광지를 book에 넣는다."""
+    """국내 여행지마다 관광지를 book에 넣고 비어 있는 영업시간을 채운다."""
     key = get_public_data_key()
-    names = _load_tour_names(key)
     cities = [
         row for row in book.destinations if row['fields']['country_code'] == 'KR'
     ]
     if not cities:
         raise CollectError('국내 여행지가 없습니다. collect_places wikidata를 먼저 실행하세요.')
 
-    counts = {'추가': 0, '중복': 0, '빠진 값': 0}
+    counts = {'추가': 0, '중복': 0, '빠진 값': 0, '영업시간': 0}
+    can_load_hours = True
     for index, city in enumerate(cities, 1):
-        fields = city['fields']
-        for type_id, category in TOUR_TYPES.items():
-            rows = _load_tour(key, 'locationBasedList2', {
-                'mapX': fields['longitude'], 'mapY': fields['latitude'],
-                'radius': TOUR_RADIUS_METERS, 'contentTypeId': type_id,
-                'arrange': 'Q', 'numOfRows': TOUR_ROWS, 'pageNo': 1,
-            })
-            for row in rows:
-                label = names.get(row.get('lclsSystm3'), '')
-                address = f'{row.get("addr1", "")} {row.get("addr2", "")}'.strip()
-                result = book.add_attraction(
-                    city['pk'],
-                    name=(row.get('title') or '').strip(),
-                    category=category or _tour_category(label),
-                    address=address,
-                    latitude=_number(row.get('mapy')),
-                    longitude=_number(row.get('mapx')),
-                    image_url=row.get('firstimage') or '',
-                    source=TOUR_SOURCE,
-                    source_id=str(row.get('contentid') or ''),
-                )
-                counts[result] += 1
-        log(f'[{index}/{len(cities)}] {fields["name"]}')
+        name = city['fields']['name']
+        rows = _load_city(key, name)
+        _add_attractions(book, city, rows, counts)
+        log(f'[{index}/{len(cities)}] {name}: {len(rows)}곳에서 고름')
+        if can_load_hours:
+            try:
+                _fill_hours(key, book, city, rows, counts)
+            except CollectError as error:
+                # 하루 호출 수를 다 쓰면 관광지만 저장하고, 영업시간은 다음에 채운다.
+                can_load_hours = False
+                log(f'영업시간을 더 받지 못했습니다. 내일 다시 실행하면 이어서 채웁니다. ({error})')
     return counts
 
 
-def collect_alerts(book, log):
+def collect_alerts(book, log, check_path=ALERT_CHECK_PATH):
     """해외 여행지에 나라의 여행경보 단계를 넣는다.
 
-    나라의 일부 지역에만 내려진 경보는 그 도시에 해당하는지 알 수 없다.
-    이럴 때는 비워 두고(확인 필요) 사람이 확인하도록 알려 준다.
+    나라의 일부 지역에만 경보가 있으면 alert_checks.json에 적어 둔 도시만 채운다.
+    그 뒤에 외교부가 경보를 바꿨거나 적어 둔 것이 없으면 비워 둔다(확인 필요).
     """
     key = get_public_data_key()
-    levels = {}
-    partial = set()
+    alerts = {}
     for row in _load_alerts(key):
-        code = row.get('country_iso_alp2')
         level = _number(row.get('alarm_lvl'))
-        if not code or level is None:
-            continue
-        if row.get('region_ty') == '전체':
-            levels[code] = max(int(level), levels.get(code, 0))
-        else:
-            partial.add(code)
+        if row.get('country_iso_alp2') and level is not None:
+            alerts.setdefault(row['country_iso_alp2'], []).append(
+                [int(level), row.get('region_ty') or '', (row.get('remark') or '').strip()]
+            )
+    checks = json.loads(check_path.read_text(encoding='utf-8'))['countries']
 
-    check = set()
+    unknown = []
     for row in book.destinations:
         fields = row['fields']
         code = fields['country_code']
         if code == 'KR':
             continue
-        fields['alert_level'] = None if code in partial else levels.get(code)
+        found = alerts.get(code, [])
+        check = checks.get(code, {})
+        if found and all(kind == '전체' for _, kind, _ in found):
+            fields['alert_level'] = max(level for level, _, _ in found)
+        elif found and sorted(found) == sorted(check.get('alerts', [])):
+            fields['alert_level'] = check['cities'].get(fields['name'])
+        else:
+            fields['alert_level'] = None
         if fields['alert_level'] is None:
-            check.add(code)
-    if check:
-        log('단계를 정하지 못해 "확인 필요"로 둔 나라: ' + ', '.join(sorted(check)))
+            unknown.append(f'{fields["name"]}({code})')
+    if unknown:
+        log('단계를 정하지 못해 "확인 필요"로 둔 여행지: ' + ', '.join(unknown))
+
+
+def _load_city(key, name):
+    """도시의 행정구역에 있는 장소를 모두 받는다."""
+    if name not in TOUR_AREAS:
+        raise CollectError(f'places/collectors/cities.py의 TOUR_AREAS에 {name}이 없습니다.')
+    others = {
+        code for city, codes in TOUR_AREAS.items() if city != name
+        for code in codes.split()
+    }
+    rows = []
+    for code in TOUR_AREAS[name].split():
+        page = 1
+        while True:
+            params = {
+                'lDongRegnCd': code[:2], 'arrange': 'R',
+                'numOfRows': TOUR_PAGE_SIZE, 'pageNo': page,
+            }
+            if code[2:]:
+                params['lDongSignguCd'] = code[2:]
+            found = _load_tour(key, 'areaBasedList2', params)
+            rows += found
+            if len(found) < TOUR_PAGE_SIZE:
+                break
+            page += 1
+    # 인천을 조회하면 강화도 함께 나온다. 강화는 다른 여행지이므로 뺀다.
+    return [
+        {**row, 'title': _clean_title(row.get('title') or '')} for row in rows
+        if f'{row.get("lDongRegnCd")}{row.get("lDongSignguCd")}' not in others
+    ]
+
+
+def _add_attractions(book, city, rows, counts):
+    """분류마다 정한 수만큼 관광지를 넣는다. 이미 넣은 것도 수에 포함한다."""
+    places = {}
+    # 인기 순위를 알 수 없어, 사진이 있는 곳 가운데 먼저 등록된 곳부터 고른다.
+    for row in sorted(rows, key=lambda r: (r.get('createdtime') or '', r['title'])):
+        kind = _kind(row)
+        if kind and row.get('firstimage'):
+            places.setdefault(KIND_CATEGORY[kind], []).append({'category': kind, 'row': row})
+
+    saved = [
+        place['fields']['category'] for place in book.attractions
+        if place['fields']['destination'] == city['pk']
+        and place['fields']['source'] == TOUR_SOURCE
+    ]
+    for category in TOUR_KINDS:
+        found = places.get(category, [])
+        found.sort(key=lambda place: KIND_ORDER.index(place['category']))
+        need = TOUR_PER_CATEGORY - saved.count(category)
+        for place in pick_evenly(found, len(found)):
+            if need <= 0:
+                break
+            row = place['row']
+            latitude, longitude = _number(row.get('mapy')), _number(row.get('mapx'))
+            if book.has_similar(row['title'], latitude, longitude):
+                counts['중복'] += 1
+                continue
+            result = book.add_attraction(
+                city['pk'],
+                name=row['title'],
+                category=category,
+                address=f'{row.get("addr1") or ""} {row.get("addr2") or ""}'.strip(),
+                latitude=latitude,
+                longitude=longitude,
+                image_url=row['firstimage'].replace('http://', 'https://', 1),
+                source=TOUR_SOURCE,
+                source_id=str(row.get('contentid') or ''),
+            )
+            counts[result] += 1
+            if result == '추가':
+                need -= 1
+
+
+def _fill_hours(key, book, city, rows, counts):
+    """영업시간이 비어 있는 관광지를 채운다. Wikidata 관광지는 같은 장소를 찾아 채운다."""
+    rows = [row for row in rows if row.get('contenttypeid') in HOURS_FIELDS]
+    by_id = {str(row['contentid']): row for row in rows}
+    by_name = {}
+    for row in rows:
+        by_name.setdefault(plain_name(row['title']), []).append(row)
+
+    for place in book.attractions:
+        fields = place['fields']
+        if fields['destination'] != city['pk'] or fields['open_hours']:
+            continue
+        if fields['source'] == TOUR_SOURCE:
+            row = by_id.get(fields['source_id'])
+        else:
+            row = _nearest(fields, by_name.get(plain_name(fields['name']), []))
+        if row:
+            fields['open_hours'] = _load_hours(key, row)
+            counts['영업시간'] += bool(fields['open_hours'])
+
+
+def _nearest(fields, rows):
+    """이름이 같은 곳 가운데 같은 장소로 볼 만큼 가까운 곳"""
+    found = []
+    for row in rows:
+        latitude, longitude = _number(row.get('mapy')), _number(row.get('mapx'))
+        if latitude is None or longitude is None:
+            continue
+        distance = distance_km(
+            fields['latitude'], fields['longitude'], latitude, longitude
+        )
+        if distance <= SAME_PLACE_KM:
+            found.append((distance, row['contentid'], row))
+    return min(found)[2] if found else None
+
+
+def _load_hours(key, row):
+    """'09:00~18:00'과 쉬는 날을 합친 글. 모르면 빈 문자열."""
+    found = _load_tour(key, 'detailIntro2', {
+        'contentId': row['contentid'], 'contentTypeId': row['contenttypeid'],
+        'numOfRows': 1, 'pageNo': 1,
+    })
+    hours, closed = (
+        _plain_text(found[0].get(field)) if found else ''
+        for field in HOURS_FIELDS[row['contenttypeid']]
+    )
+    lines = [hours] if hours else []
+    if closed:
+        lines.append(f'쉬는 날: {closed}')
+    return '\n'.join(lines)
 
 
 def _load_tour(key, operation, params):
@@ -103,19 +281,6 @@ def _load_tour(key, operation, params):
         '_type': 'json', **params,
     })
     return _rows(data)
-
-
-def _load_tour_names(key):
-    """소분류 코드 → '대분류 중분류 소분류' 이름"""
-    rows = _load_tour(key, 'lclsSystmCode2', {
-        'lclsSystmListYn': 'Y', 'numOfRows': 1000, 'pageNo': 1,
-    })
-    return {
-        row.get('lclsSystm3Cd'): ' '.join(
-            row.get(f'lclsSystm{depth}Nm') or '' for depth in (1, 2, 3)
-        )
-        for row in rows
-    }
 
 
 def _load_alerts(key):
@@ -149,11 +314,32 @@ def _rows(data):
     return rows
 
 
-def _tour_category(label):
-    for category, words in TOUR_WORDS:
-        if any(word in label for word in words):
-            return category
-    return None
+def _kind(row):
+    """모을 종류면 그 코드를, 아니면 None을 돌려준다."""
+    code = row.get('lclsSystm3') or ''
+    if str(row.get('contentid')) in EXCLUDED_IDS:
+        return None
+    if any(word in row['title'] for word in EXCLUDED_WORDS):
+        return None
+    if code[:2] in ('EX', 'LS', 'NA', 'VE') and any(w in row['title'] for w in RIDE_WORDS):
+        return 'RIDE'
+    return next((code[:n] for n in (6, 4) if code[:n] in KIND_CATEGORY), None)
+
+
+def _clean_title(title):
+    """'경포대(강릉)', '양동마을 [유네스코 세계유산]'처럼 뒤에 붙은 설명을 뗀다."""
+    short = re.sub(r'\s*(\([^()]*\)|\[[^\[\]]*\])\s*$', '', title.strip())
+    return short or title.strip()
+
+
+def _plain_text(value):
+    """<br> 같은 HTML을 없애고 줄을 정리한다."""
+    text = re.sub(r'<br\s*/?>', '\n', value or '', flags=re.IGNORECASE)
+    text = html.unescape(re.sub(r'<[^>]+>', '', text))
+    # 여러 안내가 한 줄에 붙어 있는 곳이 많아 [제목], ※, '- ' 앞에서 줄을 나눈다.
+    text = re.sub(r'(?<=\S)\s*(?=[\[※])|(?<=[\d)])(?=- [^\d\s])', '\n', text)
+    lines = (re.sub(r'\s+', ' ', line).strip() for line in text.splitlines())
+    return '\n'.join(line for line in lines if line)
 
 
 def _number(value):

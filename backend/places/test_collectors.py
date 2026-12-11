@@ -11,6 +11,7 @@ from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
 from .collectors import common, public_data, wikidata, worldbank
+from .collectors.cities import CITIES, TOUR_AREAS
 from .models import Attraction, Destination
 
 
@@ -286,61 +287,185 @@ class PublicDataTests(BookTestCase):
             'body': {'items': {'item': rows} if rows else ''},
         }}
 
-    def test_collect_tour(self):
-        self.add_city()
-        self.add_city('오사카', 'JP')
-        spot = {
-            'contentid': '1', 'title': '바닷가', 'addr1': '부산 해운대구', 'addr2': '',
-            'mapx': '129.1', 'mapy': '35.1', 'firstimage': '', 'lclsSystm3': 'AA',
+    @staticmethod
+    def spot(number, title, **fields):
+        return {
+            'contentid': number, 'contenttypeid': '12', 'title': title,
+            'addr1': '부산 해운대구', 'addr2': '', 'mapx': '129.1', 'mapy': '35.1',
+            'firstimage': 'https://tong.visitkorea.or.kr/a.jpg',
+            'lclsSystm3': 'NA020900', 'lDongRegnCd': '26', 'lDongSignguCd': '350',
+            'createdtime': f'2020{number:0>4}', **fields,
         }
+
+    def collect_tour(self, rows, hours=None, logs=None):
+        """가짜 목록과 영업시간을 돌려주며 수집한다. 부른 주소의 끝 이름도 돌려준다."""
+        calls = []
 
         def fake(url, params):
             self.assertEqual(params['serviceKey'], 'test+key')
-            if url.endswith('lclsSystmCode2'):
-                return self.answer([{
-                    'lclsSystm3Cd': 'AA', 'lclsSystm1Nm': '자연관광',
-                    'lclsSystm2Nm': '', 'lclsSystm3Nm': '',
-                }])
-            if params['contentTypeId'] == '12':
-                # 같은 곳, 좌표가 없는 곳, 분류를 모르는 곳
-                return self.answer([
-                    spot, spot, {**spot, 'contentid': '2', 'title': '산', 'mapx': ''},
-                    {**spot, 'contentid': '3', 'title': '모름', 'lclsSystm3': 'ZZ'},
-                ])
-            return self.answer([])
+            calls.append(url.rsplit('/', 1)[1])
+            if calls[-1] == 'areaBasedList2':
+                return self.answer(rows)
+            found = (hours or {}).get(params['contentId'], {})
+            if isinstance(found, Exception):
+                raise found
+            return self.answer([found] if found else [])
 
-        with patch.object(public_data, 'fetch_json', side_effect=fake) as fetch:
-            counts = public_data.collect_tour(self.book, lambda text: None)
-        self.assertEqual(counts, {'추가': 1, '중복': 1, '빠진 값': 2})
-        # 분류 이름 1번 + 국내 도시 1곳 × 종류 5개
-        self.assertEqual(fetch.call_count, 6)
+        with patch.object(public_data, 'fetch_json', side_effect=fake):
+            counts = public_data.collect_tour(
+                self.book, (logs if logs is not None else []).append
+            )
+        return counts, calls
+
+    def names(self):
+        return [row['fields']['name'] for row in self.book.attractions]
+
+    def test_collect_tour(self):
+        self.add_city()
+        self.add_city('오사카', 'JP')
+        counts, calls = self.collect_tour([
+            self.spot('1', '바닷가(부산)'),
+            self.spot('2', '바닷가 [국가지질공원]'),                # 같은 곳
+            self.spot('3', '좌표 없는 산', mapx=''),
+            self.spot('4', '편의점', lclsSystm3='SH040300'),       # 사후면세점
+            self.spot('5', '펜션', lclsSystm3='AC030100'),
+            self.spot('6', '사진 없는 산', firstimage=''),
+            self.spot('7', '시민체육공원', lclsSystm3='VE030500'),
+            self.spot('8', '언덕 모노레일', lclsSystm3='EX070200', mapy='35.3'),
+            self.spot('9', '홍보관', lclsSystm3='EX070200', mapy='35.4'),
+        ])
+        # 목록은 국내 도시만 부르고, 영업시간은 넣은 관광지만 부른다.
+        self.assertEqual(calls, ['areaBasedList2', 'detailIntro2', 'detailIntro2'])
+        self.assertEqual(counts, {'추가': 2, '중복': 1, '빠진 값': 1, '영업시간': 0})
+        self.assertEqual(self.names(), ['바닷가', '언덕 모노레일'])
         fields = self.book.attractions[0]['fields']
         self.assertEqual(fields['category'], '자연')
         self.assertEqual((fields['latitude'], fields['longitude']), (35.1, 129.1))
-        self.assertEqual(fields['source'], 'TourAPI')
+        self.assertEqual((fields['source'], fields['source_id']), ('TourAPI', '1'))
+        self.assertEqual(fields['open_hours'], '')
+        self.assertEqual(self.book.attractions[1]['fields']['category'], '활동')
 
-    def test_collect_alerts(self):
+    def test_tour_limit_and_order(self):
         self.add_city()
-        self.add_city('오사카', 'JP')
-        self.add_city('방콕', 'TH')
-        self.add_city('파리', 'FR')
         rows = [
-            {'country_iso_alp2': 'JP', 'alarm_lvl': 1, 'region_ty': '전체'},
-            {'country_iso_alp2': 'TH', 'alarm_lvl': 1, 'region_ty': '전체'},
-            {'country_iso_alp2': 'TH', 'alarm_lvl': 3, 'region_ty': '일부'},
+            self.spot(f'{no}', f'산 {no}번지', lclsSystm3='NA010100', mapy=f'35.{no}')
+            for no in (25, 24, 23, 22, 21)
         ]
+        rows.append(self.spot('99', '큰 바다', mapy='35.99'))
+        self.collect_tour(rows)
+        # 종류를 번갈아 가며 먼저 등록된 곳부터 고른다.
+        self.assertEqual(self.names(), ['큰 바다', '산 21번지', '산 22번지', '산 23번지'])
+        # 다시 모아도 정한 수를 넘지 않는다.
+        counts, _ = self.collect_tour(rows)
+        self.assertEqual(counts['추가'], 0)
+        self.assertEqual(len(self.book.attractions), 4)
+
+    def test_tour_skips_another_destination(self):
+        self.add_city('인천')
+        self.collect_tour([
+            self.spot('1', '인천 바다', lDongRegnCd='28', lDongSignguCd='110'),
+            self.spot('2', '강화 바다', lDongRegnCd='28', lDongSignguCd='710', mapy='36'),
+        ])
+        self.assertEqual(self.names(), ['인천 바다'])
+
+    def test_tour_skips_place_from_another_source(self):
+        pk = self.add_city()['pk']
+        self.book.add_attraction(pk, **place('해운대'))
+        rows = [self.spot('1', '해운대 해수욕장'), self.spot('2', '먼 해운대', mapy='36')]
+        counts, _ = self.collect_tour(rows)
+        self.assertEqual(counts['중복'], 1)
+        self.assertEqual(self.names(), ['해운대', '먼 해운대'])
+
+    def test_tour_hours(self):
+        pk = self.add_city()['pk']
+        self.book.add_attraction(pk, **place('국립 박물관'))
+        counts, _ = self.collect_tour([
+            self.spot('1', '국립박물관', contenttypeid='14', firstimage=''),
+            self.spot('2', '국립박물관', contenttypeid='14', firstimage='', mapy='36'),
+            self.spot('3', '바닷가', mapy='35.5'),
+        ], hours={
+            '1': {
+                'usetimeculture': ' 09:00~18:00<br />\n입장 마감 &lt;17:00&gt;',
+                'restdateculture': '매주 <b>월요일</b>※ 전화 문의',
+            },
+            '3': {'usetime': '', 'restdate': '연중무휴'},
+        })
+        self.assertEqual(counts['영업시간'], 2)
+        hours = [row['fields']['open_hours'] for row in self.book.attractions]
+        # Wikidata에서 모은 곳도 같은 장소면 채운다.
+        self.assertEqual(hours, [
+            '09:00~18:00\n입장 마감 <17:00>\n쉬는 날: 매주 월요일\n※ 전화 문의',
+            '쉬는 날: 연중무휴',
+        ])
+
+    def test_hours_are_split_into_lines(self):
+        text = '[여름]09:00~18:00[겨울] 09:00- 17:00※ 문의- 매주 월(1일)- 공휴일 10:00 - 12:00'
+        self.assertEqual(public_data._plain_text(text), '\n'.join([
+            '[여름]09:00~18:00', '[겨울] 09:00- 17:00', '※ 문의- 매주 월(1일)',
+            '- 공휴일 10:00 - 12:00',
+        ]))
+        self.assertEqual(public_data._plain_text(None), '')
+
+    def test_tour_saves_places_when_hours_fail(self):
+        self.add_city()
+        self.add_city('대구')
+        logs = []
+        counts, calls = self.collect_tour(
+            [self.spot('1', '바닷가', lDongRegnCd='26')],
+            hours={'1': common.CollectError('하루 호출 수를 넘음')}, logs=logs,
+        )
+        self.assertEqual(counts['추가'], 1)
+        # 한 번 실패하면 남은 도시의 영업시간은 부르지 않는다.
+        self.assertEqual(calls.count('detailIntro2'), 1)
+        self.assertEqual(calls.count('areaBasedList2'), 2)
+        self.assertTrue(any('내일 다시' in text for text in logs))
+
+    def test_every_domestic_city_has_area_code(self):
+        domestic = {name for name, code, *_ in CITIES if code == 'KR'}
+        self.assertEqual(set(TOUR_AREAS), domestic)
+
+    def collect_alerts(self, rows, checks=None):
+        for name, code in (('오사카', 'JP'), ('방콕', 'TH'), ('푸켓', 'TH'), ('파리', 'FR')):
+            self.add_city(name, code)
+        check_path = self.path.parent / 'alert_checks.json'
+        check_path.write_text(
+            json.dumps({'countries': checks or {}}), encoding='utf-8'
+        )
         logs = []
         with patch.object(public_data, 'fetch_json', return_value=self.answer(rows)):
-            public_data.collect_alerts(self.book, logs.append)
+            public_data.collect_alerts(self.book, logs.append, check_path)
         levels = {
             row['fields']['name']: row['fields']['alert_level']
             for row in self.book.destinations
         }
+        return levels, logs
+
+    ALERTS = [
+        {'country_iso_alp2': 'JP', 'alarm_lvl': 1, 'region_ty': '전체', 'remark': '전 지역'},
+        {'country_iso_alp2': 'TH', 'alarm_lvl': 1, 'region_ty': '일부', 'remark': '그 밖'},
+        {'country_iso_alp2': 'TH', 'alarm_lvl': 3, 'region_ty': '일부', 'remark': '국경'},
+    ]
+
+    def test_collect_alerts(self):
+        levels, logs = self.collect_alerts(self.ALERTS)
         self.assertEqual(levels['오사카'], 1)
         # 일부 지역만 해당하거나 자료에 없는 나라는 지어내지 않고 비워 둔다.
         self.assertIsNone(levels['방콕'])
         self.assertIsNone(levels['파리'])
-        self.assertIn('FR, TH', logs[0])
+        self.assertIn('방콕(TH)', logs[0])
+
+    def test_checked_alerts(self):
+        checks = {'TH': {
+            'cities': {'방콕': 1}, 'alerts': [[3, '일부', '국경'], [1, '일부', '그 밖']],
+        }}
+        levels, _ = self.collect_alerts(self.ALERTS, checks)
+        self.assertEqual(levels['방콕'], 1)
+        self.assertIsNone(levels['푸켓'])
+
+        # 확인한 뒤에 경보가 바뀌면 다시 확인해야 하므로 쓰지 않는다.
+        changed = [*self.ALERTS[:2], {**self.ALERTS[2], 'remark': '국경과 방콕'}]
+        levels, _ = self.collect_alerts(changed, checks)
+        self.assertIsNone(levels['방콕'])
 
     def test_error_response(self):
         error = {'response': {'header': {'resultCode': '30', 'resultMsg': '오류'}}}

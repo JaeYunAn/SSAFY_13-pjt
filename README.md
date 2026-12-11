@@ -73,7 +73,7 @@ npm run dev
 
 ### 3. API Key
 
-아직 발급받지 않았습니다. 발급받으면 `backend/.env`와 `frontend/.env`에 직접 적습니다. 이름은 각 폴더의 `.env.example`에 있습니다.
+발급받은 Key를 `backend/.env`와 `frontend/.env`에 직접 적습니다. 이름은 각 폴더의 `.env.example`에 있습니다. Key가 없어도 서비스는 실행됩니다.
 
 ### 4. 여행지 데이터 다시 모으기 (필요할 때만)
 
@@ -87,9 +87,14 @@ python manage.py collect_places alerts      # 나라별 여행경보. Key 필요
 python manage.py loaddata places            # 모은 데이터를 DB에 넣기
 ```
 
-이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다.
+이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다. TourAPI는 하루에 1,000번까지 부를 수 있는데, `tourapi`를 처음부터 다 모으면 900번쯤 씁니다.
 
-데이터 출처: [Wikidata](https://www.wikidata.org) (CC0), [World Bank](https://data.worldbank.org) (CC BY 4.0), 사진은 [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름)
+데이터 출처
+
+- [Wikidata](https://www.wikidata.org) (CC0): 국내외 여행지와 관광지. 사진은 [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름)
+- [한국관광공사 TourAPI](https://www.data.go.kr/data/15101578/openapi.do) (이용허락범위 제한 없음): 국내 관광지와 영업시간. 사진은 공공누리 1유형 또는 3유형이라 출처를 표시하고, 3유형은 고치지 않음
+- [외교부 여행경보](https://www.data.go.kr/data/15076237/openapi.do) (이용허락범위 제한 없음): 나라별 여행경보
+- [World Bank](https://data.worldbank.org) (CC BY 4.0): 나라별 물·화장실·인터넷 지표
 
 ## 개발 서버
 
