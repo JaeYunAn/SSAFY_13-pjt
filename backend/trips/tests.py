@@ -321,6 +321,19 @@ class RecommendationTests(TripTestCase):
         self.client.post(url)
         self.assertEqual(Recommendation.objects.count(), 2)
 
+    def test_cost_and_season(self):
+        self.city('대구', '자연', daily_cost=100_000, best_months=[1, 5])
+        # 2명이 3일 동안, 1월에 여행한다.
+        rows = {row['name']: row for row in self.recommend(budget=500_000).data}
+        self.assertEqual(rows['대구']['expected_cost'], 600_000)
+        self.assertEqual(rows['대구']['best_months'], [1, 5])
+        # 예산 50만 원의 1.2배이므로 만점의 60%
+        self.assertEqual(rows['대구']['score_detail']['budget'], 15)
+        self.assertEqual(rows['대구']['score_detail']['season'], 20)
+        # 자료가 없으면 지어내지 않는다.
+        self.assertIsNone(rows['부산']['expected_cost'])
+        self.assertEqual(rows['부산']['best_months'], [])
+
     def test_survey_does_not_change_scores(self):
         self.city('대구', '자연', '문화')
         self.city('경주', '문화')

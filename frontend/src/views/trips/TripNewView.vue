@@ -381,6 +381,9 @@ async function save() {
               min="0"
               placeholder="원. 정하지 않았으면 비워 두세요"
             />
+            <span class="sub">
+              숙소, 식사, 현지 교통비를 더한 금액입니다. 항공권과 기차표 값은 빼고 적어 주세요.
+            </span>
           </label>
           <p v-if="errorOf('budget')" class="error" role="alert">{{ errorOf('budget') }}</p>
 

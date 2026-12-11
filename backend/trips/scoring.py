@@ -67,7 +67,7 @@ def is_excluded(trip, destination):
     """추천에서 뺄 여행지인지 확인한다. 모르는 값 때문에 빼지는 않는다."""
     if (destination.alert_level or 0) >= EXCLUDED_ALERT_LEVEL:
         return True
-    cost = _expected_cost(trip, destination)
+    cost = expected_cost(trip, destination)
     if cost is None or trip.budget is None:
         return False
     return cost > trip.budget * OVER_BUDGET_LIMIT
@@ -93,7 +93,7 @@ def purpose_score(trip, count, best_ratio):
 
 def budget_score(trip, destination):
     """예산 안이면 만점, 넘을수록 감점"""
-    cost = _expected_cost(trip, destination)
+    cost = expected_cost(trip, destination)
     if cost is None or trip.budget is None:
         return None
     if cost <= trip.budget:
@@ -140,7 +140,8 @@ def hygiene_score(trip, destination):
     return MAX_SCORES['hygiene'] * average / 100
 
 
-def _expected_cost(trip, destination):
+def expected_cost(trip, destination):
+    """일행 모두의 예상 경비. 여행지까지 가는 교통비는 들어 있지 않다."""
     if destination.daily_cost is None:
         return None
     return destination.daily_cost * trip.days * trip.people
