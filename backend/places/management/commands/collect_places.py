@@ -1,0 +1,51 @@
+"""여행지와 관광지를 모아 places/fixtures/places.json에 저장한다.
+
+    python manage.py collect_places wikidata    국내외 여행지와 관광지 (Key 필요 없음)
+    python manage.py collect_places worldbank   나라별 물·화장실·인터넷 (Key 필요 없음)
+    python manage.py collect_places tourapi     국내 관광지 (Key 필요)
+    python manage.py collect_places alerts      나라별 여행경보 (Key 필요)
+
+모은 뒤 python manage.py loaddata places 를 실행하면 DB에 들어간다.
+"""
+from django.core.management.base import BaseCommand, CommandError
+
+from places.collectors import public_data, wikidata, worldbank
+from places.collectors.common import CollectError, KeyMissing, PlaceBook
+
+COLLECTORS = {
+    'wikidata': wikidata.collect,
+    'worldbank': worldbank.collect,
+    'tourapi': public_data.collect_tour,
+    'alerts': public_data.collect_alerts,
+}
+GOAL = 500
+
+
+class Command(BaseCommand):
+    help = '여행지와 관광지 데이터를 모아 fixture 파일로 저장합니다.'
+
+    def add_arguments(self, parser):
+        parser.add_argument('source', choices=COLLECTORS, help='데이터를 모을 곳')
+
+    def handle(self, *args, **options):
+        book = PlaceBook()
+        try:
+            counts = COLLECTORS[options['source']](book, self.stdout.write)
+        except KeyMissing as error:
+            self.stdout.write(str(error))
+            return
+        except CollectError as error:
+            raise CommandError(f'{error}\nfixture 파일은 바꾸지 않았습니다.')
+        book.save()
+
+        if counts:
+            self.stdout.write(', '.join(f'{k} {v}개' for k, v in counts.items()))
+        total = len(book.attractions)
+        self.stdout.write(
+            f'저장했습니다: 여행지 {len(book.destinations)}곳, 관광지 {total}곳'
+        )
+        if total < GOAL:
+            self.stdout.write(
+                f'관광지가 {GOAL}곳보다 적습니다. '
+                'places/collectors/cities.py에 도시를 추가하고 다시 실행하세요.'
+            )

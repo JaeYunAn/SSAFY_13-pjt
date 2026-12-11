@@ -77,7 +77,7 @@
 |---|---|---|
 | accounts | User (이미 만듦) | `username`, `password`, `nickname`(30), `has_license`, `smokes`, `drinks` |
 | accounts | SensitiveInfo | `user`(회원마다 하나), `allergies`(200), `religion`(50), `agreed_at` |
-| places | Destination | `name`(100), `country_code`(2), `latitude`, `longitude`, `alert_level`(정수), `daily_cost`(정수), `best_months`(JSON), `tags`(JSON), `water`, `toilet`, `internet`(정수) |
+| places | Destination | `name`(100), `country_code`(2), `latitude`, `longitude`, `image_url`(빈 값 가능), `alert_level`(정수, NULL 가능), `daily_cost`(정수, NULL 가능), `best_months`(JSON), `tags`(JSON), `water`, `toilet`, `internet`(정수, NULL 가능) |
 | places | Attraction | `destination`, `name`(200), `category`(30), `address`(300), `latitude`, `longitude`, `open_hours`(긴 글), `image_url`, `source` + `source_id`(함께 UNIQUE) |
 | places | AttractionLike | `user` + `attraction`(함께 UNIQUE), `created_at` |
 | trips | Trip | `user`, `destination`(NULL 가능), `copied_from`(복제한 원본 Trip, NULL 가능), `title`(100), `purpose`(20), `start_date`, `end_date`, `people`, `budget`(NULL 가능), `transport`(20), `need_water`, `need_toilet`, `need_internet`(0~2), `is_public`, **`preferences`(JSON, 기본값 `{}`)** |
@@ -88,6 +88,8 @@
 | community | Comment | `post`, `user`, `content`, `created_at` |
 | community | PostLike | `user` + `post`(함께 UNIQUE) |
 
+- Destination의 NULL과 빈 값은 "확인 필요"라는 뜻입니다. 0으로 바꾸지 않습니다.
+- Attraction의 `category`는 여행 목적과 같은 여섯 가지(휴식, 맛집, 자연, 문화, 쇼핑, 활동)입니다.
 - 가고 싶은 관광지는 `TripAttraction`, 이미 정한 일정은 `ScheduleItem.is_fixed = True`로 저장합니다.
 - 면허·흡연·음주와 민감정보는 회원에게만 저장하고 `preferences`에 복사하지 않습니다.
 - 앞으로 모을 추가 자료(치안, 숙소 등)의 모델은 출처를 확인한 뒤 설계합니다.
@@ -1026,13 +1028,13 @@ Refresh 토큰을 사용할 수 없게 한다
 
 ## 11. 아직 정하지 않은 것
 
-기획서에 정해지지 않았거나 서로 어긋나는 내용입니다. **임시 기준은 모두 제안**이며 팀에서 정하면 이 표를 고칩니다.
+기획서에 정해지지 않았거나 서로 어긋나는 내용입니다. 4~16번의 **임시 기준은 모두 제안**이며 팀에서 정하면 이 표를 고칩니다.
 
 ### 모델을 만들기 전에 정할 것
 
-나중에 바꾸면 migration이나 점수가 달라집니다.
+나중에 바꾸면 migration이나 점수가 달라집니다. 2026-12-11에 안재윤이 임시 기준대로 진행하기로 정했습니다.
 
-| 번호 | 내용 | 임시 기준 (제안) |
+| 번호 | 내용 | 정한 기준 |
 |---|---|---|
 | 1 | API 10 응답에는 `image_url`이 있는데 ERD의 Destination에는 없음 | Destination에 `image_url`을 추가하고 빈 값을 허용 |
 | 2 | 자료가 없거나 답하지 않은 점수 항목의 비교와 정렬 (기획서에 "구현 전 팀에서 확정") | 그 항목을 `score_detail`에 `null`로 두고, 남은 항목의 만점 합계를 100점으로 환산. 예: 위생이 없으면 95점 만점에 76점 → 80점. 점수가 같으면 `null`이 적은 곳 먼저 |

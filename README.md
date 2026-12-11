@@ -54,8 +54,11 @@ source venv/Scripts/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 python manage.py migrate
+python manage.py loaddata places
 python manage.py runserver
 ```
+
+`loaddata places`는 여행지와 관광지 데이터를 DB에 넣습니다. 다시 실행해도 겹치지 않습니다.
 
 > 프로젝트 폴더를 통째로 복사했다면 `venv`가 옛 폴더를 가리킵니다. `python -m venv --clear venv`로 다시 만든 뒤 패키지를 설치합니다.
 
@@ -71,6 +74,22 @@ npm run dev
 ### 3. API Key
 
 아직 발급받지 않았습니다. 발급받으면 `backend/.env`와 `frontend/.env`에 직접 적습니다. 이름은 각 폴더의 `.env.example`에 있습니다.
+
+### 4. 여행지 데이터 다시 모으기 (필요할 때만)
+
+`backend` 폴더에서 실행합니다. 결과는 `places/fixtures/places.json`에 저장됩니다.
+
+```bash
+python manage.py collect_places wikidata    # 국내외 관광지 (30분쯤)
+python manage.py collect_places worldbank   # 나라별 물·화장실·인터넷 지표
+python manage.py collect_places tourapi     # 국내 관광지. Key 필요
+python manage.py collect_places alerts      # 나라별 여행경보. Key 필요
+python manage.py loaddata places            # 모은 데이터를 DB에 넣기
+```
+
+이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다.
+
+데이터 출처: [Wikidata](https://www.wikidata.org) (CC0), [World Bank](https://data.worldbank.org) (CC BY 4.0), 사진은 [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름)
 
 ## 개발 서버
 
@@ -97,6 +116,7 @@ git pull
 |---|---|
 | `backend/requirements.txt` | 가상환경을 켜고 `python -m pip install -r requirements.txt` |
 | `backend/*/migrations/` | `python manage.py migrate` |
+| `backend/places/fixtures/places.json` | `python manage.py loaddata places` |
 | `frontend/package-lock.json` | `npm ci` |
 | `.env.example` | 내 `.env`에 새 항목 추가 |
 

@@ -1,0 +1,421 @@
+"""데이터 수집 테스트. 인터넷에 연결하지 않고 가짜 응답을 쓴다."""
+import collections
+import io
+import json
+import tempfile
+import urllib.error
+from pathlib import Path
+from unittest.mock import patch
+
+from django.core.management import CommandError, call_command
+from django.test import SimpleTestCase, TestCase
+
+from .collectors import common, public_data, wikidata, worldbank
+from .models import Attraction, Destination
+
+
+def place(name='해운대해수욕장', **fields):
+    return {
+        'name': name, 'category': '자연', 'latitude': 35.1, 'longitude': 129.1,
+        'source': 'Wikidata', 'source_id': name, **fields,
+    }
+
+
+class BookTestCase(SimpleTestCase):
+    """임시 폴더에 fixture 파일을 만드는 테스트"""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / 'places.json'
+        self.book = common.PlaceBook(self.path)
+
+    def add_city(self, name='부산', country_code='KR'):
+        return self.book.set_destination(
+            name, country_code, latitude=35.18, longitude=129.07
+        )
+
+
+class PlaceBookTests(BookTestCase):
+    def test_skips_missing_values(self):
+        pk = self.add_city()['pk']
+        self.assertEqual(self.book.add_attraction(pk, **place(name='')), '빠진 값')
+        self.assertEqual(
+            self.book.add_attraction(pk, **place(latitude=None)), '빠진 값'
+        )
+        self.assertEqual(self.book.attractions, [])
+
+    def test_skips_duplicates(self):
+        busan, osaka = self.add_city()['pk'], self.add_city('오사카', 'JP')['pk']
+        self.assertEqual(self.book.add_attraction(busan, **place()), '추가')
+        # 출처 번호가 같으면 다른 도시여도 중복
+        self.assertEqual(self.book.add_attraction(osaka, **place()), '중복')
+        # 출처가 달라도 같은 도시에 이름이 같으면 중복
+        same = place('해운대 해수욕장', source='TourAPI', source_id='1')
+        self.assertEqual(self.book.add_attraction(busan, **same), '중복')
+        # 다른 도시의 같은 이름은 다른 곳
+        self.assertEqual(self.book.add_attraction(osaka, **same), '추가')
+
+    def test_numbers_stay_the_same_after_collecting_again(self):
+        pk = self.add_city()['pk']
+        self.book.add_attraction(pk, **place())
+        self.book.save()
+
+        again = common.PlaceBook(self.path)
+        again.set_destination('대구', 'KR', latitude=35.8, longitude=128.6)
+        busan = again.set_destination('부산', 'KR', water=99)
+        again.add_attraction(pk, **place())
+        again.add_attraction(pk, **place('범어사'))
+
+        self.assertEqual(busan['pk'], pk)
+        self.assertEqual(busan['fields']['water'], 99)
+        self.assertEqual(busan['fields']['latitude'], 35.18)
+        self.assertEqual(
+            [(row['pk'], row['fields']['name']) for row in again.attractions],
+            [(1, '해운대해수욕장'), (2, '범어사')],
+        )
+
+    def test_tags_come_from_categories(self):
+        busan, empty = self.add_city(), self.add_city('오사카', 'JP')
+        self.book.add_attraction(busan['pk'], **place('산'))
+        self.book.add_attraction(busan['pk'], **place('절', category='문화'))
+        self.book.add_attraction(busan['pk'], **place('바다'))
+        self.book.save()
+        self.assertEqual(busan['fields']['tags'], ['자연', '문화'])
+        self.assertEqual(empty['fields']['tags'], [])
+
+    def test_pick_evenly(self):
+        items = [{'category': '문화', 'no': n} for n in range(5)]
+        items.append({'category': '자연', 'no': 9})
+        picked = common.pick_evenly(items, 3)
+        self.assertEqual([item['no'] for item in picked], [0, 9, 1])
+        self.assertEqual(len(common.pick_evenly(items, 99)), 6)
+        self.assertEqual(common.pick_evenly([], 3), [])
+
+
+class FetchTests(SimpleTestCase):
+    def setUp(self):
+        patcher = patch.object(common, 'RETRY_WAIT_SECONDS', 0)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_tries_again(self):
+        responses = [TimeoutError(), io.BytesIO(b'{"ok": 1}')]
+        with patch('urllib.request.urlopen', side_effect=responses) as urlopen:
+            self.assertEqual(common.fetch_json('https://a.kr/b', {}), {'ok': 1})
+        self.assertEqual(urlopen.call_count, 2)
+
+    def test_waits_when_called_too_often(self):
+        busy = urllib.error.HTTPError(
+            'https://a.kr/b', 429, '', {'Retry-After': '60'}, None
+        )
+        with (
+            patch('urllib.request.urlopen', side_effect=[busy, io.BytesIO(b'{}')]),
+            patch('time.sleep') as sleep,
+        ):
+            common.fetch_json('https://a.kr/b', {})
+        sleep.assert_called_once_with(60)
+
+    def test_error_does_not_show_key(self):
+        error = urllib.error.HTTPError('https://a.kr/b?key=SECRET', 500, '', {}, None)
+        with patch('urllib.request.urlopen', side_effect=error) as urlopen:
+            with self.assertRaises(common.CollectError) as caught:
+                common.fetch_json('https://a.kr/b', {'key': 'SECRET'})
+        self.assertEqual(urlopen.call_count, common.MAX_TRIES)
+        self.assertNotIn('SECRET', str(caught.exception))
+
+    def test_not_json(self):
+        with patch('urllib.request.urlopen', side_effect=lambda *a, **k: io.BytesIO(b'<xml/>')):
+            with self.assertRaises(common.CollectError):
+                common.fetch_json('https://a.kr/b', {})
+
+
+class WikidataTests(BookTestCase):
+    CITY = {
+        'pk': 1, 'name': '부산', 'wikidata_id': 'Q16520', 'radius': 20,
+        'country_code': 'KR',
+        'latitude': 35.18, 'longitude': 129.07,
+    }
+
+    @staticmethod
+    def answer(rows):
+        return {'results': {'bindings': [
+            {key: {'value': value} for key, value in row.items()} for row in rows
+        ]}}
+
+    @staticmethod
+    def entity(number):
+        return f'http://www.wikidata.org/entity/{number}'
+
+    def near(self, number, name, *kinds, links=9):
+        """주변 장소 응답. 종류가 여러 개면 여러 줄로 온다."""
+        return [
+            {
+                'item': self.entity(number), 'name': name, 'links': str(links),
+                'xy': 'Point(129.16 35.15)', 'kind': self.entity(kind),
+            }
+            for kind in kinds
+        ]
+
+    def collect(self, cities, *answers, logs=None):
+        """가짜 응답을 차례로 돌려주며 수집한다."""
+        for city in cities:
+            self.add_city(city['name'])
+        with (
+            patch.object(wikidata, '_load_cities', return_value=cities),
+            patch.object(wikidata, 'fetch_json', side_effect=answers),
+            patch.object(wikidata, 'WAIT_SECONDS', 0),
+            patch.object(wikidata, 'ENOUGH_PLACES', 0),
+        ):
+            return wikidata.collect(self.book, (logs if logs is not None else []).append)
+
+    def test_collect(self):
+        nearby = self.answer([
+            *self.near('Q1', '해변', 'Q40080'),
+            *self.near('Q2', '지하철역', 'Q928830'),
+            *self.near('Q3', '사라진 절', 'Q5393308', 'Q19860854'),
+            *self.near('Q4', '문 닫은 시장', 'Q132510'),
+            *self.near('Q5', '공원 속 박물관 (부산)', 'Q22698', 'Q33506'),
+            *self.near('Q6', '다른 나라 산', 'Q8502'),
+            *self.near('Q17047405', '옥포랜드', 'Q194195'),
+        ])
+        details = self.answer([
+            {'item': self.entity('Q1'), 'area': '해운대구',
+             'image': 'http://commons.wikimedia.org/wiki/Special:FilePath/A%20B.jpg'},
+            {'item': self.entity('Q4'), 'end': '1990-01-01'},
+            {'item': self.entity('Q5'), 'street': '부산 남구 공원로 1', 'area': '남구'},
+            {'item': self.entity('Q6'), 'country': 'JP'},
+        ])
+        counts = self.collect([self.CITY], nearby, details)
+
+        # 지하철역, 사라진 절, 문 닫은 시장, 다른 나라, 빼기로 한 곳은 빠진다.
+        self.assertEqual(counts['추가'], 2)
+        places = {row['fields']['name']: row['fields'] for row in self.book.attractions}
+        self.assertEqual(set(places), {'해변', '공원 속 박물관'})
+        beach = places['해변']
+        self.assertEqual(beach['category'], '자연')
+        self.assertEqual((beach['latitude'], beach['longitude']), (35.15, 129.16))
+        self.assertEqual(beach['address'], '해운대구')
+        self.assertEqual(places['공원 속 박물관']['address'], '부산 남구 공원로 1')
+        self.assertEqual(beach['source'], 'Wikidata')
+        self.assertEqual(beach['source_id'], 'Q1')
+        self.assertEqual(
+            beach['image_url'],
+            'https://commons.wikimedia.org/wiki/Special:FilePath/A%20B.jpg?width=800',
+        )
+        # 종류가 둘이면 먼저 볼 분류(문화)를 따른다.
+        self.assertEqual(places['공원 속 박물관']['category'], '문화')
+        self.assertEqual(places['공원 속 박물관']['image_url'], '')
+        self.assertEqual(places['공원 속 박물관']['open_hours'], '')
+
+    def test_place_goes_to_the_nearest_city(self):
+        far = {**self.CITY, 'pk': 2, 'name': '대구', 'latitude': 35.8, 'longitude': 128.6}
+        nearby = self.answer(self.near('Q1', '해변', 'Q40080'))
+        for cities, number in (([self.CITY, far], 1), ([far, self.CITY], 2)):
+            self.book = common.PlaceBook(self.path)
+            cities = [{**city, 'pk': no} for no, city in enumerate(cities, 1)]
+            self.collect(cities, nearby, nearby, self.answer([]))
+            found = [row['fields']['destination'] for row in self.book.attractions]
+            self.assertEqual(found, [number])
+
+    def test_popular_places_first(self):
+        nearby = self.answer([
+            row for no in range(1, 41)
+            for row in self.near(f'Q{no}', f'산 {no}', 'Q8502', links=no)
+        ])
+        self.collect([self.CITY], nearby, self.answer([]))
+        names = [row['fields']['name'] for row in self.book.attractions]
+        self.assertEqual(len(names), wikidata.MAX_PER_CITY)
+        self.assertEqual(names[0], '산 40')
+
+    def test_small_city_is_searched_more_widely(self):
+        with patch.object(wikidata, 'fetch_json', return_value=self.answer([])) as fetch:
+            wikidata._find_places(self.CITY, 1)
+        self.assertIn('?links >= 1', fetch.call_args.args[1]['query'])
+
+        near = [{'source_id': f'Q{no}', 'name': f'산 {no}', 'category': '자연',
+                 'links': 1, 'latitude': 35.1, 'longitude': 129.1} for no in range(3)]
+        with (
+            patch.object(wikidata, '_load_cities', return_value=[self.CITY]),
+            patch.object(wikidata, '_find_places', side_effect=[near[:1], near]) as find,
+            patch.object(wikidata, 'fetch_json', return_value=self.answer([])),
+            patch.object(wikidata, 'WAIT_SECONDS', 0),
+        ):
+            counts = wikidata.collect(self.book, lambda text: None)
+        self.assertEqual([call.args[1] for call in find.call_args_list], [3, 1])
+        self.assertEqual(counts['추가'], 3)
+
+    def test_one_failed_city_does_not_stop_the_rest(self):
+        logs = []
+        other = {**self.CITY, 'pk': 2, 'name': '대구'}
+        counts = self.collect(
+            [self.CITY, other],
+            common.CollectError('실패'),
+            self.answer(self.near('Q1', '해변', 'Q40080')),
+            self.answer([]),
+            logs=logs,
+        )
+        self.assertEqual(counts['추가'], 1)
+        self.assertIn('실패한 여행지: 부산', logs)
+
+
+class WorldBankTests(BookTestCase):
+    def test_country_without_data_stays_empty(self):
+        self.add_city()
+        self.add_city('타이베이', 'TW')
+        answer = [{}, [
+            {'country': {'id': 'KR'}, 'date': '2024', 'value': 98.6},
+            {'country': {'id': 'TW'}, 'date': '2024', 'value': None},
+        ]]
+        record = self.path.parent / 'indicators.json'
+        with patch.object(worldbank, 'fetch_json', return_value=answer):
+            worldbank.collect(self.book, lambda text: None, record)
+        busan, taipei = (row['fields'] for row in self.book.destinations)
+        self.assertEqual((busan['water'], busan['toilet'], busan['internet']), (99, 99, 99))
+        self.assertIsNone(taipei['water'])
+        saved = json.loads(record.read_text(encoding='utf-8'))
+        self.assertEqual(saved['indicators']['water']['countries']['KR']['year'], 2024)
+
+
+@patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': 'test%2Bkey'})
+class PublicDataTests(BookTestCase):
+    @staticmethod
+    def answer(rows):
+        return {'response': {
+            'header': {'resultCode': '0000'},
+            'body': {'items': {'item': rows} if rows else ''},
+        }}
+
+    def test_collect_tour(self):
+        self.add_city()
+        self.add_city('오사카', 'JP')
+        spot = {
+            'contentid': '1', 'title': '바닷가', 'addr1': '부산 해운대구', 'addr2': '',
+            'mapx': '129.1', 'mapy': '35.1', 'firstimage': '', 'lclsSystm3': 'AA',
+        }
+
+        def fake(url, params):
+            self.assertEqual(params['serviceKey'], 'test+key')
+            if url.endswith('lclsSystmCode2'):
+                return self.answer([{
+                    'lclsSystm3Cd': 'AA', 'lclsSystm1Nm': '자연관광',
+                    'lclsSystm2Nm': '', 'lclsSystm3Nm': '',
+                }])
+            if params['contentTypeId'] == '12':
+                # 같은 곳, 좌표가 없는 곳, 분류를 모르는 곳
+                return self.answer([
+                    spot, spot, {**spot, 'contentid': '2', 'title': '산', 'mapx': ''},
+                    {**spot, 'contentid': '3', 'title': '모름', 'lclsSystm3': 'ZZ'},
+                ])
+            return self.answer([])
+
+        with patch.object(public_data, 'fetch_json', side_effect=fake) as fetch:
+            counts = public_data.collect_tour(self.book, lambda text: None)
+        self.assertEqual(counts, {'추가': 1, '중복': 1, '빠진 값': 2})
+        # 분류 이름 1번 + 국내 도시 1곳 × 종류 5개
+        self.assertEqual(fetch.call_count, 6)
+        fields = self.book.attractions[0]['fields']
+        self.assertEqual(fields['category'], '자연')
+        self.assertEqual((fields['latitude'], fields['longitude']), (35.1, 129.1))
+        self.assertEqual(fields['source'], 'TourAPI')
+
+    def test_collect_alerts(self):
+        self.add_city()
+        self.add_city('오사카', 'JP')
+        self.add_city('방콕', 'TH')
+        self.add_city('파리', 'FR')
+        rows = [
+            {'country_iso_alp2': 'JP', 'alarm_lvl': 1, 'region_ty': '전체'},
+            {'country_iso_alp2': 'TH', 'alarm_lvl': 1, 'region_ty': '전체'},
+            {'country_iso_alp2': 'TH', 'alarm_lvl': 3, 'region_ty': '일부'},
+        ]
+        logs = []
+        with patch.object(public_data, 'fetch_json', return_value=self.answer(rows)):
+            public_data.collect_alerts(self.book, logs.append)
+        levels = {
+            row['fields']['name']: row['fields']['alert_level']
+            for row in self.book.destinations
+        }
+        self.assertEqual(levels['오사카'], 1)
+        # 일부 지역만 해당하거나 자료에 없는 나라는 지어내지 않고 비워 둔다.
+        self.assertIsNone(levels['방콕'])
+        self.assertIsNone(levels['파리'])
+        self.assertIn('FR, TH', logs[0])
+
+    def test_error_response(self):
+        error = {'response': {'header': {'resultCode': '30', 'resultMsg': '오류'}}}
+        for answer in (error, {}, [], {'response': None}):
+            with patch.object(public_data, 'fetch_json', return_value=answer):
+                with self.assertRaises(common.CollectError):
+                    public_data.collect_alerts(self.book, lambda text: None)
+
+
+class CommandTests(BookTestCase):
+    def run_command(self, source):
+        out = io.StringIO()
+        with patch(
+            'places.management.commands.collect_places.PlaceBook',
+            return_value=self.book,
+        ):
+            call_command('collect_places', source, stdout=out)
+        return out.getvalue()
+
+    @patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': ''})
+    def test_without_key(self):
+        for source in ('tourapi', 'alerts'):
+            with patch('urllib.request.urlopen') as urlopen:
+                message = self.run_command(source)
+            self.assertIn('PUBLIC_DATA_API_KEY', message)
+            urlopen.assert_not_called()
+        self.assertFalse(self.path.exists())
+
+    def test_failure_keeps_the_file(self):
+        with patch.object(worldbank, 'fetch_json', side_effect=common.CollectError('실패')):
+            with self.assertRaises(CommandError):
+                self.run_command('worldbank')
+        self.assertFalse(self.path.exists())
+
+
+class FixtureTests(TestCase):
+    """저장소에 있는 fixture가 DB에 들어가는지 확인"""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('loaddata', 'places', verbosity=0)
+
+    def test_enough_places(self):
+        self.assertGreaterEqual(Attraction.objects.count(), 500)
+        domestic = Attraction.objects.filter(destination__country_code='KR').count()
+        self.assertGreater(domestic, 0)
+        self.assertLess(domestic, Attraction.objects.count())
+
+    def test_no_duplicates(self):
+        keys = collections.Counter(
+            Attraction.objects.values_list('source', 'source_id')
+        )
+        self.assertEqual([key for key, count in keys.items() if count > 1], [])
+        names = collections.Counter(
+            (a.destination_id, a.name.replace(' ', ''))
+            for a in Attraction.objects.all()
+        )
+        self.assertEqual([key for key, count in names.items() if count > 1], [])
+        cities = collections.Counter(
+            Destination.objects.values_list('country_code', 'name')
+        )
+        self.assertEqual([key for key, count in cities.items() if count > 1], [])
+
+    def test_values_are_valid(self):
+        for item in [*Destination.objects.all(), *Attraction.objects.all()]:
+            item.full_clean(validate_unique=False, validate_constraints=False)
+            self.assertTrue(-90 <= item.latitude <= 90, item)
+            self.assertTrue(-180 <= item.longitude <= 180, item)
+
+    def test_unknown_values_are_not_made_up(self):
+        # 출처가 정해지지 않은 값은 비어 있어야 한다.
+        for destination in Destination.objects.all():
+            self.assertIsNone(destination.daily_cost, destination)
+            self.assertEqual(destination.best_months, [], destination)
+
+    def test_every_destination_has_attractions(self):
+        empty = Destination.objects.filter(attractions=None)
+        self.assertEqual(list(empty), [])
