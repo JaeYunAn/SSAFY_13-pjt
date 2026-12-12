@@ -12,6 +12,7 @@ from .scoring import rank_destinations
 from .serializers import (
     LodgingRecommendationSerializer,
     RecommendationSerializer,
+    ScheduleItemSerializer,
     TripListSerializer,
     TripSerializer,
 )
@@ -46,6 +47,67 @@ class TripDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated, IsTripOwner]
     queryset = Trip.objects.select_related('destination')
     serializer_class = TripSerializer
+
+    def get_queryset(self):
+        if self.request.method == 'PATCH':
+            return Trip.objects.select_for_update()
+        return super().get_queryset()
+
+    @transaction.atomic
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
+
+
+class TripScheduleView(generics.GenericAPIView):
+    permission_classes = [IsAuthenticated, IsTripOwner]
+    serializer_class = ScheduleItemSerializer
+
+    def get_trip(self, *, lock=False):
+        trips = Trip.objects.select_for_update() if lock else Trip.objects.all()
+        trip = get_object_or_404(trips, pk=self.kwargs['pk'])
+        self.check_object_permissions(self.request, trip)
+        return trip
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'trip': self.trip}
+
+
+class ScheduleListView(TripScheduleView):
+    """API 26, 27. 내 여행의 일정 조회와 추가"""
+
+    def get(self, request, pk):
+        self.trip = self.get_trip()
+        schedules = self.trip.schedules.select_related('attraction')
+        return Response(self.get_serializer(schedules, many=True).data)
+
+    @transaction.atomic
+    def post(self, request, pk):
+        self.trip = self.get_trip(lock=True)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(trip=self.trip)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ScheduleDetailView(TripScheduleView):
+    """API 28, 29. 내 여행의 일정 수정과 삭제"""
+
+    def get_schedule(self, schedule_id):
+        self.trip = self.get_trip(lock=True)
+        return get_object_or_404(self.trip.schedules.select_related('attraction'), pk=schedule_id)
+
+    @transaction.atomic
+    def patch(self, request, pk, schedule_id):
+        schedule = self.get_schedule(schedule_id)
+        serializer = self.get_serializer(schedule, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    @transaction.atomic
+    def delete(self, request, pk, schedule_id):
+        self.get_schedule(schedule_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RecommendationView(generics.GenericAPIView):

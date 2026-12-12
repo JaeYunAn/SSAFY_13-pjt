@@ -1,10 +1,13 @@
+import re
+from datetime import time
+
 from django.db import models, transaction
 from rest_framework import serializers
 
 from places.models import Attraction
 
 from .lodging_scoring import room_count, total_price
-from .models import LodgingRecommendation, Recommendation, Trip
+from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .preferences import PreferencesSerializer, StrictIntegerField
 from .scoring import expected_cost
 
@@ -28,6 +31,69 @@ class TripListSerializer(serializers.ModelSerializer):
             'id', 'title', 'destination', 'destination_name',
             'start_date', 'end_date', 'is_public',
         ]
+
+
+class ScheduleItemSerializer(serializers.ModelSerializer):
+    start_time = serializers.TimeField(format='%H:%M')
+    end_time = serializers.TimeField(format='%H:%M')
+    cost = StrictIntegerField(min_value=0, max_value=2_147_483_647, required=False)
+    attraction_name = serializers.CharField(source='attraction.name', default=None, read_only=True)
+    open_hours = serializers.CharField(source='attraction.open_hours', default='', read_only=True)
+    warnings = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ScheduleItem
+        fields = [
+            'id', 'attraction', 'attraction_name', 'title', 'date', 'start_time', 'end_time',
+            'cost', 'is_fixed', 'open_hours', 'warnings',
+        ]
+        extra_kwargs = {'title': {'required': False}}
+
+    def validate(self, attrs):
+        trip = self.context['trip']
+        date = attrs.get('date', getattr(self.instance, 'date', None))
+        start = attrs.get('start_time', getattr(self.instance, 'start_time', None))
+        end = attrs.get('end_time', getattr(self.instance, 'end_time', None))
+        attraction = attrs.get('attraction', getattr(self.instance, 'attraction', None))
+
+        if not trip.start_date <= date <= trip.end_date:
+            raise serializers.ValidationError({'date': '여행 기간 안의 날짜를 골라 주세요.'})
+        if start >= end:
+            raise serializers.ValidationError({'end_time': '종료 시각은 시작 시각보다 늦어야 합니다.'})
+        if attraction and attraction.destination_id != trip.destination_id:
+            raise serializers.ValidationError({'attraction': '이 여행지에 속한 관광지를 골라 주세요.'})
+
+        overlaps = trip.schedules.filter(date=date, start_time__lt=end, end_time__gt=start)
+        if self.instance:
+            overlaps = overlaps.exclude(pk=self.instance.pk)
+        if overlaps.exists():
+            raise serializers.ValidationError({'start_time': '다른 일정과 시간이 겹칩니다.'})
+
+        if attraction and 'title' not in attrs and (self.instance is None or 'attraction' in attrs):
+            attrs['title'] = attraction.name[:100]
+        if not attrs.get('title', getattr(self.instance, 'title', '')):
+            raise serializers.ValidationError({'title': '일정 이름을 입력해 주세요.'})
+        return attrs
+
+    def get_warnings(self, item):
+        if not item.attraction_id:
+            return []
+        hours = item.attraction.open_hours.strip()
+        warnings = []
+        lines = hours.splitlines()
+        weekday = '월화수목금토일'[item.date.weekday()]
+        if any(re.fullmatch(rf'쉬는 날:\s*(?:매주\s*)?{weekday}요일', line) for line in lines):
+            warnings.append('정기 휴무 요일입니다. 방문 전 예외 운영을 확인해 주세요.')
+        if lines and len(lines) <= 2 and (len(lines) == 1 or lines[1] == '쉬는 날: 연중무휴'):
+            clock = r'([01]\d|2[0-3]):([0-5]\d)'
+            match = re.fullmatch(rf'{clock}\s*[~–-]\s*{clock}', lines[0])
+            if match:
+                first_hour, first_minute, last_hour, last_minute = map(int, match.groups())
+                opening = time(first_hour, first_minute)
+                closing = time(last_hour, last_minute)
+                if opening < closing and (item.start_time < opening or item.end_time > closing):
+                    warnings.append('등록된 영업시간을 벗어납니다.')
+        return warnings or ['방문 전 영업시간과 쉬는 날을 확인해 주세요.']
 
 
 class TripSerializer(serializers.ModelSerializer):
@@ -71,6 +137,7 @@ class TripSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         self._check_dates(attrs)
+        self._check_existing_schedules(attrs)
         self._check_extra_purposes(attrs)
         if 'destination' in attrs or 'wanted_attractions' in attrs:
             self._check_city(attrs)
@@ -87,6 +154,19 @@ class TripSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'end_date': ['종료일은 시작일보다 빠를 수 없습니다.']}
             )
+
+    def _check_existing_schedules(self, attrs):
+        if not self.instance:
+            return
+        schedules = self.instance.schedules
+        start = self._value(attrs, 'start_date')
+        end = self._value(attrs, 'end_date')
+        if {'start_date', 'end_date'} & attrs.keys() and schedules.exclude(date__range=(start, end)).exists():
+            raise serializers.ValidationError({'start_date': '저장된 일정이 새 여행 기간을 벗어납니다.'})
+        if 'destination' in attrs:
+            with_attraction = schedules.filter(attraction__isnull=False)
+            if with_attraction.exclude(attraction__destination=attrs['destination']).exists():
+                raise serializers.ValidationError({'destination': '저장된 일정에 다른 여행지의 관광지가 있습니다.'})
 
     def _check_extra_purposes(self, attrs):
         preferences = self._value(attrs, 'preferences') or {}

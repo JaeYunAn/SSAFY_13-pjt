@@ -2,7 +2,7 @@
 import io
 import json
 import urllib.error
-from datetime import date
+from datetime import date, time
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 from places.models import Attraction, AttractionLike, Destination
 
 from . import ai, scoring
-from .models import Recommendation, Trip
+from .models import Recommendation, ScheduleItem, Trip
 
 TRIPS = '/api/v1/trips/'
 
@@ -71,6 +71,117 @@ class TripTestCase(TestCase):
             'user': user or self.me, 'title': '여행', 'purpose': '자연', 'people': 2,
             'start_date': date(2027, 1, 10), 'end_date': date(2027, 1, 12), **fields,
         })
+
+
+class ScheduleListTests(TripTestCase):
+    def test_returns_only_this_trip_in_date_and_time_order(self):
+        trip = self.trip()
+        for day, hour, title in (
+            (11, 9, '다음 날'),
+            (10, 13, '오후'),
+            (10, 10, '오전'),
+        ):
+            ScheduleItem.objects.create(
+                trip=trip, attraction=self.beach, title=title,
+                date=date(2027, 1, day), start_time=time(hour), end_time=time(hour + 1),
+            )
+        ScheduleItem.objects.create(
+            trip=self.trip(), title='다른 여행 일정',
+            date=date(2027, 1, 10), start_time=time(10), end_time=time(11),
+        )
+
+        response = self.client.get(f'{TRIPS}{trip.id}/schedules/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item['title'] for item in response.data], ['오전', '오후', '다음 날'])
+        self.assertEqual(response.data[0]['date'], '2027-01-10')
+        self.assertEqual(response.data[0]['start_time'], '10:00')
+        self.assertEqual(response.data[0]['end_time'], '11:00')
+        self.assertEqual(response.data[0]['attraction'], self.beach.id)
+        self.assertEqual(response.data[0]['warnings'], ['방문 전 영업시간과 쉬는 날을 확인해 주세요.'])
+
+    def test_empty_schedule_returns_an_empty_list(self):
+        response = self.client.get(f'{TRIPS}{self.trip().id}/schedules/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
+
+    def test_schedule_requires_the_trip_owner(self):
+        url = f'{TRIPS}{self.trip(user=self.other).id}/schedules/'
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(url).status_code, 401)
+
+
+class ScheduleWriteTests(TripTestCase):
+    def setUp(self):
+        super().setUp()
+        self.selected_trip = self.trip(destination=self.busan)
+        self.url = f'{TRIPS}{self.selected_trip.id}/schedules/'
+        self.values = {
+            'date': '2027-01-10', 'start_time': '10:00', 'end_time': '11:30',
+            'attraction': self.beach.id, 'cost': 8000, 'is_fixed': True,
+        }
+
+    def test_create_edit_and_delete_an_attraction_schedule(self):
+        response = self.client.post(self.url, self.values, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['title'], self.beach.name)
+        self.assertTrue(response.data['is_fixed'])
+        self.assertEqual(self.client.get(self.url).data[0]['cost'], 8000)
+
+        item_url = f"{self.url}{response.data['id']}/"
+        response = self.client.patch(item_url, {'end_time': '12:00'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['end_time'], '12:00')
+        self.assertEqual(self.client.delete(item_url).status_code, 204)
+        self.assertEqual(self.client.get(self.url).data, [])
+
+    def test_rejects_invalid_time_date_and_attraction(self):
+        for fields, error_field in (
+            ({'end_time': '10:00'}, 'end_time'),
+            ({'date': '2027-01-13'}, 'date'),
+            ({'attraction': self.castle.id}, 'attraction'),
+            ({'attraction': None}, 'title'),
+        ):
+            with self.subTest(fields=fields):
+                response = self.client.post(self.url, {**self.values, **fields}, format='json')
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(error_field, response.data)
+        self.assertFalse(self.selected_trip.schedules.exists())
+
+    def test_checks_overlaps_for_create_and_edit_but_accepts_adjacent_times(self):
+        first = self.client.post(self.url, self.values, format='json')
+        self.assertEqual(first.status_code, 201)
+        overlap = self.client.post(
+            self.url, {**self.values, 'start_time': '11:00', 'end_time': '12:00'}, format='json'
+        )
+        self.assertEqual(overlap.status_code, 400)
+        second = self.client.post(
+            self.url, {**self.values, 'start_time': '11:30', 'end_time': '12:00'}, format='json'
+        )
+        self.assertEqual(second.status_code, 201)
+        second_url = f"{self.url}{second.data['id']}/"
+        self.assertEqual(self.client.patch(second_url, {'start_time': '11:29'}, format='json').status_code, 400)
+        self.assertEqual(self.selected_trip.schedules.count(), 2)
+
+    def test_other_users_and_other_trips_cannot_modify_a_schedule(self):
+        response = self.client.post(self.url, self.values, format='json')
+        schedule_id = response.data['id']
+        wrong_trip = f'{TRIPS}{self.trip().id}/schedules/{schedule_id}/'
+        self.assertEqual(self.client.delete(wrong_trip).status_code, 404)
+        self.client.force_authenticate(self.other)
+        item_url = f'{self.url}{schedule_id}/'
+        self.assertEqual(self.client.post(self.url, self.values, format='json').status_code, 403)
+        self.assertEqual(self.client.patch(item_url, {'title': '변경'}, format='json').status_code, 403)
+        self.assertEqual(self.client.delete(item_url).status_code, 403)
+
+    def test_warnings_and_existing_schedule_trip_constraints(self):
+        self.beach.open_hours = '12:00~18:00\n쉬는 날: 연중무휴'
+        self.beach.save(update_fields=['open_hours'])
+        response = self.client.post(self.url, self.values, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['warnings'], ['등록된 영업시간을 벗어납니다.'])
+        self.assertEqual(self.patch(self.selected_trip.id, start_date='2027-01-11').status_code, 400)
+        self.assertEqual(self.patch(self.selected_trip.id, destination=self.osaka.id).status_code, 400)
 
 
 class TripCreateTests(TripTestCase):
