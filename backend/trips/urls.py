@@ -7,6 +7,8 @@ app_name = 'trips'
 urlpatterns = [
     path('trips/', views.TripListView.as_view()),
     path('trips/<int:pk>/', views.TripDetailView.as_view()),
+    path('trips/<int:pk>/schedules/', views.ScheduleListView.as_view()),
+    path('trips/<int:pk>/schedules/<int:schedule_id>/', views.ScheduleDetailView.as_view()),
     path('trips/<int:pk>/recommendations/', views.RecommendationView.as_view()),
     path(
         'trips/<int:pk>/lodging-recommendations/',

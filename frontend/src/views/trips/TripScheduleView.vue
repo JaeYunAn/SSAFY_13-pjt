@@ -1,7 +1,313 @@
-<script setup>
-import PagePlaceholder from '@/components/PagePlaceholder.vue'
+﻿<script setup>
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import client from '@/api/client'
+import { accountError } from '@/views/accounts/accountForm'
+import AttractionPicker from './AttractionPicker.vue'
+import './trips.css'
+
+const route = useRoute()
+const trip = ref(null)
+const schedules = ref([])
+const loading = ref(true)
+const error = ref('')
+const notice = ref('')
+const formError = ref('')
+const deleteError = ref('')
+const busy = ref(false)
+const reload = ref(0)
+const editingId = ref(null)
+const picked = ref([])
+const form = ref({})
+const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
+const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
+
+const days = computed(() => {
+  const grouped = new Map()
+  const ordered = [...schedules.value].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time) || a.id - b.id,
+  )
+  for (const item of ordered) {
+    if (!grouped.has(item.date)) grouped.set(item.date, [])
+    grouped.get(item.date).push(item)
+  }
+  return grouped
+})
+const plannedCost = computed(() => schedules.value.reduce((total, item) => total + item.cost, 0))
+const formatCost = (cost) => new Intl.NumberFormat('ko-KR').format(cost) + '원'
+
+function resetForm(date = trip.value?.start_date ?? '') {
+  form.value = { date, start_time: '', end_time: '', title: '', cost: 0, is_fixed: false }
+  editingId.value = null
+  picked.value = []
+  formError.value = ''
+}
+
+watch(
+  [tripUrl, reload],
+  async ([url], _, onCleanup) => {
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    const config = { signal: controller.signal }
+    loading.value = true
+    trip.value = null
+    schedules.value = []
+    error.value = ''
+    deleteError.value = ''
+    notice.value = ''
+    resetForm()
+    try {
+      const [tripResponse, scheduleResponse] = await Promise.all([
+        client.get(url, config),
+        client.get(url + 'schedules/', config),
+      ])
+      if (controller.signal.aborted) return
+      trip.value = tripResponse.data
+      schedules.value = scheduleResponse.data
+      resetForm()
+    } catch (err) {
+      if (!controller.signal.aborted) error.value = accountError(err, '일정을 불러오지 못했습니다.')
+    } finally {
+      if (!controller.signal.aborted) loading.value = false
+    }
+  },
+  { immediate: true },
+)
+
+function edit(item) {
+  editingId.value = item.id
+  form.value = {
+    date: item.date,
+    start_time: item.start_time,
+    end_time: item.end_time,
+    title: item.title,
+    cost: item.cost,
+    is_fixed: item.is_fixed,
+  }
+  picked.value = item.attraction
+    ? [
+        {
+          id: item.attraction,
+          name: item.attraction_name,
+          destination: trip.value.destination,
+          destination_name: trip.value.destination_name,
+        },
+      ]
+    : []
+  formError.value = ''
+  deleteError.value = ''
+  notice.value = ''
+}
+
+async function save() {
+  const currentTrip = trip.value
+  const currentId = editingId.value
+  const url = scheduleUrl.value
+  const { title, ...fields } = form.value
+  const body = {
+    ...fields,
+    cost: fields.cost === '' ? 0 : fields.cost,
+    attraction: picked.value[0]?.id ?? null,
+  }
+  if (title.trim()) body.title = title.trim()
+
+  busy.value = true
+  formError.value = ''
+  deleteError.value = ''
+  notice.value = ''
+  try {
+    const { data } = currentId
+      ? await client.patch(url + currentId + '/', body)
+      : await client.post(url, body)
+    if (trip.value !== currentTrip) return
+    schedules.value = currentId
+      ? schedules.value.map((item) => (item.id === currentId ? data : item))
+      : [...schedules.value, data]
+    resetForm(data.date)
+    notice.value = currentId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'
+  } catch (err) {
+    if (trip.value === currentTrip)
+      formError.value = accountError(err, '일정을 저장하지 못했습니다.')
+  } finally {
+    busy.value = false
+  }
+}
+
+async function remove(item) {
+  if (!window.confirm(item.title + ' 일정을 삭제할까요?')) return
+  const currentTrip = trip.value
+  busy.value = true
+  deleteError.value = ''
+  notice.value = ''
+  try {
+    await client.delete(scheduleUrl.value + item.id + '/')
+    if (trip.value !== currentTrip) return
+    schedules.value = schedules.value.filter((row) => row.id !== item.id)
+    if (editingId.value === item.id) resetForm(item.date)
+    notice.value = '일정을 삭제했습니다.'
+  } catch (err) {
+    if (trip.value === currentTrip)
+      deleteError.value = accountError(err, '일정을 삭제하지 못했습니다.')
+  } finally {
+    busy.value = false
+  }
+}
 </script>
 
 <template>
-  <PagePlaceholder title="일정 작성" />
+  <section class="trip-page">
+    <RouterLink :to="{ name: 'trips' }">← 내 여행</RouterLink>
+    <h1>일정 작성</h1>
+    <p v-if="loading" role="status">여행과 일정을 불러오는 중입니다.</p>
+    <p v-else-if="error" role="alert">
+      {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
+    </p>
+    <template v-else-if="trip">
+      <p>
+        <strong>{{ trip.title }}</strong> · {{ trip.start_date }} ~ {{ trip.end_date }}
+      </p>
+      <p>
+        {{ trip.destination_name || '여행지 미선택' }}
+        <template v-if="trip.lodging_name"> · {{ trip.lodging_name }}</template>
+        <RouterLink
+          v-if="!trip.destination"
+          :to="{ name: 'trip-recommend', params: { id: trip.id } }"
+        >
+          여행지 선택
+        </RouterLink>
+      </p>
+      <div class="schedule-layout">
+        <form class="box" @submit.prevent="save">
+          <h2>{{ editingId ? '일정 수정' : '일정 추가' }}</h2>
+          <p v-if="formError" role="alert">{{ formError }}</p>
+          <fieldset :disabled="busy" class="schedule-fields">
+            <label class="field">
+              <b>날짜</b>
+              <input
+                v-model="form.date"
+                type="date"
+                :min="trip.start_date"
+                :max="trip.end_date"
+                required
+              />
+            </label>
+            <div class="dates">
+              <label class="field"
+                ><b>시작 시각</b><input v-model="form.start_time" type="time" required
+              /></label>
+              <label class="field"
+                ><b>종료 시각</b><input v-model="form.end_time" type="time" required
+              /></label>
+            </div>
+            <details v-if="trip.destination" :open="picked.length > 0">
+              <summary>관광지 선택 (선택)</summary>
+              <AttractionPicker
+                v-model="picked"
+                :key="trip.id"
+                :destination="trip.destination"
+                single
+              />
+            </details>
+            <label class="field">
+              <b>일정 이름</b>
+              <input
+                v-model="form.title"
+                maxlength="100"
+                :required="!picked.length"
+                :placeholder="picked[0]?.name || '예: 점심 식사'"
+              />
+            </label>
+            <label class="field">
+              <b>비용 (원)</b>
+              <input v-model.number="form.cost" type="number" min="0" max="2147483647" step="1" />
+            </label>
+            <label><input v-model="form.is_fixed" type="checkbox" /> 확정 일정으로 고정</label>
+          </fieldset>
+          <div class="schedule-actions">
+            <button class="primary" type="submit" :disabled="busy">
+              {{ editingId ? '수정 저장' : '일정 추가' }}
+            </button>
+            <button v-if="editingId" type="button" :disabled="busy" @click="resetForm()">
+              수정 취소
+            </button>
+          </div>
+        </form>
+
+        <section class="box">
+          <h2>날짜별 일정</h2>
+          <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+          <p v-if="notice" role="status">{{ notice }}</p>
+          <p v-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
+          <p v-else>입력한 일정 비용 합계 {{ formatCost(plannedCost) }}</p>
+          <p v-if="trip.budget !== null && plannedCost > trip.budget" role="status">
+            입력한 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
+          </p>
+          <section v-for="[date, items] in days" :key="date" class="schedule-day">
+            <h3>{{ date }}</h3>
+            <ul class="schedule-list">
+              <li v-for="item in items" :key="item.id">
+                <p class="sub">
+                  {{ item.start_time }}~{{ item.end_time }} · {{ formatCost(item.cost) }}
+                </p>
+                <strong>{{ item.title }}</strong>
+                <span v-if="item.is_fixed" class="sub"> · 고정</span>
+                <p v-if="item.open_hours" class="schedule-hours">
+                  영업시간 · {{ item.open_hours }}
+                </p>
+                <ul v-if="item.warnings.length" class="schedule-warnings">
+                  <li v-for="warning in item.warnings" :key="warning">{{ warning }}</li>
+                </ul>
+                <div class="schedule-actions">
+                  <button type="button" :disabled="busy" @click="edit(item)">수정</button>
+                  <button type="button" :disabled="busy" @click="remove(item)">삭제</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </section>
+      </div>
+    </template>
+  </section>
 </template>
+
+<style scoped>
+.schedule-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.schedule-fields {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.schedule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.schedule-list > li + li {
+  border-top: 1px solid #cbd5e1;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+.schedule-list p {
+  margin: 0.3rem 0;
+}
+.schedule-warnings {
+  padding-inline-start: 1.2rem;
+}
+.schedule-hours {
+  white-space: pre-line;
+}
+</style>

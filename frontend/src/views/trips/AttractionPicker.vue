@@ -5,6 +5,7 @@ import client from '@/api/client'
 const props = defineProps({
   // 여행지를 정했으면 그 도시의 관광지만 찾는다.
   destination: { type: Number, default: null },
+  single: Boolean,
 })
 const picked = defineModel({ type: Array, required: true })
 
@@ -44,7 +45,8 @@ function findLikes() {
 const isPicked = (place) => picked.value.some((item) => item.id === place.id)
 
 function add({ id, name, destination, destination_name }) {
-  picked.value = [...picked.value, { id, name, destination, destination_name }]
+  const place = { id, name, destination, destination_name }
+  picked.value = props.single ? [place] : [...picked.value, place]
 }
 
 function remove(place) {
@@ -69,7 +71,9 @@ function remove(place) {
         @keydown.enter.prevent="findByName"
       />
       <button type="button" :disabled="busy" @click="findByName">검색</button>
-      <button type="button" :disabled="busy" @click="findLikes">관심 목록 보기</button>
+      <button v-if="!single" type="button" :disabled="busy" @click="findLikes">
+        관심 목록 보기
+      </button>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="busy" role="status">불러오는 중입니다.</p>
