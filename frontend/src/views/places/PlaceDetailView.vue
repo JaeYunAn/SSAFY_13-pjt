@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
+import PlaceMap from './PlaceMap.vue'
 import PlacePhoto from './PlacePhoto.vue'
 import './places.css'
 
@@ -15,10 +16,16 @@ const actionError = ref('')
 const saving = ref(false)
 const reload = ref(0)
 const endpoint = computed(() => '/attractions/' + encodeURIComponent(route.params.id) + '/')
+const location = computed(() => {
+  const { latitude, longitude } = place.value ?? {}
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null
+  return { lat: latitude, lng: longitude }
+})
 const mapUrl = computed(() => {
-  if (!Number.isFinite(place.value?.latitude) || !Number.isFinite(place.value?.longitude)) return ''
-  const coordinates = place.value.latitude + ',' + place.value.longitude
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coordinates)
+  if (!location.value) return ''
+  const { lat, lng } = location.value
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${lat},${lng}`)
 })
 
 watch(
@@ -83,7 +90,18 @@ async function toggleLike() {
             <dt>영업시간</dt>
             <dd>{{ place.open_hours?.trim() || '확인 필요' }}</dd>
             <dt>위치</dt>
-            <dd><a v-if="mapUrl" :href="mapUrl">지도에서 보기</a><span v-else>확인 필요</span></dd>
+            <dd>
+              <template v-if="location">
+                <PlaceMap
+                  :key="place.id"
+                  :location="location"
+                  :name="place.name"
+                  :country-code="place.country_code"
+                />
+                <a :href="mapUrl">지도에서 보기</a>
+              </template>
+              <span v-else>확인 필요</span>
+            </dd>
           </dl>
           <div class="place-actions">
             <button
