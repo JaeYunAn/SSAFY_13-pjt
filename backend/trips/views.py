@@ -4,14 +4,17 @@ from rest_framework import generics, status
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 
-from . import lodging_reasons
+from . import ai, lodging_reasons
 from .lodging_scoring import Distances, rank_lodgings
-from .models import LodgingRecommendation, Recommendation, Trip
+from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .reasons import make_reasons
+from .routes import route_options
+from .schedule_ai import make_schedule
 from .scoring import rank_destinations
 from .serializers import (
     LodgingRecommendationSerializer,
     RecommendationSerializer,
+    AiScheduleRequestSerializer,
     ScheduleItemSerializer,
     TripListSerializer,
     TripSerializer,
@@ -45,7 +48,7 @@ class TripDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     http_method_names = ['get', 'patch', 'delete', 'head', 'options']
     permission_classes = [IsAuthenticated, IsTripOwner]
-    queryset = Trip.objects.select_related('destination')
+    queryset = Trip.objects.select_related('destination', 'lodging')
     serializer_class = TripSerializer
 
     def get_queryset(self):
@@ -108,6 +111,72 @@ class ScheduleDetailView(TripScheduleView):
     def delete(self, request, pk, schedule_id):
         self.get_schedule(schedule_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AiScheduleView(TripScheduleView):
+    """API 24. AI 일정 작성. 고정 일정은 두고 나머지를 새로 만든다."""
+
+    def post(self, request, pk):
+        self.trip = self.get_trip()
+        if self.trip.destination is None:
+            return Response(
+                {'destination': ['여행지를 먼저 골라 주세요.']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        options = AiScheduleRequestSerializer(data=request.data, context={'trip': self.trip})
+        options.is_valid(raise_exception=True)
+        keep_fixed = options.validated_data['keep_fixed']
+        try:
+            # AI를 기다리는 동안에는 DB를 잠그지 않는다.
+            items = make_schedule(
+                self.trip, options.validated_data['must_visit'], keep_fixed
+            )
+        except ai.AiError:
+            return Response(
+                {'detail': 'AI가 일정을 만들지 못했습니다. 다시 시도하거나 직접 작성해 주세요.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        with transaction.atomic():
+            self.trip = self.get_trip(lock=True)
+            old = self.trip.schedules.all()
+            (old.filter(is_fixed=False) if keep_fixed else old).delete()
+            for item in items:
+                item.trip = self.trip
+            ScheduleItem.objects.bulk_create(items)
+        # 고정 일정까지 모두 돌려준다. 화면은 이 목록으로 바꾼다.
+        schedules = self.trip.schedules.select_related('attraction')
+        return Response(
+            self.get_serializer(schedules, many=True).data, status=status.HTTP_201_CREATED
+        )
+
+
+class RouteView(TripScheduleView):
+    """API 45. 두 곳 사이의 이동 방법. from과 to는 lodging이나 일정 번호다."""
+
+    def get(self, request, pk):
+        self.trip = self.get_trip()
+        points = {}
+        for name in ('from', 'to'):
+            point = self._point(request.query_params.get(name, ''))
+            if point is None:
+                return Response(
+                    {name: ['위치를 알 수 있는 숙소나 일정이 아닙니다.']},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            points[name] = point
+        korea = self.trip.destination is not None and self.trip.destination.country_code == 'KR'
+        return Response(route_options(points['from'], points['to'], self.trip.people, korea))
+
+    def _point(self, value):
+        if value == 'lodging':
+            lodging = self.trip.lodging
+            return (lodging.latitude, lodging.longitude) if lodging else None
+        if not value.isdecimal():
+            return None
+        item = self.trip.schedules.select_related('attraction').filter(pk=int(value)).first()
+        if item is None or item.attraction is None:
+            return None
+        return (item.attraction.latitude, item.attraction.longitude)
 
 
 class RecommendationView(generics.GenericAPIView):

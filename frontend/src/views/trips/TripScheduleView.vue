@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import AttractionPicker from './AttractionPicker.vue'
+import ScheduleMap from './ScheduleMap.vue'
 import './trips.css'
 
 const route = useRoute()
@@ -19,6 +20,9 @@ const reload = ref(0)
 const editingId = ref(null)
 const picked = ref([])
 const form = ref({})
+const mustVisit = ref([])
+const keepFixed = ref(true)
+const aiError = ref('')
 const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
 
@@ -56,6 +60,8 @@ watch(
     error.value = ''
     deleteError.value = ''
     notice.value = ''
+    aiError.value = ''
+    mustVisit.value = []
     resetForm()
     try {
       const [tripResponse, scheduleResponse] = await Promise.all([
@@ -134,6 +140,39 @@ async function save() {
   }
 }
 
+// AI가 숙소를 기준으로 동선을 짠다. 고정 일정은 그대로 두고 나머지를 바꾼다.
+async function makeWithAi() {
+  const replaced = schedules.value.filter((item) => !keepFixed.value || !item.is_fixed).length
+  if (
+    replaced &&
+    !window.confirm(`지금 일정 ${replaced}개를 지우고 AI가 새로 짭니다. 계속할까요?`)
+  ) {
+    return
+  }
+  const currentTrip = trip.value
+  busy.value = true
+  aiError.value = ''
+  formError.value = ''
+  deleteError.value = ''
+  notice.value = ''
+  try {
+    const { data } = await client.post(tripUrl.value + 'ai-schedules/', {
+      must_visit: mustVisit.value.map((place) => place.id),
+      keep_fixed: keepFixed.value,
+    })
+    if (trip.value !== currentTrip) return
+    schedules.value = data
+    resetForm()
+    notice.value = 'AI가 일정을 짰습니다. 지도에서 선을 누르면 이동 방법을 볼 수 있습니다.'
+  } catch (err) {
+    if (trip.value === currentTrip) {
+      aiError.value = accountError(err, 'AI가 일정을 만들지 못했습니다. 다시 시도해 주세요.')
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
 async function remove(item) {
   if (!window.confirm(item.title + ' 일정을 삭제할까요?')) return
   const currentTrip = trip.value
@@ -177,6 +216,37 @@ async function remove(item) {
           여행지 선택
         </RouterLink>
       </p>
+      <section v-if="trip.destination" class="box">
+        <h2>AI로 일정 짜기</h2>
+        <p class="sub">
+          숙소에서 출발해 가까운 곳끼리 묶고, 쉬는 날과 영업시간을 피해 시간을 정합니다. 식사 시간과
+          이동 시간도 넣습니다.
+        </p>
+        <p v-if="!trip.lodging" class="sub">
+          숙소를 고르면 숙소를 기준으로 동선을 짭니다.
+          <RouterLink :to="{ name: 'trip-lodging', params: { id: trip.id } }"
+            >숙소 고르기</RouterLink
+          >
+        </p>
+        <p v-if="aiError" role="alert">{{ aiError }}</p>
+        <fieldset :disabled="busy" class="schedule-fields">
+          <details>
+            <summary>꼭 갈 관광지 (선택)</summary>
+            <AttractionPicker v-model="mustVisit" :key="trip.id" :destination="trip.destination" />
+          </details>
+          <label><input v-model="keepFixed" type="checkbox" /> 고정한 일정은 그대로 두기</label>
+        </fieldset>
+        <div class="schedule-actions">
+          <button class="primary" type="button" :disabled="busy" @click="makeWithAi">
+            {{ busy ? '처리 중입니다…' : 'AI로 일정 짜기' }}
+          </button>
+        </div>
+      </section>
+      <ScheduleMap
+        v-if="trip.destination && schedules.length"
+        :trip="trip"
+        :schedules="schedules"
+      />
       <div class="schedule-layout">
         <form class="box" @submit.prevent="save">
           <h2>{{ editingId ? '일정 수정' : '일정 추가' }}</h2>

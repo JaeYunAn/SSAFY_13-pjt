@@ -39,13 +39,17 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
     cost = StrictIntegerField(min_value=0, max_value=2_147_483_647, required=False)
     attraction_name = serializers.CharField(source='attraction.name', default=None, read_only=True)
     open_hours = serializers.CharField(source='attraction.open_hours', default='', read_only=True)
+    # 지도에 표시할 위치와 분류. 관광지가 없는 일정(식사 등)은 null이다.
+    category = serializers.CharField(source='attraction.category', default=None, read_only=True)
+    latitude = serializers.FloatField(source='attraction.latitude', default=None, read_only=True)
+    longitude = serializers.FloatField(source='attraction.longitude', default=None, read_only=True)
     warnings = serializers.SerializerMethodField()
 
     class Meta:
         model = ScheduleItem
         fields = [
             'id', 'attraction', 'attraction_name', 'title', 'date', 'start_time', 'end_time',
-            'cost', 'is_fixed', 'open_hours', 'warnings',
+            'cost', 'is_fixed', 'open_hours', 'category', 'latitude', 'longitude', 'warnings',
         ]
         extra_kwargs = {'title': {'required': False}}
 
@@ -96,6 +100,26 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
         return warnings or ['방문 전 영업시간과 쉬는 날을 확인해 주세요.']
 
 
+class AiScheduleRequestSerializer(serializers.Serializer):
+    """API 24 요청. 꼭 갈 관광지는 이 여행지의 관광지여야 한다."""
+
+    must_visit = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, default=list,
+        max_length=30,
+    )
+    keep_fixed = serializers.BooleanField(required=False, default=True)
+
+    def validate_must_visit(self, value):
+        trip = self.context['trip']
+        found = set(
+            Attraction.objects.filter(pk__in=value, destination=trip.destination)
+            .values_list('pk', flat=True)
+        )
+        if found != set(value):
+            raise serializers.ValidationError('이 여행지에 속한 관광지를 골라 주세요.')
+        return list(dict.fromkeys(value))
+
+
 class TripSerializer(serializers.ModelSerializer):
     """여행 조건. 설문 답변이 들어 있으므로 본인에게만 보여 준다."""
 
@@ -111,6 +135,11 @@ class TripSerializer(serializers.ModelSerializer):
     lodging_name = serializers.CharField(
         source='lodging.name', default=None, read_only=True
     )
+    # 일정 지도에 쓴다. 본인 여행에서만 보여 준다.
+    lodging_location = serializers.SerializerMethodField()
+    country_code = serializers.CharField(
+        source='destination.country_code', default=None, read_only=True
+    )
     wanted_attractions = serializers.PrimaryKeyRelatedField(
         many=True, required=False,
         queryset=Attraction.objects.select_related('destination'),
@@ -121,13 +150,17 @@ class TripSerializer(serializers.ModelSerializer):
         model = Trip
         fields = [
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
-            'transport', 'destination', 'destination_name', 'lodging', 'lodging_name',
-            'wanted_attractions',
+            'transport', 'destination', 'destination_name', 'country_code',
+            'lodging', 'lodging_name', 'lodging_location', 'wanted_attractions',
             'need_water', 'need_toilet', 'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
         read_only_fields = ['copied_from']
         extra_kwargs = {'title': {'required': False}}
+
+    def get_lodging_location(self, trip):
+        lodging = trip.lodging
+        return {'lat': lodging.latitude, 'lng': lodging.longitude} if lodging else None
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
