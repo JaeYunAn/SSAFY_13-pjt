@@ -13,7 +13,7 @@ from . import ai
 from .models import ScheduleItem
 from .preferences import ANY
 from .reasons import fill_prompt
-from .routes import estimate_minutes
+from .routes import estimate_minutes, walk_limit
 
 # 하루에 다니는 시간과 관광지 수. 설문의 "여유"(Q38)를 따른다.
 DAY_HOURS = {'여유롭게': (time(10), time(19)), '보통': (time(9, 30), time(20)),
@@ -27,7 +27,6 @@ STAY_MINUTES = (30, 180)
 DEFAULT_STAY = 60
 CANDIDATE_COUNT = 30  # AI에게 보여 줄 장소 수
 MEAL_COUNT = 8        # 그중 맛집 수
-DEFAULT_WALK_LIMIT = 15
 STEP_MINUTES = 10     # 시작 시각을 10분 단위로 맞춘다.
 WEEKDAYS = '월화수목금토일'
 CLOCK = r'([01]\d|2[0-3]):([0-5]\d)'
@@ -216,8 +215,7 @@ def travel_minutes(trip, start, goal):
         return 0
     km = distance_km(*start, *goal)
     walk = estimate_minutes('walk', km)
-    walk_limit = trip.preferences.get('walk_limit_minutes') or DEFAULT_WALK_LIMIT
-    if walk <= walk_limit:
+    if walk <= walk_limit(trip.preferences):
         return walk
     return estimate_minutes('taxi' if trip.transport == '렌터카' else 'transit', km)
 

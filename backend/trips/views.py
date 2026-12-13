@@ -8,7 +8,7 @@ from . import ai, lodging_reasons
 from .lodging_scoring import Distances, rank_lodgings
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .reasons import make_reasons
-from .routes import route_options
+from .routes import route_options, walk_limit
 from .schedule_ai import make_schedule
 from .scoring import rank_destinations
 from .serializers import (
@@ -165,7 +165,11 @@ class RouteView(TripScheduleView):
                 )
             points[name] = point
         korea = self.trip.destination is not None and self.trip.destination.country_code == 'KR'
-        return Response(route_options(points['from'], points['to'], self.trip.people, korea))
+        found = route_options(
+            points['from'], points['to'], self.trip.people, korea,
+            walk_limit(self.trip.preferences),
+        )
+        return Response(found)
 
     def _point(self, value):
         if value == 'lodging':

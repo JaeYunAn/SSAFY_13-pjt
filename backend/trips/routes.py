@@ -2,6 +2,9 @@
 
 국내 대중교통은 ODsay, 국내 택시는 네이버 Directions 5로 알아본다. Key가 없거나 실패하면
 직선거리로 추정하고 "추정"이라고 표시한다. 해외 경로는 화면에서 구글 지도로 구한다.
+
+ODsay는 무료로 하루 30번만 부를 수 있고, 약관(4.5.10)상 결과를 동의 없이 저장하면 안 된다.
+그래서 결과를 저장하는 대신 어차피 쓰지 않을 구간은 부르지 않는다.
 """
 import http.client
 import json
@@ -19,10 +22,15 @@ SPEEDS = {'walk': 4, 'bicycle': 12, 'transit': 20, 'taxi': 25}  # 추정에 쓰�
 WAIT_MINUTES = {'transit': 10, 'taxi': 5}  # 기다리는 시간
 TAXI_SEATS = 4
 TIMEOUT_SECONDS = 10
+# 설문에 답하지 않았을 때 한 번에 걷는 시간(분). 화면의 routeChoice.js와 같은 값이다.
+DEFAULT_WALK_LIMIT = 15
 
 ODSAY_URL = 'https://api.odsay.com/v1/api/searchPubTransPathT'
 NAVER_URL = 'https://maps.apigw.ntruss.com/map-direction/v1/driving'
 ODSAY_TOO_CLOSE = '-98'  # 출발지와 도착지가 700m 안
+ODSAY_MIN_KM = 0.7  # ODsay는 이보다 가까우면 경로를 주지 않는다.
+TOO_CLOSE_NOTE = '700m 안이라 대중교통 경로가 없습니다.'
+WALKABLE_NOTE = '걸어서 갈 거리라 대중교통은 조회하지 않았습니다.'
 
 
 class RouteError(Exception):
@@ -39,12 +47,27 @@ def estimate_minutes(mode, km):
     return max(1, math.ceil(minutes))
 
 
-def route_options(start, goal, people, korea):
-    """start와 goal은 (위도, 경도)다. 이동 수단마다 시간과 일행 전체의 요금을 돌려준다."""
+def walk_limit(preferences):
+    """설문의 한 번에 걷는 시간(분). 답하지 않았으면 기본값"""
+    return preferences.get('walk_limit_minutes') or DEFAULT_WALK_LIMIT
+
+
+def route_options(start, goal, people, korea, walk_minutes=DEFAULT_WALK_LIMIT):
+    """start와 goal은 (위도, 경도)다. 이동 수단마다 시간과 일행 전체의 요금을 돌려준다.
+
+    walk_minutes는 한 번에 걷는 시간이다. 이 안에 걸어갈 수 있으면 화면이 도보를 추천하므로
+    (docs/spec.md 5번) ODsay를 부르지 않는다. 700m 안도 ODsay가 경로를 주지 않으므로 부르지 않는다.
+    """
     km = distance_km(*start, *goal)
     options = {mode: _estimate(mode, km) for mode in MODES}
     if korea:
-        _replace(options, 'transit', lambda: _transit(start, goal, people))
+        transit = options['transit']
+        if km < ODSAY_MIN_KM:
+            transit.update(minutes=None, note=TOO_CLOSE_NOTE)
+        elif options['walk']['minutes'] <= walk_minutes:
+            transit['note'] = WALKABLE_NOTE
+        else:
+            _replace(options, 'transit', lambda: _transit(start, goal, people))
         _replace(options, 'taxi', lambda: _taxi(start, goal, people))
     return {'distance_m': round(km * 1000), 'options': [options[mode] for mode in MODES]}
 
@@ -85,7 +108,7 @@ def _transit(start, goal, people):
         if code == ODSAY_TOO_CLOSE:
             return {
                 'mode': 'transit', 'minutes': None, 'fare': None, 'source': 'ODsay',
-                'detail': '', 'note': '700m 안이라 대중교통 경로가 없습니다.',
+                'detail': '', 'note': TOO_CLOSE_NOTE,
             }
         raise RouteError('대중교통 경로를 찾지 못했습니다.')
     try:

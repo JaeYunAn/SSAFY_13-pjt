@@ -77,7 +77,7 @@ npm run dev
 
 | Key | 넣는 곳 | 준비할 것 |
 |---|---|---|
-| `ODSAY_API_KEY` | `backend/.env` | [ODsay LAB](https://lab.odsay.com)에서 서버용 Key를 받고 서버 IP를 등록. 없으면 대중교통 시간을 거리로 추정 |
+| `ODSAY_API_KEY` | `backend/.env` | [ODsay LAB](https://lab.odsay.com)에서 서버용 Key를 받고 서버 IP를 등록. 무료는 하루 30번이라 걸어갈 구간은 부르지 않음. 없으면 대중교통 시간을 거리로 추정 |
 | `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET` | `backend/.env` | 네이버 클라우드 콘솔의 Maps Application에서 Directions 5를 켜고 Client ID와 Client Secret을 적음. 없으면 택시 시간을 거리로 추정 |
 | `VITE_GOOGLE_MAP_KEY` | `frontend/.env` | Google Cloud에서 Maps JavaScript API, Places API (New), Routes API를 켬. 해외 일정의 평점·영업시간·경로에 씀 |
 
@@ -108,7 +108,7 @@ python manage.py loaddata places lodgings   # 모은 데이터를 DB에 넣기
 - [외교부 여행경보](https://www.data.go.kr/data/15076237/openapi.do) (이용허락범위 제한 없음): 나라별 여행경보
 - [World Bank](https://data.worldbank.org) (CC BY 4.0): 나라별 물·화장실·인터넷 지표와 환율
 - [공무원 여비 규정](https://www.law.go.kr/법령/공무원여비규정) (법령): 여행지별 하루 경비
-- [ODsay LAB](https://lab.odsay.com): 국내 대중교통 경로와 요금. 저장하지 않고 그때그때 조회
+- [ODsay LAB](https://lab.odsay.com): 국내 대중교통 경로와 요금. 약관상 저장하지 않고 그때그때 조회. 결과 옆에 "powered by www.ODsay.com" 표시
 - [네이버 클라우드 Maps Directions 5](https://www.ncloud.com/product/applicationService/maps): 국내 자동차 경로와 택시 요금. 저장하지 않고 그때그때 조회
 - [Google Maps Platform](https://cloud.google.com/maps-platform/terms) (Places API, Routes API): 해외 장소의 평점·리뷰·영업시간과 경로. 화면에서 그때그때 받아 구글 지도 위에만 보여 주고 저장하지 않음
 - [NASA POWER](https://power.larc.nasa.gov): 여행하기 좋은 달. The data was obtained from the National Aeronautics and Space Administration (NASA) Langley Research Center's Prediction Of Worldwide Energy Resources (POWER) project funded through the NASA Earth Science Division. (POWER Project's Daily 2.10.5 version, 2026/12/11)

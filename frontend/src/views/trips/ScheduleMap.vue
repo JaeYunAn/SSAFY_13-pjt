@@ -39,6 +39,9 @@ let removeAuthListener
 let routeRequest = 0
 let placeRequest = 0
 const googlePlaces = new Map() // 이 화면을 보는 동안만 기억한다.
+// 같은 구간을 다시 누르면 앞 결과를 쓴다. ODsay는 하루 30번만 부를 수 있고, 약관상 결과를
+// 서버에 저장하면 안 되어서 이 화면을 보는 동안만 기억한다.
+const routeAnswers = new Map()
 
 const dates = computed(() => [...new Set(props.schedules.map((item) => item.date))].sort())
 const lodging = computed(() => {
@@ -85,6 +88,10 @@ const selectedStop = computed(() => {
 })
 const best = computed(() =>
   route.value.options?.find((option) => option.mode === route.value.choice?.mode),
+)
+// ODsay 결과를 보여 줄 때는 약관에 따라 출처를 밝힌다.
+const usesOdsay = computed(() =>
+  Boolean(route.value.options?.some((option) => option.source === 'ODsay')),
 )
 
 watch(
@@ -235,6 +242,19 @@ function fit() {
   }
 }
 
+// 같은 구간은 위치가 같은 두 곳이다. 실패하면 잊어서 다시 누를 때 새로 부른다.
+function loadRoute({ from, to }) {
+  const key = `${from.lat},${from.lng}>${to.lat},${to.lng}`
+  if (!routeAnswers.has(key)) {
+    const answer = client
+      .get(tripUrl.value + 'routes/', { params: { from: from.id, to: to.id } })
+      .then(({ data }) => data)
+    answer.catch(() => routeAnswers.delete(key))
+    routeAnswers.set(key, answer)
+  }
+  return routeAnswers.get(key)
+}
+
 async function selectSegment(segment) {
   selected.value = { type: 'segment', key: segment.key }
   const request = ++routeRequest
@@ -242,9 +262,7 @@ async function selectSegment(segment) {
   const start = { lat: segment.from.lat, lng: segment.from.lng }
   const goal = { lat: segment.to.lat, lng: segment.to.lng }
   try {
-    const { data } = await client.get(tripUrl.value + 'routes/', {
-      params: { from: segment.from.id, to: segment.to.id },
-    })
+    const data = await loadRoute(segment)
     let { options } = data
     let notice = ''
     if (provider === 'google' && maps) {
@@ -448,6 +466,11 @@ onBeforeUnmount(() => {
             <p class="sub">
               요금은 일행 {{ trip.people }}명 전체 기준이고, 택시는 4명마다 1대로 계산합니다.
               "추정"은 직선거리로 어림한 값입니다.
+            </p>
+            <p v-if="usesOdsay" class="sub">
+              <a href="https://www.odsay.com" target="_blank" rel="noopener noreferrer"
+                >powered by www.ODsay.com</a
+              >
             </p>
           </template>
         </section>

@@ -78,9 +78,9 @@ class ScheduleRuleTests(SimpleTestCase):
 class RouteOptionTests(SimpleTestCase):
     start, goal = (35.1, 129.0), (35.18, 129.08)
 
-    def options(self, server, people=2, korea=True):
+    def options(self, server, people=2, korea=True, goal=None, walk_minutes=15):
         with patch('trips.routes.urllib.request.urlopen', side_effect=server) as urlopen:
-            found = routes.route_options(self.start, self.goal, people, korea)
+            found = routes.route_options(self.start, goal or self.goal, people, korea, walk_minutes)
         self.assertEqual([option['mode'] for option in found['options']], routes.MODES)
         return {option['mode']: option for option in found['options']}, urlopen, found
 
@@ -122,6 +122,30 @@ class RouteOptionTests(SimpleTestCase):
         options, *_ = self.options(fake_server(odsay={'error': [{'code': '-98'}]}))
         self.assertIsNone(options['transit']['minutes'])
         self.assertEqual(options['transit']['note'], '700m 안이라 대중교통 경로가 없습니다.')
+
+    def test_walkable_or_too_close_hops_do_not_call_odsay(self):
+        # ODsay는 하루 30번만 부를 수 있다. 직선 1km는 걸어서 20분이다.
+        cases = [
+            (0.5, 15, None, routes.TOO_CLOSE_NOTE),
+            (0.5, 5, None, routes.TOO_CLOSE_NOTE),  # 걷기 싫어도 700m 안은 경로가 없다.
+            (1, 20, routes.estimate_minutes('transit', 1), routes.WALKABLE_NOTE),
+        ]
+        for km, walk_minutes, minutes, note in cases:
+            goal = (self.start[0] + km * KM, self.start[1])
+            options, urlopen, _ = self.options(fake_server(), goal=goal, walk_minutes=walk_minutes)
+            urls = [call.args[0].full_url for call in urlopen.call_args_list]
+            self.assertEqual(len(urls), 1, (km, walk_minutes))
+            self.assertTrue(urls[0].startswith(routes.NAVER_URL))  # 택시는 그대로 알아본다.
+            self.assertEqual(
+                (options['transit']['minutes'], options['transit']['source'],
+                 options['transit']['note']),
+                (minutes, '추정', note),
+            )
+            self.assertEqual(options['taxi']['source'], '네이버')
+
+        options, urlopen, _ = self.options(fake_server(), goal=(self.start[0] + KM, self.start[1]))
+        self.assertEqual(urlopen.call_count, 2)  # 걸어서 20분은 15분을 넘으므로 ODsay를 부른다.
+        self.assertEqual(options['transit']['source'], 'ODsay')
 
     def test_failures_fall_back_to_estimates_without_keys_in_messages(self):
         cases = [
@@ -398,6 +422,18 @@ class RouteApiTests(ScheduleTestCase):
         urlopen.assert_not_called()
         self.assertEqual(response.status_code, 200)
         self.assertEqual({option['source'] for option in response.data['options']}, {'추정'})
+
+    @patch.dict('os.environ', KEYS)
+    def test_walk_limit_comes_from_my_answers(self):
+        museum = self.schedule('미술관', attraction=self.place('미술관', km=1))
+        for answers, calls in (({}, 2), ({'walk_limit_minutes': 20}, 1)):
+            self.my_trip.preferences = answers
+            self.my_trip.save()
+            with patch('trips.routes.urllib.request.urlopen',
+                       side_effect=fake_server()) as urlopen:
+                response = self.get('lodging', museum.pk)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(urlopen.call_count, calls, answers)
 
     def test_points_without_a_location(self):
         museum = self.schedule('미술관', attraction=self.place('미술관'))

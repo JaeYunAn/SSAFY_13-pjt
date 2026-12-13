@@ -6,7 +6,9 @@ export const MODE_NAMES = {
   transit: '대중교통',
   taxi: '택시',
 }
-const DEFAULT_WALK_LIMIT = 15 // 설문에 답하지 않았을 때 한 번에 걷는 시간(분)
+// 설문에 답하지 않았을 때 한 번에 걷는 시간(분). backend/trips/routes.py와 같은 값이다.
+// 이 시간 안에 걸어갈 구간은 아래에서 도보를 추천하므로, 서버는 그 구간에 ODsay를 부르지 않는다.
+const DEFAULT_WALK_LIMIT = 15
 const NO_TRANSIT_WALK = 30 // 대중교통이 없을 때 이만큼까지는 걷는다.
 const TAXI_GROUP = 3 // 이 인원부터 택시 요금을 나눠 내면 대중교통과 비슷해진다.
 const TAXI_FARE_RATIO = 1.5 // 택시 요금이 대중교통의 이 배 안이면 "비슷하다"고 본다.
