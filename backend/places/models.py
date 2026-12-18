@@ -21,6 +21,7 @@ class Destination(models.Model):
 
     class Meta:
         ordering = ['id']
+        verbose_name = verbose_name_plural = '여행지'
 
     def __str__(self):
         return self.name
@@ -33,7 +34,8 @@ class Attraction(models.Model):
     CATEGORIES = ['휴식', '맛집', '자연', '문화', '쇼핑', '활동']
 
     destination = models.ForeignKey(
-        Destination, on_delete=models.CASCADE, related_name='attractions'
+        Destination, on_delete=models.CASCADE, related_name='attractions',
+        verbose_name='여행지',
     )
     name = models.CharField('이름', max_length=200)
     category = models.CharField(
@@ -49,6 +51,7 @@ class Attraction(models.Model):
 
     class Meta:
         ordering = ['id']
+        verbose_name = verbose_name_plural = '관광지'
         constraints = [
             models.UniqueConstraint(
                 fields=['source', 'source_id'], name='unique_attraction_source'
@@ -71,7 +74,8 @@ class Lodging(models.Model):
     ]
 
     destination = models.ForeignKey(
-        Destination, on_delete=models.CASCADE, related_name='lodgings'
+        Destination, on_delete=models.CASCADE, related_name='lodgings',
+        verbose_name='여행지',
     )
     name = models.CharField('이름', max_length=200)
     kind = models.CharField(
@@ -95,6 +99,7 @@ class Lodging(models.Model):
 
     class Meta:
         ordering = ['id']
+        verbose_name = verbose_name_plural = '숙소'
         constraints = [
             models.UniqueConstraint(
                 fields=['source', 'source_id'], name='unique_lodging_source'
