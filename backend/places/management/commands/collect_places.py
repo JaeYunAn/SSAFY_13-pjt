@@ -6,12 +6,15 @@
     python manage.py collect_places costs       하루 경비 (Key 필요 없음)
     python manage.py collect_places tourapi     국내 관광지 (Key 필요)
     python manage.py collect_places alerts      나라별 여행경보 (Key 필요)
+    python manage.py collect_places photos      사진 없는 관광지의 사진 (국내는 Key 필요)
 
 모은 뒤 python manage.py loaddata places 를 실행하면 DB에 들어간다.
 """
 from django.core.management.base import BaseCommand, CommandError
 
-from places.collectors import climate, public_data, travel_costs, wikidata, worldbank
+from places.collectors import (
+    climate, photos, public_data, travel_costs, wikidata, worldbank,
+)
 from places.collectors.common import CollectError, KeyMissing, PlaceBook
 
 COLLECTORS = {
@@ -21,6 +24,7 @@ COLLECTORS = {
     'costs': travel_costs.collect,
     'tourapi': public_data.collect_tour,
     'alerts': public_data.collect_alerts,
+    'photos': photos.collect,
 }
 GOAL = 500
 

@@ -10,7 +10,9 @@ from unittest.mock import patch
 from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
-from .collectors import climate, common, public_data, travel_costs, wikidata, worldbank
+from .collectors import (
+    climate, common, photos, public_data, travel_costs, wikidata, worldbank,
+)
 from .collectors.cities import CITIES, TOUR_AREAS
 from .models import Attraction, Destination
 
@@ -585,6 +587,152 @@ class PublicDataTests(BookTestCase):
             with patch.object(public_data, 'fetch_json', return_value=answer):
                 with self.assertRaises(common.CollectError):
                     public_data.collect_alerts(self.book, lambda text: None)
+
+
+@patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': 'test%2Bkey'})
+class PhotoTests(BookTestCase):
+    """사진 없는 관광지 채우기. TourAPI와 위키 API는 가짜 응답을 쓴다."""
+
+    def setUp(self):
+        super().setUp()
+        self.city = self.add_city('강릉')['pk']
+        self.abroad = self.add_city('오사카', 'JP')['pk']
+
+    def add(self, name, destination=None, **fields):
+        fields = {**place(name, latitude=37.7, longitude=128.9), **fields}
+        self.book.add_attraction(destination or self.city, **fields)
+        return self.book.attractions[-1]['fields']
+
+    @staticmethod
+    def spot(title, image='https://tong.visitkorea.or.kr/a.jpg'):
+        return {'title': title, 'firstimage': image}
+
+    def collect(self, near=None, pages=None, tour_error=None):
+        """near: 관광지 이름별 TourAPI 둘레 장소, pages: 위키백과별 대표 사진 응답"""
+        calls = []
+        names = {
+            (row['fields']['latitude'], row['fields']['longitude']): row['fields']['name']
+            for row in self.book.attractions
+        }
+
+        def fake(url, params):
+            calls.append(url.split('/')[2])
+            if 'apis.data.go.kr' in url:
+                if tour_error:
+                    raise tour_error
+                self.assertEqual(params['radius'], 2000)
+                name = names[(params['mapY'], params['mapX'])]
+                return PublicDataTests.answer((near or {}).get(name, []))
+            if 'wikidata' in url:
+                return {'entities': {
+                    item: {'sitelinks': links}
+                    for item, links in WIKI_LINKS.items() if item in params['ids'].split('|')
+                }}
+            return (pages or {}).get(url.split('/')[2], {})
+
+        logs = []
+        with patch.object(photos, 'fetch_json', side_effect=fake), \
+                patch.object(public_data, 'fetch_json', side_effect=fake):
+            counts = photos.collect(self.book, logs.append)
+        return counts, calls, logs
+
+    def test_tour_photo_of_the_same_place(self):
+        beach = self.add('송정해수욕장', source_id='Q1')
+        market = self.add('강릉중앙시장', source_id='Q2', latitude=37.75)
+        other = self.add('봉화산', source_id='Q3', latitude=37.8)
+        kept = self.add('경포대', source_id='Q4', latitude=37.79, image_url='https://x/old.jpg')
+        counts, calls, _ = self.collect(near={
+            '송정해수욕장': [self.spot('송정 솔밭'), self.spot('송정해변 (강릉)')],
+            '강릉중앙시장': [self.spot('강릉 중앙시장', 'http://tong.visitkorea.or.kr/b.jpg')],
+            '봉화산': [self.spot('봉화산', image=''), self.spot('봉화산 등산로')],
+        })
+        self.assertEqual(beach['image_url'], 'https://tong.visitkorea.or.kr/a.jpg')
+        self.assertEqual(market['image_url'], 'https://tong.visitkorea.or.kr/b.jpg')
+        # 사진이 없거나 이름이 다른 곳은 쓰지 않고, 사진이 있던 곳은 그대로 둔다.
+        self.assertEqual(other['image_url'], '')
+        self.assertEqual(kept['image_url'], 'https://x/old.jpg')
+        self.assertEqual(calls.count('apis.data.go.kr'), 3)
+        self.assertEqual(counts, {'TourAPI': 2, '위키백과': 0, '남은 곳': 1})
+
+    def test_short_name_keeps_the_city(self):
+        self.assertTrue(photos.same_name('강릉 올림픽파크', '강릉올림픽파크', '강릉'))
+        self.assertTrue(photos.same_name('올림픽파크', '강릉 올림픽파크', '강릉'))
+        self.assertFalse(photos.same_name('광주호', '호', '광주'))
+        self.assertFalse(photos.same_name('봉화산', '봉화산성', '남원'))
+
+    def test_wikipedia_photo(self):
+        temple = self.add('오세암', source_id='Q10', latitude=37.71)
+        castle = self.add('오사카성', self.abroad, source_id='Q11', latitude=34.68, longitude=135.5)
+        empty = self.add('작은 산', source_id='Q12', latitude=37.72)
+        commons = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/'
+        counts, _, _ = self.collect(pages={
+            'ko.wikipedia.org': {'query': {
+                'redirects': [{'from': '오세암', 'to': '오세암 (인제)'}],
+                'pages': [
+                    {'title': '오세암 (인제)', 'pageimage': 'Oseam.jpg',
+                     'original': {'source': commons + 'Oseam.jpg?utm_source=ko.wikipedia.org'}},
+                    {'title': '오사카성', 'pageimage': 'Map_of_Osaka.jpg',
+                     'original': {'source': commons + 'Map_of_Osaka.jpg'}},
+                    {'title': '작은 산', 'pageimage': 'Replace_this_image.svg',
+                     'original': {'source': commons + 'Replace_this_image.svg'}},
+                ],
+            }},
+            'en.wikipedia.org': {'query': {'pages': [
+                {'title': 'Osaka Castle', 'pageimage': 'Osaka_Castle_02.JPG',
+                 'original': {'source': commons + 'Osaka_Castle_02.JPG'}},
+            ]}},
+        })
+        self.assertEqual(
+            temple['image_url'],
+            'https://commons.wikimedia.org/wiki/Special:FilePath/Oseam.jpg?width=800',
+        )
+        # 한국어 사진이 지도라서 쓰지 않고, 영어 문서의 사진을 쓴다.
+        self.assertIn('Osaka_Castle_02.JPG', castle['image_url'])
+        self.assertEqual(empty['image_url'], '')
+        self.assertEqual(counts, {'TourAPI': 0, '위키백과': 2, '남은 곳': 1})
+
+    def test_wikipedia_only_uses_free_commons_photos(self):
+        params = []
+
+        def fake(url, query):
+            params.append(query)
+            return {'query': {'pages': [
+                {'title': '오세암', 'pageimage': 'Local.jpg',
+                 'original': {'source': 'https://upload.wikimedia.org/wikipedia/ko/a/ab/Local.jpg'}},
+            ]}}
+
+        with patch.object(photos, 'fetch_json', side_effect=fake):
+            found = photos._lead_photos('kowiki', ['오세암'])
+        # 위키백과에만 올라간 사진(공정 이용 등)은 쓰지 않는다.
+        self.assertEqual(found, {})
+        self.assertEqual(params[0]['pilicense'], 'free')
+
+    @patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': ''})
+    def test_without_key_uses_wikipedia(self):
+        temple = self.add('오세암', source_id='Q10', latitude=37.71)
+        counts, calls, logs = self.collect(pages={'ko.wikipedia.org': {'query': {'pages': [
+            {'title': '오세암', 'pageimage': 'Oseam.jpg',
+             'original': {'source': 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Oseam.jpg'}},
+        ]}}})
+        self.assertNotIn('apis.data.go.kr', calls)
+        self.assertTrue(temple['image_url'])
+        self.assertTrue(any('위키백과에서만' in text for text in logs))
+        self.assertEqual(counts['위키백과'], 1)
+
+    def test_tour_failure_keeps_going(self):
+        self.add('오세암', source_id='Q10', latitude=37.71)
+        counts, calls, logs = self.collect(tour_error=common.CollectError('하루 호출 수를 넘음'))
+        self.assertEqual(calls.count('apis.data.go.kr'), 1)
+        self.assertIn('www.wikidata.org', calls)
+        self.assertTrue(any('내일 다시' in text for text in logs))
+        self.assertEqual(counts['남은 곳'], 1)
+
+
+WIKI_LINKS = {
+    'Q10': {'kowiki': {'title': '오세암'}},
+    'Q11': {'kowiki': {'title': '오사카성'}, 'enwiki': {'title': 'Osaka Castle'}},
+    'Q12': {'kowiki': {'title': '작은 산'}},
+}
 
 
 class CommandTests(BookTestCase):

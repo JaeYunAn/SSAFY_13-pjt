@@ -167,7 +167,7 @@ def collect(book, log):
             address=detail['street'] or detail['area'] or place['city']['name'],
             latitude=place['latitude'],
             longitude=place['longitude'],
-            image_url=_image_url(detail['image']),
+            image_url=commons_photo_url(detail['image']),
             source=SOURCE,
             source_id=place['source_id'],
         )
@@ -219,7 +219,7 @@ def _load_cities(book):
             name, country_code,
             latitude=latitude,
             longitude=longitude,
-            image_url=_image_url(min(row.get('image', '') for row in rows)),
+            image_url=commons_photo_url(min(row.get('image', '') for row in rows)),
         )
         # 여행경보는 해외만 해당한다. 국내는 경보가 없으므로 0이다.
         if country_code == 'KR':
@@ -352,10 +352,12 @@ def _point(text):
     return round(latitude, 6), round(longitude, 6)
 
 
-def _image_url(url):
+def commons_photo_url(url):
     """위키미디어 공용의 원본 사진 주소를 폭 800px 사진 주소로 바꾼다."""
     if not url:
         return ''
-    name = urllib.parse.unquote(url.rsplit('/', 1)[1])
+    # 위키백과가 주는 주소에는 '?utm_source=...'가 붙어 있어 파일 이름만 떼어 낸다.
+    path = urllib.parse.urlsplit(url).path
+    name = urllib.parse.unquote(path.rsplit('/', 1)[1])
     quoted = urllib.parse.quote(name)
     return f'https://commons.wikimedia.org/wiki/Special:FilePath/{quoted}?width=800'

@@ -25,6 +25,10 @@ const location = computed(() => {
 const mapUrl = computed(() => {
   if (!location.value) return ''
   const { lat, lng } = location.value
+  // 국내는 위의 지도처럼 네이버 지도로 연다. 이름으로 찾으면 이름이 같은 다른 곳(예: 봉화산)이
+  // 열릴 수 있어서, 관광지 좌표를 가운데에 두고 연다.
+  if (place.value.country_code === 'KR')
+    return `https://map.naver.com/p?c=${lng},${lat},15,0,0,0,dh`
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${lat},${lng}`)
 })
 
@@ -98,7 +102,7 @@ async function toggleLike() {
                   :name="place.name"
                   :country-code="place.country_code"
                 />
-                <a :href="mapUrl">지도에서 보기</a>
+                <a :href="mapUrl" target="_blank" rel="noopener noreferrer">지도에서 보기</a>
               </template>
               <span v-else>확인 필요</span>
             </dd>

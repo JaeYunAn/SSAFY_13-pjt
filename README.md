@@ -92,18 +92,20 @@ python manage.py collect_places climate     # 여행하기 좋은 달 (5분쯤)
 python manage.py collect_places costs       # 하루 경비
 python manage.py collect_places tourapi     # 국내 관광지. Key 필요
 python manage.py collect_places alerts      # 나라별 여행경보. Key 필요
+python manage.py collect_places photos      # 사진 없는 관광지의 사진. 국내는 Key 필요
 python manage.py collect_lodgings korea     # 국내 숙소. Key 필요
 python manage.py collect_lodgings world     # 해외 숙소 (1시간쯤)
 python manage.py collect_lodgings nearby    # 숙소 주변 정류장, 식당 등까지의 거리 (1시간쯤)
 python manage.py loaddata places lodgings   # 모은 데이터를 DB에 넣기
 ```
 
-이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다. TourAPI는 하루에 1,000번까지 부를 수 있는데, `tourapi`를 처음부터 다 모으면 900번쯤 씁니다. `korea`를 모으다가 한도가 끝나면 모은 데까지 저장하므로 다음 날 다시 실행합니다.
+이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다. TourAPI는 하루에 1,000번까지 부를 수 있는데, `tourapi`를 처음부터 다 모으면 900번쯤 씁니다. `korea`를 모으다가 한도가 끝나면 모은 데까지 저장하므로 다음 날 다시 실행합니다. `photos`는 사진이 없는 국내 관광지마다 TourAPI를 한 번씩 부릅니다(지금은 100번쯤).
 
 데이터 출처
 
 - [Wikidata](https://www.wikidata.org) (CC0): 국내외 여행지와 관광지. 사진은 [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름)
 - [한국관광공사 TourAPI](https://www.data.go.kr/data/15101578/openapi.do) (이용허락범위 제한 없음): 국내 관광지와 영업시간, 국내 숙소. 사진은 공공누리 1유형 또는 3유형이라 출처를 표시하고, 3유형은 고치지 않음
+- [위키백과](https://ko.wikipedia.org): 사진이 없는 관광지의 대표 사진. [Wikimedia Commons](https://commons.wikimedia.org)의 자유 이용 사진만 씀 (사진마다 이용 조건이 다름)
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL, © OpenStreetMap contributors): 해외 숙소와 주변 시설
 - [외교부 여행경보](https://www.data.go.kr/data/15076237/openapi.do) (이용허락범위 제한 없음): 나라별 여행경보
 - [World Bank](https://data.worldbank.org) (CC BY 4.0): 나라별 물·화장실·인터넷 지표와 환율
@@ -190,6 +192,8 @@ npm run build
 
 - [ ] **관광지**에서 나라, 여행지, 분류로 고르고 이름으로 검색할 수 있다.
 - [ ] 관광지 상세에 정보와 지도가 나온다. 국내는 네이버 지도, 해외는 구글 지도다.
+- [ ] **지도에서 보기**를 누르면 새 탭에 같은 지도가 열린다. 국내는 네이버 지도에서 관광지 위치가 가운데에 온다.
+- [ ] 사진 아래에 사진 출처(한국관광공사 또는 Wikimedia Commons)가 나온다. 예: 남원 천은사는 한국관광공사.
 - [ ] **관심 등록**한 관광지가 **관심 관광지**에 보이고, **관심 취소**하면 사라진다.
 
 #### 여행 만들기와 추천

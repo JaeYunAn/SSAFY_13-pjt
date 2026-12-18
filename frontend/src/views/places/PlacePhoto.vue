@@ -27,7 +27,11 @@ const photoSource = computed(() => {
     const filename = parts.at(parts.includes('thumb') ? -2 : -1)
     return { name: 'Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:' + filename }
   }
-  if (props.place.source?.trim().toLowerCase() === 'tourapi') {
+  // Wikidata 관광지라도 사진이 없어 TourAPI 사진으로 채운 곳이 있어 사진 주소로도 본다.
+  if (
+    url.hostname.endsWith('.visitkorea.or.kr') ||
+    props.place.source?.trim().toLowerCase() === 'tourapi'
+  ) {
     return { name: '한국관광공사' }
   }
   return null
