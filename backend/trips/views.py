@@ -10,12 +10,13 @@ from .lodging_scoring import Distances, rank_lodgings
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .reasons import make_reasons
 from .routes import route_options, walk_limit
-from .schedule_ai import make_schedule
+from .schedule_ai import NoTimeLeft, make_reschedule, make_schedule, split_at
 from .scoring import rank_destinations
 from .serializers import (
     LodgingRecommendationSerializer,
     RecommendationSerializer,
     AiScheduleRequestSerializer,
+    RescheduleRequestSerializer,
     ScheduleItemSerializer,
     TripListSerializer,
     TripSerializer,
@@ -164,6 +165,89 @@ class AiScheduleView(TripScheduleView):
         return Response(
             self.get_serializer(schedules, many=True).data, status=status.HTTP_201_CREATED
         )
+
+
+class RescheduleView(TripScheduleView):
+    """API 25. 남은 일정 재설계. 시작한 일정과 고정 일정은 두고 기준 시각 뒤만 다시 짠다.
+
+    items 없이 부르면 바뀔 일정을 미리 보여 주기만 하고, 회원이 동의해 items를 보내면 저장한다.
+    """
+
+    def post(self, request, pk):
+        self.trip = self.get_trip()
+        if self.trip.destination is None:
+            return Response(
+                {'destination': ['여행지를 먼저 골라 주세요.']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        options = RescheduleRequestSerializer(data=request.data, context={'trip': self.trip})
+        options.is_valid(raise_exception=True)
+        if 'items' in options.validated_data:
+            return self.save(options.validated_data)
+
+        begin, reason = options.validated_data['from'], options.validated_data['reason']
+        kept, remaining = split_at(self.trip.schedules.select_related('attraction'), begin)
+        if not remaining:
+            return Response(
+                {'detail': '다시 짤 일정이 없습니다. 기준 시각 뒤에 고정하지 않은 일정이 있어야 합니다.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            items = make_reschedule(self.trip, begin, reason, kept, remaining)
+        except NoTimeLeft:
+            return Response(
+                {'detail': '기준 시각 뒤로 다닐 시간이 남지 않았습니다.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except ai.AiError:
+            return Response(
+                {'detail': 'AI가 일정을 다시 짜지 못했습니다. 다시 시도하거나 일정을 직접 고쳐 주세요.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        schedules = sorted([*kept, *items], key=lambda item: (item.date, item.start_time))
+        return Response({
+            'from': begin.isoformat(timespec='minutes'),
+            'reason': reason,
+            # 저장할 때 그대로 돌려보낸다. 그사이 일정이 바뀌었는지 확인하는 데 쓴다.
+            'removed': self.get_serializer(remaining, many=True).data,
+            'schedules': self.get_serializer(schedules, many=True).data,
+        })
+
+    def save(self, data):
+        with transaction.atomic():
+            self.trip = self.get_trip(lock=True)
+            kept, remaining = split_at(self.trip.schedules.all(), data['from'])
+            if sorted(item.pk for item in remaining) != sorted(set(data['removed'])):
+                return Response(
+                    {'detail': '그사이 일정이 바뀌었습니다. 남은 일정을 다시 짜 주세요.'},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            new = [ScheduleItem(trip=self.trip, **item) for item in data['items']]
+            if _overlaps(new, kept):
+                return Response(
+                    {'items': ['다른 일정과 시간이 겹칩니다.']},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            ScheduleItem.objects.filter(pk__in=[item.pk for item in remaining]).delete()
+            ScheduleItem.objects.bulk_create(new)
+            unpublish_if_empty(self.trip)
+        schedules = self.trip.schedules.select_related('attraction')
+        return Response(
+            self.get_serializer(schedules, many=True).data, status=status.HTTP_201_CREATED
+        )
+
+
+def _overlaps(new, kept):
+    """새 일정끼리, 또는 그대로 두는 일정과 시간이 겹치는지"""
+    for index, item in enumerate(new):
+        for other in [*new[index + 1:], *kept]:
+            if (
+                item.date == other.date
+                and item.start_time < other.end_time
+                and other.start_time < item.end_time
+            ):
+                return True
+    return False
 
 
 class RouteView(TripScheduleView):

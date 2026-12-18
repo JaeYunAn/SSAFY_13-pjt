@@ -10,6 +10,7 @@ urlpatterns = [
     path('trips/<int:pk>/schedules/', views.ScheduleListView.as_view()),
     path('trips/<int:pk>/schedules/<int:schedule_id>/', views.ScheduleDetailView.as_view()),
     path('trips/<int:pk>/ai-schedules/', views.AiScheduleView.as_view()),
+    path('trips/<int:pk>/reschedules/', views.RescheduleView.as_view()),
     path('trips/<int:pk>/routes/', views.RouteView.as_view()),
     path('trips/<int:pk>/recommendations/', views.RecommendationView.as_view()),
     path(

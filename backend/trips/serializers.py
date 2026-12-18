@@ -1,7 +1,8 @@
 import re
-from datetime import time
+from datetime import datetime, time
 
 from django.db import models, transaction
+from django.utils import timezone
 from rest_framework import serializers
 
 from places.models import Attraction
@@ -9,6 +10,7 @@ from places.models import Attraction
 from .lodging_scoring import room_count, total_price
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .preferences import PreferencesSerializer, StrictIntegerField
+from .schedule_ai import REASONS
 from .scoring import expected_cost
 
 # 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
@@ -120,6 +122,57 @@ class AiScheduleRequestSerializer(serializers.Serializer):
         if found != set(value):
             raise serializers.ValidationError('이 여행지에 속한 관광지를 골라 주세요.')
         return list(dict.fromkeys(value))
+
+
+class RescheduleItemSerializer(serializers.Serializer):
+    """API 25로 저장할 새 일정 하나. 미리 보기에서 받은 값을 그대로 보낸다."""
+
+    date = serializers.DateField()
+    start_time = serializers.TimeField()
+    end_time = serializers.TimeField()
+    title = serializers.CharField(max_length=100)
+    attraction = serializers.PrimaryKeyRelatedField(
+        queryset=Attraction.objects.all(), allow_null=True, required=False, default=None
+    )
+
+
+class RescheduleRequestSerializer(serializers.Serializer):
+    """API 25 요청. from은 여행지의 현지 시각이다.
+
+    items가 없으면 AI가 다시 짠 일정을 미리 보여 주고, 미리 본 items와 removed를 보내면 저장한다.
+    """
+
+    reason = serializers.ChoiceField(choices=list(REASONS))
+    items = RescheduleItemSerializer(many=True, required=False, max_length=60)
+    removed = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, default=list
+    )
+
+    def get_fields(self):
+        # from은 파이썬 예약어라 클래스 속성으로 적을 수 없다.
+        return {'from': serializers.DateTimeField(), **super().get_fields()}
+
+    def validate(self, attrs):
+        trip = self.context['trip']
+        begin = attrs['from']
+        if timezone.is_aware(begin):
+            begin = timezone.localtime(begin)
+        begin = begin.replace(tzinfo=None, second=0, microsecond=0)
+        if not trip.start_date <= begin.date() <= trip.end_date:
+            raise serializers.ValidationError({'from': ['여행 기간 안의 시각을 넣어 주세요.']})
+        attrs['from'] = begin
+
+        for item in attrs.get('items', []):
+            if not trip.start_date <= item['date'] <= trip.end_date:
+                raise serializers.ValidationError({'items': ['여행 기간 안의 날짜만 넣을 수 있습니다.']})
+            if datetime.combine(item['date'], item['start_time']) < begin:
+                raise serializers.ValidationError({'items': ['기준 시각 뒤의 일정만 넣을 수 있습니다.']})
+            if item['start_time'] >= item['end_time']:
+                raise serializers.ValidationError({'items': ['종료 시각은 시작 시각보다 늦어야 합니다.']})
+            place = item['attraction']
+            if place and place.destination_id != trip.destination_id:
+                raise serializers.ValidationError({'items': ['이 여행지에 속한 관광지를 골라 주세요.']})
+        return attrs
 
 
 class TripSerializer(serializers.ModelSerializer):

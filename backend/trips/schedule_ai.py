@@ -33,9 +33,8 @@ CLOCK = r'([01]\d|2[0-3]):([0-5]\d)'
 # "09:00~18:00", "- 09:00~18:00 (입장 마감 17:00)"처럼 시간만 적힌 줄
 HOURS_LINE = re.compile(rf'(?:-\s*)?{CLOCK}\s*[~–-]\s*{CLOCK}(?:\s*\(.*\))?')
 
-PROMPT = '''당신은 여행 일정 설계자입니다. 아래 [장소 목록]에서만 골라 날짜마다 갈 곳의 순서와 머무는 시간을 정하세요.
-
-지킬 것
+_TASK = '아래 [장소 목록]에서만 골라 날짜마다 갈 곳의 순서와 머무는 시간을 정하세요.'
+_RULES = '''지킬 것
 - 장소는 목록의 번호로만 쓰고, 한 곳은 한 번만 넣으세요.
 - [꼭 갈 곳]은 모두 넣으세요.
 - 하루에 관광지는 %s곳쯤 넣고, 가까운 곳끼리 같은 날에 묶으세요. 하루는 숙소에서 출발해 숙소로 돌아옵니다.
@@ -43,7 +42,8 @@ PROMPT = '''당신은 여행 일정 설계자입니다. 아래 [장소 목록]�
 - 쉬는 날이 적힌 곳은 그 요일에 넣지 마세요.
 - 고정 일정의 시간에는 다른 곳을 넣지 마세요.
 - 머무는 시간은 30~180분입니다.
-- 결과는 아래 모양의 JSON으로만 쓰세요.
+'''
+_ANSWER = '''- 결과는 아래 모양의 JSON으로만 쓰세요.
 {"days": [{"date": "YYYY-MM-DD", "items": [{"attraction": 번호, "minutes": 90}, {"meal": "점심", "minutes": 60}]}]}
 
 [여행 조건]
@@ -58,11 +58,35 @@ PROMPT = '''당신은 여행 일정 설계자입니다. 아래 [장소 목록]�
 [장소 목록]
 %s
 '''
+PROMPT = f'당신은 여행 일정 설계자입니다. {_TASK}\n\n{_RULES}{_ANSWER}'
+
+# 남은 일정 재설계(API 25). [날짜]에는 남은 시간만 적는다.
+RESCHEDULE_PROMPT = (
+    '당신은 여행 일정 설계자입니다. 여행 중에 계획이 바뀌어 [날짜]에 적힌 남은 시간만 다시 짭니다. '
+    f'{_TASK}\n\n[바뀐 이유]\n%s\n\n{_RULES}'
+    '- 이미 다녀온 곳과 고정 일정의 장소는 목록에 없습니다.\n'
+    '- [원래 계획]에 있던 장소는 바뀐 이유에 맞으면 되도록 남기세요.\n'
+    f'{_ANSWER}\n[원래 계획]\n%s\n'
+)
+# 회원은 이유를 목록에서 고른다. AI에는 고른 이유와 이 안내만 보내고 회원이 쓴 글은 보내지 않는다.
+REASONS = {
+    '비가 옴': '비가 와서 바깥 활동이 어렵습니다. 실내에서 즐길 수 있는 곳 위주로 고르고, 자연 분류는 되도록 넣지 마세요.',
+    '너무 덥거나 추움': '날씨가 너무 덥거나 추워서 바깥 활동이 어렵습니다. 실내에서 즐길 수 있는 곳 위주로 고르고, 자연 분류는 되도록 넣지 마세요.',
+    '피곤함': '여행자가 지쳤습니다. 관광지 수를 줄이고 머무는 시간을 넉넉히 주세요.',
+    '일정이 늦어짐': '예정보다 늦어졌습니다. 남은 시간 안에 갈 수 있는 곳만 넣으세요.',
+    '기타': '계획이 바뀌었습니다. 남은 시간에 맞게 다시 짜세요.',
+}
+INDOOR_REASONS = {'비가 옴', '너무 덥거나 추움'}  # 자연 분류를 후보의 뒤로 미룬다.
+TIRED_REASON = '피곤함'  # 하루 관광지 수를 1곳 줄인다(2곳까지).
+
+
+class NoTimeLeft(Exception):
+    """기준 시각 뒤로 다닐 시간이 남지 않았을 때"""
 
 
 def make_schedule(trip, must_visit=(), keep_fixed=True):
     """AI에게 물어 저장할 일정을 만든다. 아직 저장하지 않는다."""
-    fixed = list(trip.schedules.filter(is_fixed=True)) if keep_fixed else []
+    fixed = list(trip.schedules.filter(is_fixed=True).select_related('attraction')) if keep_fixed else []
     must = {*trip.wanted_attractions.values_list('pk', flat=True), *must_visit}
     candidates = pick_candidates(trip, must)
     answer = ai.ask(fill_prompt(
@@ -76,19 +100,63 @@ def make_schedule(trip, must_visit=(), keep_fixed=True):
     return build_items(trip, read_plan(answer, trip, candidates), fixed)
 
 
-def pick_candidates(trip, must):
-    """꼭 갈 곳, 목적에 맞는 곳, 숙소에서 가까운 곳 순으로 고른다."""
+def split_at(items, begin):
+    """일정을 그대로 둘 것(시작한 일정과 고정 일정)과 다시 짤 것으로 나눈다."""
+    kept, remaining = [], []
+    for item in items:
+        started = datetime.combine(item.date, item.start_time) < begin
+        (kept if item.is_fixed or started else remaining).append(item)
+    return kept, remaining
+
+
+def make_reschedule(trip, begin, reason, kept, remaining):
+    """API 25. kept는 두고 begin 뒤의 남은 시간만 AI가 다시 짠다. 아직 저장하지 않는다."""
+    days = _describe_days(trip, kept, begin)
+    if not days:
+        raise NoTimeLeft
+    visited = {item.attraction_id for item in kept if item.attraction_id}
+    planned = [item.attraction_id for item in remaining if item.attraction_id]
+    must = set(trip.wanted_attractions.values_list('pk', flat=True)) - visited
+    candidates = pick_candidates(
+        trip, must, skip=visited, keep=set(planned), indoor=reason in INDOOR_REASONS
+    )
+    found = {place.pk for place in candidates}
+    per_day = PLACES_PER_DAY[_pace(trip)]
+    if reason == TIRED_REASON:
+        per_day = max(2, per_day - 1)
+    answer = ai.ask(fill_prompt(
+        RESCHEDULE_PROMPT,
+        {'이유': reason, '안내': REASONS[reason]},
+        per_day,
+        _describe_trip(trip),
+        days,
+        sorted(must & found),
+        [_describe_place(trip, place) for place in candidates],
+        [pk for pk in dict.fromkeys(planned) if pk in found],
+    ))
+    return build_items(trip, read_plan(answer, trip, candidates), kept, begin)
+
+
+def pick_candidates(trip, must, skip=frozenset(), keep=frozenset(), indoor=False):
+    """꼭 갈 곳, 원래 계획에 있던 곳(keep), 목적에 맞는 곳, 숙소에서 가까운 곳 순으로 고른다.
+
+    skip(이미 다녀왔거나 고정한 곳)은 빼고, indoor면 자연 분류를 뒤로 미룬다.
+    """
     purposes = {trip.purpose, *trip.preferences.get('extra_purposes', [])} - {ANY}
     origin = _home(trip) or (trip.destination.latitude, trip.destination.longitude)
 
     def order(place):
         return (
             place.pk not in must,
+            indoor and place.category == '자연',
+            place.pk not in keep,
             place.category not in purposes,
             distance_km(*origin, place.latitude, place.longitude),
         )
 
-    places = sorted(Attraction.objects.filter(destination=trip.destination), key=order)
+    places = sorted(
+        Attraction.objects.filter(destination=trip.destination).exclude(pk__in=skip), key=order
+    )
     meals = [place for place in places if place.category == '맛집'][:MEAL_COUNT]
     others = [place for place in places if place.category != '맛집' or place.pk in must]
     picked = others[:CANDIDATE_COUNT - len(meals)]
@@ -130,23 +198,33 @@ def read_plan(answer, trip, candidates):
     return plan
 
 
-def build_items(trip, plan, fixed):
-    """날짜마다 숙소에서 출발해 이동 시간을 더하며 시각을 정한다."""
+def build_items(trip, plan, fixed, begin=None):
+    """날짜마다 숙소에서 출발해 이동 시간을 더하며 시각을 정한다.
+
+    begin이 있으면(남은 일정 재설계) 그 시각 뒤만 짠다. 그날은 마지막으로 간 곳에서 출발한다.
+    fixed(그대로 둘 일정)에 있는 식사는 다시 넣지 않는다.
+    """
     opening, closing = DAY_HOURS[_pace(trip)]
     limit = trip.preferences.get('daily_travel_limit_minutes')
     items = []
     for offset in range(trip.days):
         day = trip.start_date + timedelta(days=offset)
+        if begin and day < begin.date():
+            continue
+        today = [item for item in fixed if item.date == day]
         cursor = datetime.combine(day, opening)
         close = datetime.combine(day, closing)
         here = _home(trip)
+        if begin and day == begin.date():
+            cursor = max(cursor, _round_up(begin))
+            here = _last_place(today, begin) or here
         busy = sorted(
             (datetime.combine(day, item.start_time), datetime.combine(day, item.end_time),
              _where(item.attraction))
-            for item in fixed if item.date == day
+            for item in today
         )
         travelled = 0
-        meals = set()
+        meals = {meal for item in today if (meal := _meal_taken(item))}
         queue = list(plan.get(day, []))
         while queue:
             place, minutes = _next_entry(queue, cursor, meals)
@@ -198,6 +276,27 @@ def _next_entry(queue, cursor, meals):
             if place == meal or (not isinstance(place, str) and place.category == '맛집'):
                 return queue.pop(index)
     return queue.pop(0)
+
+
+def _meal_taken(item):
+    """이미 있는 일정이 식사면 점심인지 저녁인지. 아니면 None"""
+    for meal in MEAL_START:
+        if item.title == f'{meal} 식사':
+            return meal
+    if item.attraction_id and item.attraction.category == '맛집':
+        return '점심' if item.start_time < LUNCH_UNTIL else '저녁'
+    return None
+
+
+def _last_place(today, begin):
+    """begin 전에 시작한 일정 가운데 마지막으로 간 관광지의 위치. 모르면 None"""
+    started = [
+        item for item in today
+        if item.attraction_id and datetime.combine(item.date, item.start_time) < begin
+    ]
+    if not started:
+        return None
+    return _where(max(started, key=lambda item: (item.end_time, item.start_time)).attraction)
 
 
 def _meal_of(place, cursor, meals):
@@ -261,18 +360,26 @@ def _describe_trip(trip):
     }
 
 
-def _describe_days(trip, fixed):
+def _describe_days(trip, fixed, begin=None):
+    """AI에 보낼 날짜. begin이 있으면 그 뒤의 남은 시간만 적고, 시간이 없는 날은 뺀다."""
     opening, closing = DAY_HOURS[_pace(trip)]
     days = []
     for offset in range(trip.days):
         day = trip.start_date + timedelta(days=offset)
+        start = datetime.combine(day, opening)
+        if begin:
+            start = max(start, _round_up(begin))
+            if start >= datetime.combine(day, closing):
+                continue  # 지난 날이거나 오늘 다닐 시간이 끝났다.
         days.append({
             'date': day.isoformat(),
             '요일': WEEKDAYS[day.weekday()],
-            '다니는 시간': f'{opening:%H:%M}~{closing:%H:%M}',
+            '다니는 시간': f'{start:%H:%M}~{closing:%H:%M}',
             '고정 일정': [
                 f'{item.start_time:%H:%M}~{item.end_time:%H:%M}'
-                for item in fixed if item.date == day
+                for item in fixed
+                if item.date == day
+                and (not begin or datetime.combine(day, item.end_time) > start)
             ],
         })
     return days

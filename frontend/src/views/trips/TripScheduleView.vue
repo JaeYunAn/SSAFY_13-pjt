@@ -23,6 +23,11 @@ const form = ref({})
 const mustVisit = ref([])
 const keepFixed = ref(true)
 const aiError = ref('')
+const REASONS = ['비가 옴', '너무 덥거나 추움', '피곤함', '일정이 늦어짐', '기타']
+const redoFrom = ref('')
+const redoReason = ref(REASONS[0])
+const redoPreview = ref(null)
+const redoError = ref('')
 const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
 
@@ -38,8 +43,22 @@ const days = computed(() => {
   }
   return grouped
 })
+const added = computed(() => redoPreview.value?.schedules.filter((item) => item.id === null) ?? [])
 const plannedCost = computed(() => schedules.value.reduce((total, item) => total + item.cost, 0))
 const formatCost = (cost) => new Intl.NumberFormat('ko-KR').format(cost) + '원'
+
+// 여행 중이면 지금 시각을, 아니면 첫날 아침을 기준 시각으로 넣어 둔다.
+function resetRedo() {
+  const now = new Date()
+  const pad = (number) => String(number).padStart(2, '0')
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  const during = trip.value && trip.value.start_date <= today && today <= trip.value.end_date
+  redoFrom.value = during
+    ? `${today}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+    : `${trip.value?.start_date ?? today}T09:00`
+  redoPreview.value = null
+  redoError.value = ''
+}
 
 function resetForm(date = trip.value?.start_date ?? '') {
   form.value = { date, start_time: '', end_time: '', title: '', cost: 0, is_fixed: false }
@@ -62,6 +81,8 @@ watch(
     notice.value = ''
     aiError.value = ''
     mustVisit.value = []
+    redoPreview.value = null
+    redoError.value = ''
     resetForm()
     try {
       const [tripResponse, scheduleResponse] = await Promise.all([
@@ -72,6 +93,7 @@ watch(
       trip.value = tripResponse.data
       schedules.value = scheduleResponse.data
       resetForm()
+      resetRedo()
     } catch (err) {
       if (!controller.signal.aborted) error.value = accountError(err, '일정을 불러오지 못했습니다.')
     } finally {
@@ -173,6 +195,64 @@ async function makeWithAi() {
   }
 }
 
+// 여행 중에 계획이 바뀌면 기준 시각 뒤의 일정만 AI가 다시 짠다. 먼저 미리 보고, 동의하면 저장한다.
+async function previewRedo() {
+  const currentTrip = trip.value
+  busy.value = true
+  redoError.value = ''
+  redoPreview.value = null
+  notice.value = ''
+  try {
+    const { data } = await client.post(tripUrl.value + 'reschedules/', {
+      from: redoFrom.value,
+      reason: redoReason.value,
+    })
+    if (trip.value === currentTrip) redoPreview.value = data
+  } catch (err) {
+    if (trip.value === currentTrip) {
+      redoError.value = accountError(
+        err,
+        '남은 일정을 다시 짜지 못했습니다. 일정을 직접 고쳐 주세요.',
+      )
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
+async function applyRedo() {
+  const currentTrip = trip.value
+  const preview = redoPreview.value
+  busy.value = true
+  redoError.value = ''
+  try {
+    const { data } = await client.post(tripUrl.value + 'reschedules/', {
+      from: preview.from,
+      reason: preview.reason,
+      removed: preview.removed.map((item) => item.id),
+      items: added.value.map(({ date, start_time, end_time, title, attraction }) => ({
+        date,
+        start_time,
+        end_time,
+        title,
+        attraction,
+      })),
+    })
+    if (trip.value !== currentTrip) return
+    schedules.value = data
+    resetForm()
+    redoPreview.value = null
+    notice.value = '남은 일정을 바꿨습니다.'
+  } catch (err) {
+    if (trip.value === currentTrip) {
+      redoError.value = accountError(err, '바꾼 일정을 저장하지 못했습니다.')
+      if (err.response?.status === 409) redoPreview.value = null
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
 async function remove(item) {
   if (!window.confirm(item.title + ' 일정을 삭제할까요?')) return
   const currentTrip = trip.value
@@ -240,6 +320,66 @@ async function remove(item) {
           <button class="primary" type="button" :disabled="busy" @click="makeWithAi">
             {{ busy ? '처리 중입니다…' : 'AI로 일정 짜기' }}
           </button>
+        </div>
+      </section>
+      <section v-if="trip.destination && schedules.length" class="box">
+        <h2>남은 일정 다시 짜기</h2>
+        <p class="sub">
+          비가 오거나 일정이 늦어졌을 때 쓰세요. 기준 시각 전에 시작한 일정과 고정한 일정은 그대로
+          두고, 그 뒤의 일정만 AI가 다시 짭니다. 바꾸기 전에 먼저 보여 드립니다.
+        </p>
+        <p v-if="redoError" role="alert">{{ redoError }}</p>
+        <fieldset :disabled="busy" class="schedule-fields">
+          <div class="dates">
+            <label class="field">
+              <b>기준 시각</b>
+              <input
+                v-model="redoFrom"
+                type="datetime-local"
+                :min="trip.start_date + 'T00:00'"
+                :max="trip.end_date + 'T23:59'"
+                required
+              />
+            </label>
+            <label class="field">
+              <b>바뀐 이유</b>
+              <select v-model="redoReason">
+                <option v-for="reason in REASONS" :key="reason">{{ reason }}</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <div class="schedule-actions">
+          <button type="button" :disabled="busy || !redoFrom" @click="previewRedo">
+            {{ busy ? '처리 중입니다…' : '다시 짠 일정 보기' }}
+          </button>
+        </div>
+        <div v-if="redoPreview" class="redo-preview">
+          <h3>{{ redoPreview.from.replace('T', ' ') }}부터 · {{ redoPreview.reason }}</h3>
+          <h4>새로 넣을 일정 {{ added.length }}개</h4>
+          <p v-if="!added.length" class="sub">새로 넣을 일정이 없습니다. 남은 일정만 빠집니다.</p>
+          <ul v-else class="schedule-list">
+            <li v-for="item in added" :key="item.date + item.start_time">
+              <p class="sub">{{ item.date }} {{ item.start_time }}~{{ item.end_time }}</p>
+              <strong>{{ item.title }}</strong>
+              <ul v-if="item.warnings.length" class="schedule-warnings">
+                <li v-for="warning in item.warnings" :key="warning">{{ warning }}</li>
+              </ul>
+            </li>
+          </ul>
+          <h4>빠지는 일정 {{ redoPreview.removed.length }}개</h4>
+          <ul class="schedule-list">
+            <li v-for="item in redoPreview.removed" :key="item.id">
+              <p class="sub">{{ item.date }} {{ item.start_time }}~{{ item.end_time }}</p>
+              <del>{{ item.title }}</del>
+            </li>
+          </ul>
+          <div class="schedule-actions">
+            <button class="primary" type="button" :disabled="busy" @click="applyRedo">
+              이대로 바꾸기
+            </button>
+            <button type="button" :disabled="busy" @click="redoPreview = null">그대로 두기</button>
+          </div>
         </div>
       </section>
       <ScheduleMap
@@ -379,5 +519,12 @@ async function remove(item) {
 }
 .schedule-hours {
   white-space: pre-line;
+}
+.redo-preview {
+  border-top: 1px solid #cbd5e1;
+  margin-top: 1rem;
+}
+.redo-preview h4 {
+  margin: 1rem 0 0.5rem;
 }
 </style>
