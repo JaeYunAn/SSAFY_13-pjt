@@ -24,12 +24,14 @@ class TripListSerializer(serializers.ModelSerializer):
     destination_name = serializers.CharField(
         source='destination.name', default=None, read_only=True
     )
+    # 일정이 있어야 코스로 공개할 수 있으므로 목록에서 알려 준다.
+    schedule_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Trip
         fields = [
             'id', 'title', 'destination', 'destination_name',
-            'start_date', 'end_date', 'is_public',
+            'start_date', 'end_date', 'is_public', 'schedule_count',
         ]
 
 
@@ -171,6 +173,7 @@ class TripSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         self._check_dates(attrs)
         self._check_existing_schedules(attrs)
+        self._check_public(attrs)
         self._check_extra_purposes(attrs)
         if 'destination' in attrs or 'wanted_attractions' in attrs:
             self._check_city(attrs)
@@ -200,6 +203,13 @@ class TripSerializer(serializers.ModelSerializer):
             with_attraction = schedules.filter(attraction__isnull=False)
             if with_attraction.exclude(attraction__destination=attrs['destination']).exists():
                 raise serializers.ValidationError({'destination': '저장된 일정에 다른 여행지의 관광지가 있습니다.'})
+
+    def _check_public(self, attrs):
+        """일정을 작성한 여행만 코스로 공개할 수 있다 (F31, 순서도 8-2)."""
+        if attrs.get('is_public') and not (self.instance and self.instance.schedules.exists()):
+            raise serializers.ValidationError(
+                {'is_public': ['일정을 작성한 여행만 공개할 수 있습니다.']}
+            )
 
     def _check_extra_purposes(self, attrs):
         preferences = self._value(attrs, 'preferences') or {}

@@ -405,6 +405,71 @@ class TripDetailTests(TripTestCase):
         self.assertFalse(Recommendation.objects.exists())
 
 
+class CoursePublicTests(TripTestCase):
+    """F31 코스 공개 설정. 일정이 있어야 공개할 수 있다."""
+
+    def schedule(self, trip, hour=9):
+        return ScheduleItem.objects.create(
+            trip=trip, title='일정', date=date(2027, 1, 10),
+            start_time=time(hour), end_time=time(hour + 1),
+        )
+
+    def test_publish_needs_a_schedule(self):
+        trip = self.trip()
+        response = self.patch(trip.pk, is_public=True)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['is_public'], ['일정을 작성한 여행만 공개할 수 있습니다.'])
+        trip.refresh_from_db()
+        self.assertFalse(trip.is_public)
+
+        self.schedule(trip)
+        response = self.patch(trip.pk, is_public=True)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertTrue(response.data['is_public'])
+        # 비공개로 돌리는 것은 언제든 된다.
+        self.assertFalse(self.patch(trip.pk, is_public=False).data['is_public'])
+
+    def test_a_new_trip_cannot_start_public(self):
+        response = self.create(is_public=True)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('is_public', response.data)
+        self.assertFalse(Trip.objects.exists())
+        self.assertEqual(self.create(is_public=False).status_code, 201)
+
+    def test_removing_the_last_schedule_unpublishes(self):
+        trip = self.trip(is_public=True)
+        first, second = self.schedule(trip), self.schedule(trip, hour=11)
+        url = f'{TRIPS}{trip.pk}/schedules/'
+        self.assertEqual(self.client.delete(f'{url}{first.pk}/').status_code, 204)
+        trip.refresh_from_db()
+        self.assertTrue(trip.is_public)
+        self.assertEqual(self.client.delete(f'{url}{second.pk}/').status_code, 204)
+        trip.refresh_from_db()
+        self.assertFalse(trip.is_public)
+
+    def test_an_empty_ai_schedule_unpublishes(self):
+        trip = self.trip(destination=self.busan, is_public=True)
+        self.schedule(trip)
+        with patch('trips.views.make_schedule', return_value=[]):
+            response = self.client.post(
+                f'{TRIPS}{trip.pk}/ai-schedules/', {'keep_fixed': False}, format='json'
+            )
+        self.assertEqual(response.status_code, 201)
+        trip.refresh_from_db()
+        self.assertFalse(trip.is_public)
+
+    def test_list_shows_public_state_and_schedule_count(self):
+        empty = self.trip(title='빈 여행')
+        full = self.trip(title='일정 있는 여행', is_public=True)
+        self.schedule(full)
+        self.schedule(full, hour=11)
+        results = self.client.get(TRIPS).data['results']
+        self.assertEqual([row['id'] for row in results], [full.pk, empty.pk])  # 최근 것부터
+        rows = {row['id']: row for row in results}
+        self.assertEqual((rows[empty.pk]['schedule_count'], rows[empty.pk]['is_public']), (0, False))
+        self.assertEqual((rows[full.pk]['schedule_count'], rows[full.pk]['is_public']), (2, True))
+
+
 class RecommendationTests(TripTestCase):
     def recommend(self, trip=None, **fields):
         trip = trip or self.trip(**fields)

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -30,11 +31,24 @@ class IsTripOwner(BasePermission):
         return trip.user_id == request.user.pk
 
 
+def unpublish_if_empty(trip):
+    """일정을 모두 지운 여행은 코스로 보여 줄 것이 없으므로 비공개로 돌린다 (F31)."""
+    if trip.is_public and not trip.schedules.exists():
+        trip.is_public = False
+        trip.save(update_fields=['is_public'])
+
+
 class TripListView(generics.ListCreateAPIView):
     """API 17, 18. 여행 만들기와 내 여행 목록"""
 
     def get_queryset(self):
-        return Trip.objects.filter(user=self.request.user).select_related('destination')
+        return (
+            Trip.objects.filter(user=self.request.user)
+            .select_related('destination')
+            .annotate(schedule_count=Count('schedules'))
+            # 개수를 세면(GROUP BY) 모델의 기본 정렬이 빠지므로 다시 적는다.
+            .order_by('-id')
+        )
 
     def get_serializer_class(self):
         return TripSerializer if self.request.method == 'POST' else TripListSerializer
@@ -110,6 +124,7 @@ class ScheduleDetailView(TripScheduleView):
     @transaction.atomic
     def delete(self, request, pk, schedule_id):
         self.get_schedule(schedule_id).delete()
+        unpublish_if_empty(self.trip)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -143,6 +158,7 @@ class AiScheduleView(TripScheduleView):
             for item in items:
                 item.trip = self.trip
             ScheduleItem.objects.bulk_create(items)
+            unpublish_if_empty(self.trip)
         # 고정 일정까지 모두 돌려준다. 화면은 이 목록으로 바꾼다.
         schedules = self.trip.schedules.select_related('attraction')
         return Response(
