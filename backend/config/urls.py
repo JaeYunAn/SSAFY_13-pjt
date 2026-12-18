@@ -18,6 +18,9 @@ from django.contrib import admin
 from django.urls import include, path
 from django.http import JsonResponse
 
+# 관리자 페이지(/admin/) 맨 위와 브라우저 탭에 보이는 이름
+admin.site.site_header = '품자 관리자'
+admin.site.site_title = '품자 관리자'
 
 def health_check(request):
     return JsonResponse({

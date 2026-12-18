@@ -59,7 +59,7 @@ class AdminTests(TestCase):
         ):
             self.assertFalse(admin.site.is_registered(model), model)
         index = self.client.get(reverse('admin:index')).content.decode()
-        for name in ('여행지 데이터', '>여행지<', '>관광지<', '>숙소<'):
+        for name in ('<a href="/admin/">품자 관리자</a>', '여행지 데이터', '>여행지<', '>관광지<', '>숙소<'):
             self.assertIn(name, index)
         self.assertNotIn('민감', index)
 
