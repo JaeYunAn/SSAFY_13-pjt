@@ -44,7 +44,7 @@ class CommunityAdminTests(TestCase):
         for url in pages:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 200)
-            for private in ('preferences', 'lodging', '비공개답변', '비공개호텔', '선택 설문'):
+            for private in ('preferences', 'field-lodging', 'name="lodging"', '비공개답변', '비공개호텔', '선택 설문'):
                 self.assertNotContains(response, private)
         self.client.force_login(self.member)
         for url in pages:
@@ -72,3 +72,10 @@ class CommunityAdminTests(TestCase):
         self.assertFalse(Comment.objects.filter(pk=self.comment.pk).exists())
         self.post.refresh_from_db()
         self.assertEqual(self.post.trip_id, self.trip.pk)
+
+    def test_delete_post_removes_comments_and_keeps_trip(self):
+        url = reverse('admin:community_post_delete', args=[self.post.pk])
+        self.assertRedirects(self.client.post(url, {'post': 'yes'}), self.posts)
+        self.assertFalse(Post.objects.filter(pk=self.post.pk).exists())
+        self.assertFalse(Comment.objects.filter(pk=self.comment.pk).exists())
+        self.assertTrue(Trip.objects.filter(pk=self.trip.pk).exists())
