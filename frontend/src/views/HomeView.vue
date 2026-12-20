@@ -1,7 +1,9 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import HomeHero from '@/components/home/HomeHero.vue'
 import client from '@/api/client'
 
+const popular = ref(true)
 function useHighlights(url, params) {
   const rows = ref([]),
     loading = ref(false),
@@ -10,7 +12,13 @@ function useHighlights(url, params) {
     loading.value = true
     failed.value = false
     try {
-      const { data } = await client.get(url, { params })
+      let { data } = await client.get(url, { params })
+      if (params?.order === 'popular') {
+        popular.value = data.results.length > 0
+        if (!popular.value) {
+          data = (await client.get(url)).data
+        }
+      }
       rows.value = data.results.slice(0, 3)
     } catch {
       failed.value = true
@@ -33,396 +41,284 @@ const {
   failed: courseError,
   load: reloadCourses,
 } = useHighlights('/courses/')
-const tip = ref(0)
-const tips = [
-  '안녕, 나는 베리야! 날짜와 취향을 알려 주면 어울리는 여행지를 추천해 줄게.',
-  '이미 정한 여행지가 있어? 여행을 시작할 때 직접 고를 수도 있어.',
-  '어디로 떠날지 고민된다면 아래 인기 여행지와 공개 코스를 둘러봐!',
-]
 </script>
 <template>
   <div class="home">
-    <header class="intro">
-      <div class="scene">
-        <svg
-          preserveAspectRatio="xMidYMid slice"
-          viewBox="0 0 160 96"
-          role="img"
-          aria-label="산과 호수 앞에서 백팩을 메고 기다리는 러시안블루 아기 고양이 베리"
-          shape-rendering="crispEdges"
-        >
-          <defs>
-            <g id="pine">
-              <path fill="#70503a" d="M-1 0v-9h3v9z" />
-              <path fill="#24685b" d="M-7-4v-4h2v-4h2v-5h2v-4h3v4h2v5h2v4h2v4z" />
-              <path fill="#54a570" d="M-6-7v-1h2v-5h2v-4h2v-3h1v8h2v3h-4v2z" />
-            </g>
-            <path id="cloud" fill="#fffdf2" d="M0 0v-3h4v-3h5v-4h9v3h4v4h5v3z" />
-            <g id="daisy">
-              <path fill="ivory" d="M0 0h2v2h2v2h-2v2h-2v-2h-2v-2h2z" />
-              <path fill="#ffa934" d="M0 2h2v2h-2z" />
-            </g>
-          </defs>
-          <path fill="#afd7df" d="M0 0h160v96H0z" />
-          <use href="#cloud" x="12" y="22" />
-          <use href="#cloud" x="113" y="13" />
-          <use href="#cloud" x="141" y="30" />
-          <path
-            fill="#72bbc0"
-            d="M0 49V36h8v-6h9v6h6v6h9v-5h6v-6h6v-6h12v6h6v6h6v5h28v-5h9v-5h9v-6h10v6h6v6h9v5h21v10H0z"
-          />
-          <path fill="#4a9c88" d="M0 40h12v4h13v4h20v-4h12v-4h17v5h44v-4h9v-5h16v-5h17v24H0z" />
-          <path fill="#63c5dd" d="M0 53h160v20H0z" />
-          <path stroke="#ddfff7" d="M0 54h160M31 58h12m4 0h4M20 62h14m8 3h14m51-5h21" />
-          <path fill="#78b964" d="M0 57h16v6h9v5h85v-4h20v-7h30v39H0z" />
-          <use
-            v-for="x in [6, 18, 138, 154]"
-            :key="x"
-            href="#pine"
-            :transform="'translate(' + x + ' ' + ((x % 5) + 65) + ') scale(1.55)'"
-          />
-          <path fill="#a2bf90" d="M0 72h32v-3h91v3h37v24H0z" />
-          <path
-            fill="#f9d88c"
-            d="M55 96v-5h8v-5h9v-4h6v-6h-12v-5h-15v-2h34v3h11v8h10v6h-7v5h-5v5z"
-          />
-          <path fill="#76ae5b" d="M56 77h55v4H56z" />
-          <use
-            v-for="x in [3, 12, 28, 39, 49, 117, 127, 145, 155]"
-            :key="x"
-            href="#daisy"
-            :x="x"
-            :y="73 + ((x * 7) % 17)"
-          />
-          <defs>
-            <pattern id="gingham" width="6" height="6" patternUnits="userSpaceOnUse">
-              <rect width="6" height="6" fill="#fffce5" />
-              <path fill="#f6cf53" d="M0 0h3v6H0zM3 3h3v3H3z" />
-              <rect width="3" height="3" y="3" fill="#dfa437" />
-            </pattern>
-            <g id="eye">
-              <path fill="#172234" d="M0 0h8v2h1v6H7v2H1V8h-2V2h1z" />
-              <path fill="#b1c98b" d="M0 2h8v5H6v2H2V7H0z" />
-              <path fill="#101c2b" d="M2 1h4v6H2z" />
-              <path fill="white" d="M2 2h2v2H2z" />
-            </g>
-          </defs>
-          <g stroke="#26354a" stroke-width="2" fill="#64758b">
-            <path d="M72 79H58v-2h-5v-4h-3V63h3v-2h3v6h-1v4h4v2h13z" />
-            <g fill="#c36c37">
-              <path d="M83 58h5v-4h8v4h4v3h2v12h-3v2H83z" />
-              <path fill="#eea64b" d="M88 58h12v3h2v5H88z" />
-              <path fill="#ffd881" d="M94 64h3v5h-3z" />
-              <path fill="#de8d42" d="M97 69h7v5h-7z" />
-            </g>
-            <path d="M69 60h19v19h-8v-4h-3v4h-8z" />
-            <path fill="#96a6b7" stroke="none" d="M72 68h12v5H72z" />
-            <path fill="#df8b3c" d="M66 60h5v11h-5zm19 0h5v11h-5z" />
-            <path fill="url(#gingham)" d="M69 59h18v6h-4v3h-3v2h-4v-2h-3v-3h-4z" />
-            <g transform="translate(-4 -4) scale(1.05)">
-              <g class="berry">
+    <HomeHero />
+    <div class="content">
+      <section>
+        <header>
+          <h2>{{ popular ? '인기 여행지' : '여행지 둘러보기' }}</h2>
+          <RouterLink to="/places">관광지 찾기 →</RouterLink>
+        </header>
+        <p v-if="cityLoading" role="status">인기 여행지를 불러오는 중입니다.</p>
+        <p v-else-if="cityError" role="alert">
+          여행지를 불러오지 못했어요. <button @click="reloadCities">다시 시도</button>
+        </p>
+        <p v-else-if="!cities.length">아직 등록된 여행지가 없어요.</p>
+        <template v-else>
+          <p v-if="popular" class="hint">도시별 관광지 관심 등록 수를 합산한 순서예요.</p>
+          <div class="grid">
+            <RouterLink
+              class="card city"
+              v-for="(city, index) in cities"
+              :key="city.id"
+              :to="{ name: 'places', query: { destination: city.id } }"
+            >
+              <svg
+                class="postcard"
+                viewBox="0 0 160 90"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                shape-rendering="crispEdges"
+              >
+                <circle :cx="105 - index * 24" cy="30" r="14" fill="#ffe5a4" />
+                <path fill="#ffffffaa" d="M12 23h8v-4h8v-3h8v4h6v3h5v2H12z" />
                 <path
-                  d="M58 42V20h4v3h4v3h4v4h16v-4h4v-3h4v-3h4v22h2v10h-4v4h-6v3h-6v2H72v-2h-6v-3h-6v-4h-4V42z"
+                  fill="#528779"
+                  d="M0 40h15v5h12v4h12v7h16v-4h10v-6h10v-6h10v6h10v5h16v-7h10v-5h10v-4h15v5h14v50H0z"
                 />
-                <g stroke="none">
-                  <path
-                    fill="#c19399"
-                    d="M61 26h2v3h3v3h2v2h-4v3h-3zM95 26h-2v3h-3v3h-2v2h4v3h3z"
-                  />
-                  <path fill="#8596aa" d="M60 42v-4h5v-3h6v-3h14v3h5v2H76v2H65v3z" />
-                  <use href="#eye" x="63" y="41" />
-                  <use href="#eye" x="85" y="41" />
-                  <path fill="#99a8b8" d="M69 53h5v-2h8v2h5v3h-5v2h-8v-2h-5z" />
-                  <path fill="#202938" d="M75 51h6v2h-2v2h-2v-2h-2z" />
-                  <path
-                    stroke="#37465a"
-                    stroke-width="1"
-                    d="M65 51l-12-2m12 5-11 2m37-5 12-2m-12 5 11 2"
-                  />
-                </g>
-              </g>
-            </g>
-            <path d="M66 66h5v6h-7v-4h2zm19 0h5v2h2v4h-7z" />
-          </g>
-        </svg>
-        <button
-          class="hintBtn"
-          @click="tip = (tip + 1) % tips.length"
-          aria-label="베리의 다음 여행 팁"
-        >
-          베리의 팁 ▶
-        </button>
-      </div>
-      <div class="panel">
-        <span class="level">★ STAGE 01 · 여행 준비</span>
-        <h1>내 여행 취향 찾기</h1>
-        <p aria-live="polite">{{ tips[tip] }}</p>
-        <div class="actions">
-          <RouterLink class="start" to="/trips/new">▶ 여행 시작하기</RouterLink>
-          <RouterLink class="resume" to="/trips">내 여행 이어하기</RouterLink>
-        </div>
-      </div>
-    </header>
-    <section>
-      <header>
-        <h2>인기 여행지</h2>
-        <RouterLink to="/places">관광지 찾기 →</RouterLink>
-      </header>
-      <p v-if="cityLoading" role="status">인기 여행지를 불러오는 중입니다.</p>
-      <p v-else-if="cityError" role="alert">
-        여행지를 불러오지 못했어요. <button @click="reloadCities">다시 시도</button>
-      </p>
-      <p v-else-if="!cities.length">
-        아직 관심 등록된 관광지가 없어요. 마음에 드는 관광지를 저장해 보세요.
-      </p>
-      <template v-else>
-        <p class="hint">도시별 관광지 관심 등록 수를 합산한 순서예요.</p>
-        <div class="grid">
+                <path fill="#346556" d="M0 52h20v7h18v6h47v-4h17v-4h20v-5h18v-5h20v43H0z" /></svg
+              ><img
+                v-if="city.image_url"
+                :src="city.image_url"
+                alt=""
+                loading="lazy"
+                @error="$event.target.hidden = true"
+              /><span v-if="popular" class="rank">0{{ index + 1 }}</span
+              ><strong>{{ city.name }}</strong
+              ><span>{{ city.country_code }}</span>
+            </RouterLink>
+          </div>
+        </template>
+      </section>
+      <section>
+        <header>
+          <h2>새로 올라온 공개 코스</h2>
+          <RouterLink to="/courses">전체 보기 →</RouterLink>
+        </header>
+        <p v-if="courseLoading" role="status">코스를 불러오는 중입니다.</p>
+        <p v-else-if="courseError" role="alert">
+          코스를 불러오지 못했어요. <button @click="reloadCourses">다시 시도</button>
+        </p>
+        <p v-else-if="!courses.length">
+          아직 공개한 코스가 없어요. <RouterLink to="/trips">내 여행 보기</RouterLink>
+        </p>
+        <div class="grid" v-else>
           <RouterLink
-            class="card city"
-            v-for="(city, index) in cities"
-            :key="city.id"
-            :to="{ name: 'places', query: { destination: city.id } }"
+            class="card course"
+            v-for="course in courses"
+            :key="course.id"
+            :to="'/courses/' + course.id"
           >
-            <span class="rank">0{{ index + 1 }}</span
-            ><strong>{{ city.name }}</strong
-            ><span>{{ city.country_code }}</span>
+            <span
+              >{{ course.destination_name || '여행 코스' }} ·
+              {{ course.nickname || '여행자' }}</span
+            >
+            <strong>{{ course.title }}</strong>
+            <span>{{ course.start_date }} ~ {{ course.end_date }}</span>
           </RouterLink>
         </div>
-      </template>
-    </section>
-    <section>
-      <header>
-        <h2>새로 올라온 공개 코스</h2>
-        <RouterLink to="/courses">전체 보기 →</RouterLink>
-      </header>
-      <p v-if="courseLoading" role="status">코스를 불러오는 중입니다.</p>
-      <p v-else-if="courseError" role="alert">
-        코스를 불러오지 못했어요. <button @click="reloadCourses">다시 시도</button>
-      </p>
-      <p v-else-if="!courses.length">
-        아직 공개한 코스가 없어요. <RouterLink to="/trips">내 여행 보기</RouterLink>
-      </p>
-      <div class="grid" v-else>
-        <RouterLink
-          class="card course"
-          v-for="course in courses"
-          :key="course.id"
-          :to="'/courses/' + course.id"
-        >
-          <span
-            >{{ course.destination_name || '여행 코스' }} · {{ course.nickname || '여행자' }}</span
-          >
-          <strong>{{ course.title }}</strong>
-          <span>{{ course.start_date }} ~ {{ course.end_date }}</span>
-        </RouterLink>
-      </div>
-    </section>
+      </section>
+    </div>
+    <footer>
+      <h2>당신의 다음 모험은 어디인가요?</h2>
+      <RouterLink to="/trips/new">여행 시작하기 →</RouterLink>
+    </footer>
   </div>
 </template>
 <style scoped>
-.home {
-  color: #26354a;
-  padding-bottom: 3rem;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
 :global(body:has(.home)) {
-  background: repeating-conic-gradient(#f5f4ec 0 25%, #faf9f3 0 50%) 0 0/36px 36px;
+  --gutter: max(6vw, calc((100vw - 1380px) / 2));
+  background: #f8f7f2;
+  color: #24332e;
+  font-family: Pretendard, 'Malgun Gothic', sans-serif;
 }
-a {
-  color: #184e46;
-  text-underline-offset: 4px;
-  font-weight: bold;
+:global(.page:has(.home)) {
+  max-width: none;
+  padding: 0;
 }
-.intro,
-.card,
-.start,
-.resume,
-.hintBtn {
-  border: 3px solid #26354a;
-  box-shadow: 0 5px #26354a;
-  border-radius: 10px;
-  background: #fffdf6;
+:global(body:has(.home) .site-header) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #fffef8;
+  padding: 16px var(--gutter);
+  border: 0;
+  box-shadow: 0 2px 12px #204d3810;
+  color: #244c3d;
+  column-gap: 5vw;
 }
-.intro {
-  display: grid;
-  grid-template-columns: 46% 54%;
-  overflow: hidden;
-}
-.scene {
-  grid-column: 2;
-  grid-row: 1;
-  position: relative;
-  border-left: 3px solid #26354a;
-  overflow: hidden;
-}
-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  object-fit: cover;
-  background: linear-gradient(#afd7df 50%, #a2bf90 50%);
-}
-.panel {
-  grid-row: 1;
-  padding: clamp(24px, 4vw, 46px) 7%;
-  align-self: center;
-}
-.level {
-  font: bold 15px monospace;
-  color: #22645c;
-  letter-spacing: 1px;
-}
-h1 {
-  font-size: clamp(24px, 3.6vw, 46px);
+:global(body:has(.home) .brand) {
+  font-size: 28px;
+  font-weight: 900;
   letter-spacing: -0.06em;
-  margin: 12px 0 0;
-  line-height: 1.3;
-  text-shadow: 2px 3px #b5ddc9;
 }
-.panel p {
-  min-height: 3.2em;
-  margin: 16px 0 22px;
-  max-width: 21em;
+:global(body:has(.home) .brand:after) {
+  content: ' PUMJA';
+  font: bold 13px monospace;
+  letter-spacing: 0.08em;
 }
-.actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+:global(body:has(.home) .menu) {
+  flex: 1 1 520px;
+  align-items: center;
+  gap: 10px 2vw;
+  font-weight: 600;
+  font-size: 15px;
 }
-.start,
-.resume,
-.hintBtn {
-  padding: 10px 14px;
+:global(body:has(.home) .menu a:nth-child(4)) {
+  margin-left: auto;
+}
+:global(body:has(.home) .menu a:last-child) {
+  padding: 8px 18px;
+  background: #244c3d;
+  color: white;
+  border-radius: 30px;
+}
+:global(body:has(.home) .menu a:hover) {
+  text-decoration-color: #e9b949;
+  text-underline-offset: 7px;
+}
+.home {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.home a {
   text-decoration: none;
-  color: #24383c;
-  box-shadow: 0 3px #26354a;
-}
-.start {
-  background: #f3c352;
-}
-.hintBtn {
-  position: absolute;
-  right: 12px;
-  bottom: 14px;
+  color: #244c3d;
   font-weight: bold;
-  cursor: pointer;
-  padding: 6px 10px;
-  border-width: 2px;
 }
-.actions a:hover,
-.hintBtn:hover,
-.card:hover {
-  transform: translateY(-2px);
-  background: #ffe199;
+.home :deep(:focus-visible) {
+  outline: 3px solid #b35815;
+  outline-offset: 4px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .berry {
-    animation: bob 2s steps(2) infinite;
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-2px);
-  }
-}
-@media (max-width: 820px) {
-  .intro {
-    display: flex;
-    flex-direction: column;
-  }
-  .scene {
-    aspect-ratio: 160/96;
-    border: 0;
-    border-bottom: 3px solid #26354a;
-  }
-  .panel {
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-    padding: 22px 10px 28px;
-  }
-  .panel p {
-    margin: 10px auto 14px;
-  }
-  .actions {
-    justify-content: center;
-    font-size: 14px;
-  }
-  .actions a {
-    padding: 9px;
-  }
-  h1 {
-    font-size: 30px;
-  }
+.content {
+  margin: 0 var(--gutter);
 }
 section {
-  margin-top: 2.4rem;
+  margin: 65px 0 90px;
 }
-section header {
+section header,
+footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 14px;
 }
 h2 {
+  font-size: clamp(24px, 2vw, 38px);
+  letter-spacing: -0.055em;
   margin: 0;
-  font-size: 1.35rem;
-}
-.hint,
-.card span {
-  font-size: 0.9rem;
-  color: #4d655f;
+  color: #1e4237;
 }
 .hint {
-  margin: 0.35rem 0;
+  color: #50665c;
+  margin: 4px 0;
 }
 .grid {
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
 }
 .card {
+  border-radius: 20px;
   display: flex;
-  gap: 0.6rem;
-  border-width: 2px;
-  box-shadow: 0 3px #26354a;
-  border-radius: 0.85rem;
-  padding: 1.15rem;
-  text-decoration: none;
-  color: inherit;
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  gap: 12px;
+  transition: transform 0.25s;
+  background: white;
 }
-.card:hover,
-.card:focus-visible {
-  border-color: #155e52;
-  background: #f4faf7;
+.card:hover {
+  transform: translateY(-5px);
 }
 .card strong {
-  font-size: 1.12rem;
+  font-size: 22px;
+  letter-spacing: -0.04em;
 }
-.city {
-  align-items: center;
+.home .city {
+  background: #346556;
+  color: white;
+  align-items: end;
+  min-height: 170px;
+  isolation: isolate;
 }
-.city .rank {
-  font-weight: bold;
-  color: #155e52;
-  background: #ffda72;
-  border-radius: 50%;
-  padding: 0.55rem;
+.city:nth-child(2) .postcard {
+  background: #edb995;
+  transform: scaleX(-1);
+}
+.city:nth-child(3) .postcard {
+  background: #b9c6e0;
+}
+.postcard {
+  background: #a8d6df;
+}
+.postcard,
+.city img,
+.city:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.4s;
+}
+.city:hover img {
+  transform: scale(1.06);
+}
+.city:before {
+  content: '';
+  background: linear-gradient(transparent 20%, #0a2c28dd);
+  z-index: -1;
+}
+.city strong {
+  font-size: 28px;
+  line-height: 1;
+}
+.rank {
+  position: absolute;
+  top: 20px;
+  background: #ffe298;
+  color: #244c3d;
+  padding: 4px 12px;
+  border-radius: 6px;
 }
 .course {
   flex-direction: column;
+  border: 1px solid #e2e6da;
+}
+.course span {
+  font-size: 14px;
+  color: #52665e;
 }
 .course span:last-child {
   margin-top: auto;
+  border-top: 2px dashed #dae4dd;
+  padding-top: 16px;
+  font-family: monospace;
 }
-@media (max-width: 800px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+.course:before {
+  content: '✦';
+  color: #b87d14;
+  font-size: 24px;
+  position: absolute;
+  right: 22px;
+  top: 18px;
+}
+footer {
+  background: #244c3d;
+  padding: 5% var(--gutter);
+}
+footer h2 {
+  color: white;
+}
+.home footer a {
+  padding: 15px 24px;
+  border-radius: 12px;
+  background: #f4c65d;
 }
 </style>
