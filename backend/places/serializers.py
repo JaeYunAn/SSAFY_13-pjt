@@ -1,9 +1,12 @@
-from django.db.models import F
+import math
+
+from django.db.models import Count, F
 from rest_framework import serializers
 
 from community.models import Post
 
 from .models import Attraction, Destination
+from .nearby import NEARBY_KM, nearby_destinations
 
 
 class DestinationListSerializer(serializers.ModelSerializer):
@@ -13,12 +16,36 @@ class DestinationListSerializer(serializers.ModelSerializer):
 
 
 class DestinationDetailSerializer(serializers.ModelSerializer):
+    nearby = serializers.SerializerMethodField()
+    country_cities = serializers.SerializerMethodField()
+
     class Meta:
         model = Destination
         fields = [
             'id', 'name', 'country_code', 'latitude', 'longitude', 'image_url',
             'alert_level', 'daily_cost', 'best_months', 'tags',
-            'water', 'toilet', 'internet',
+            'water', 'toilet', 'internet', 'nearby', 'country_cities',
+        ]
+
+    def get_nearby(self, destination):
+        """근교 여행지(같은 나라, 100km 안). sights는 맛집을 뺀 관광지 수"""
+        return self._cities(destination, NEARBY_KM)
+
+    def get_country_cities(self, destination):
+        """같은 나라의 다른 여행지 전부(숙소를 옮겨 묵을 도시를 고를 때 쓴다). 가까운 순"""
+        return self._cities(destination, math.inf)
+
+    def _cities(self, destination, km):
+        found = nearby_destinations(destination, km)
+        sights = dict(
+            Attraction.objects.filter(destination__in=[other for _, other in found])
+            .exclude(category='맛집').order_by().values_list('destination_id')
+            .annotate(Count('id'))
+        )
+        return [
+            {'id': other.pk, 'name': other.name, 'distance_km': round(far),
+             'sights': sights.get(other.pk, 0)}
+            for far, other in found
         ]
 
 

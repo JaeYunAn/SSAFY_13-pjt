@@ -4,14 +4,14 @@ export async function loadRecommendations(
   url,
   minimumMs,
   onCreate,
-  { showIntro = false, painted = performance.now() } = {},
+  { config, showIntro = false, painted = performance.now() } = {},
 ) {
-  let { data } = await client.get(url)
+  let { data } = await client.get(url, config)
   if (data.length) {
     if (!showIntro) return data
   } else {
     onCreate()
-    data = (await client.post(url)).data
+    data = (await client.post(url, null, config)).data
   }
   const start = await painted
   const remaining = minimumMs - (performance.now() - start)

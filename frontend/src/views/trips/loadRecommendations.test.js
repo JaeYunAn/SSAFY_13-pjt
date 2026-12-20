@@ -62,3 +62,19 @@ test('저장된 숙소도 첫 표시부터 2.8초를 채우고 재생성하지 �
   assert.equal(result, data)
   assert.equal(timers.mock.calls[0].arguments[1], 2500)
 })
+
+test('구간별 숙소 추천은 조회와 새 추천에 같은 구간 번호를 보낸다', async () => {
+  const calls = []
+  const client = {
+    get: async (url, config) => {
+      calls.push(config.params.stay)
+      return { data: [] }
+    },
+    post: async (url, body, config) => {
+      calls.push(config.params.stay)
+      return { data: [{ rank: 1 }] }
+    },
+  }
+  await loadRecommendations(client, '/', 0, () => {}, { config: { params: { stay: 42 } } })
+  assert.deepEqual(calls, [42, 42])
+})

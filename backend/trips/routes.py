@@ -20,6 +20,18 @@ MODES = ['walk', 'bicycle', 'transit', 'taxi']
 DETOUR = 1.3  # 실제 길은 직선보다 이만큼 길다고 본다.
 SPEEDS = {'walk': 4, 'bicycle': 12, 'transit': 20, 'taxi': 25}  # 추정에 쓰는 시속(km)
 WAIT_MINUTES = {'transit': 10, 'taxi': 5}  # 기다리는 시간
+# 먼 곳은 도시 안 속도로 보면 너무 오래 걸린다. 고속버스·기차(택시·렌터카는 고속도로)로 가는 시간과
+# 비교해 짧은 쪽을 쓴다. (시속 km, 터미널·역까지 가고 기다리는 분). 100km쯤까지는 앞의 값이,
+# 더 멀면(숙소를 옮기는 날) 뒤의 값이 짧다.
+INTERCITY = {'transit': ((60, 40), (150, 110)), 'taxi': ((70, 25), (90, 45))}
+# 아주 먼 곳은 비행기가 짧다(대중교통만, 약 300km부터). 공항까지 오가고 수속하고 기다리는 시간을 4시간으로 본다.
+FLIGHT = (900, 240)
+FLIGHT_DETAIL = '비행기'  # 화면(routeChoice.js)이 이 글자로 비행기 추정임을 안다.
+FLIGHT_NOTE = '먼 거리라 비행기로 가는 시간(공항 오가기·수속 4시간 포함)으로 어림잡았습니다.'
+# ODsay의 도시 사이 경로(기차·고속버스·시외버스·비행기)는 역·터미널 사이 시간만 준다.
+STATION_MINUTES = 60
+STATION_NOTE = f'역·터미널까지 오가는 시간 {STATION_MINUTES}분(추정)을 더했습니다.'
+INTERCITY_LINES = {4: '기차', 5: '고속버스', 6: '시외버스', 7: '비행기'}
 TAXI_SEATS = 4
 TIMEOUT_SECONDS = 10
 # 설문에 답하지 않았을 때 한 번에 걷는 시간(분). 화면의 routeChoice.js와 같은 값이다.
@@ -41,9 +53,25 @@ class KeyMissing(RouteError):
     """Key가 없을 때"""
 
 
+def _minutes(km, speed, extra):
+    return km * DETOUR / speed * 60 + extra
+
+
+def _ground_minutes(mode, km):
+    return min([
+        _minutes(km, SPEEDS[mode], WAIT_MINUTES.get(mode, 0)),
+        *(_minutes(km, speed, extra) for speed, extra in INTERCITY.get(mode, ())),
+    ])
+
+
+def by_air(mode, km):
+    """대중교통 추정에서 비행기가 기차·버스보다 빠른지"""
+    return mode == 'transit' and _minutes(km, *FLIGHT) < _ground_minutes(mode, km)
+
+
 def estimate_minutes(mode, km):
     """직선거리로 추정한 시간(분)"""
-    minutes = km * DETOUR / SPEEDS[mode] * 60 + WAIT_MINUTES.get(mode, 0)
+    minutes = _minutes(km, *FLIGHT) if by_air(mode, km) else _ground_minutes(mode, km)
     return max(1, math.ceil(minutes))
 
 
@@ -79,8 +107,8 @@ def _estimate(mode, km):
         # 걷기만 돈이 들지 않는다. 다른 요금은 모른다.
         'fare': 0 if mode == 'walk' else None,
         'source': '추정',
-        'detail': '',
-        'note': '',
+        'detail': FLIGHT_DETAIL if by_air(mode, km) else '',
+        'note': FLIGHT_NOTE if by_air(mode, km) else '',
     }
 
 
@@ -115,17 +143,21 @@ def _transit(start, goal, people):
         path = data['result']['path'][0]
         info = path['info']
         minutes = int(info['totalTime'])
-        fare = int(info['payment']) * people
+        # 도시 안 경로는 payment, 도시 사이 경로(searchType 1)는 totalPayment에 요금이 있다.
+        fare = int(info.get('payment') or info['totalPayment']) * people
         lines = [_line_name(sub) for sub in path.get('subPath', [])]
         walk = int(info.get('totalWalk') or 0)
-    except (KeyError, IndexError, TypeError, ValueError):
+        intercity = data['result'].get('searchType') == 1
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
         raise RouteError('대중교통 응답 모양이 예상과 다릅니다.') from None
     detail = ' → '.join(line for line in lines if line)
     if walk:
         detail += f' (걷기 {walk:,}m)'
+    if intercity:
+        minutes += STATION_MINUTES
     return {
         'mode': 'transit', 'minutes': minutes, 'fare': fare, 'source': 'ODsay',
-        'detail': detail.strip(), 'note': '',
+        'detail': detail.strip(), 'note': STATION_NOTE if intercity else '',
     }
 
 
@@ -137,6 +169,11 @@ def _line_name(sub):
     if sub.get('trafficType') == 2:
         number = lanes[0].get('busNo')
         return f'{number}번 버스' if number else '버스'
+    if sub.get('trafficType') in INTERCITY_LINES:
+        name = INTERCITY_LINES[sub['trafficType']]
+        if sub.get('startName') and sub.get('endName'):
+            name += f' {sub["startName"]}→{sub["endName"]}'
+        return name
     return ''
 
 

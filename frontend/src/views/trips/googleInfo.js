@@ -1,5 +1,6 @@
 // 해외 여행의 평점·리뷰·영업시간과 경로를 구글 지도에서 그때그때 받아 온다.
 // 구글 약관에 따라 받은 내용은 저장하지 않고, AI에 보내지 않으며, 구글 지도 위에만 보여 준다.
+import { FLIGHT } from './routeChoice'
 
 const SAME_PLACE_KM = 1 // 이름으로 찾은 곳이 이보다 멀면 다른 곳으로 본다.
 const NEARBY_RADIUS = 800 // 근처 식당을 찾는 반경(m)
@@ -134,6 +135,7 @@ async function computeRoute(Route, start, goal, travelMode) {
 }
 
 // 서버가 거리로 추정한 값(options)을 구글 경로로 바꾼다. 실패한 수단은 추정을 그대로 둔다.
+// 구글 대중교통은 비행기를 모르므로, 서버의 비행기 추정이 더 빠르면 비행기 추정을 그대로 둔다.
 export async function googleRouteOptions(maps, start, goal, options, people) {
   const { Route } = await maps.importLibrary('routes')
   const modes = { transit: 'TRANSIT', walk: 'WALKING', taxi: 'DRIVING' }
@@ -145,11 +147,14 @@ export async function googleRouteOptions(maps, start, goal, options, people) {
     const result = routes[option.mode]
     if (!result || result.status === 'rejected') return option
     const route = result.value
+    const flight = option.mode === 'transit' && option.detail === FLIGHT
     if (!route) {
-      if (option.mode !== 'transit') return option
+      if (option.mode !== 'transit' || flight) return option
       return { ...option, minutes: null, source: 'Google', note: '대중교통 경로가 없습니다.' }
     }
-    const changed = { ...option, minutes: ceilMinutes(route.durationMillis), source: 'Google' }
+    const minutes = ceilMinutes(route.durationMillis)
+    if (flight && minutes >= option.minutes) return option
+    const changed = { ...option, minutes, source: 'Google' }
     if (option.mode === 'transit') {
       const fare = fareText(route)
       changed.detail = lineNames(route)

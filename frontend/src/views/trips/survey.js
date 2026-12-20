@@ -36,7 +36,7 @@ export const LODGING_STATUS = one('lodging_status', '숙소', '숙소를 정했�
   ANY,
 ])
 
-// 건너뛸 수 있는 문항 (Q14~Q40). lodging은 숙소를 정했으면 접어 두는 카드다.
+// 건너뛸 수 있는 문항 (Q14~Q41). lodging은 숙소를 정했으면 접어 두는 카드다.
 export const CARDS = [
   {
     title: '치안과 의료',
@@ -190,6 +190,15 @@ export const CARDS = [
         ],
         '없음',
       ),
+      one('day_trip', '여러 도시 다니기', '한 도시만 다닐까요, 다른 도시도 함께 다닐까요?', [
+        { value: '넣기', label: '근교 당일치기 넣기(100km 안, 관광지가 모자라면 근교로 채움)' },
+        {
+          value: '숙소 옮기기',
+          label: '숙소를 옮기며 여러 도시 다니기(같은 나라, 여행이 길수록 먼 도시까지)',
+        },
+        { value: '넣지 않기', label: '한 도시만' },
+        ANY,
+      ]),
     ],
   },
 ]

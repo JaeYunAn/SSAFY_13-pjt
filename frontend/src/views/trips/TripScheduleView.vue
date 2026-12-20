@@ -7,6 +7,7 @@ import BerryCat from '@/components/home/BerryCat.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
+import { staysOf, stayText } from './stays'
 import './trips.css'
 
 const route = useRoute()
@@ -40,6 +41,14 @@ const redoPreview = ref(null)
 const redoError = ref('')
 const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
+// 숙소 구간. 숙소를 옮기며 여러 도시에 묵으면 관광지를 찾을 도시를 고를 수 있다.
+const missingLodging = computed(() => staysOf(trip.value).some((stay) => !stay.lodging))
+const cities = computed(() => {
+  const found = new Map(
+    staysOf(trip.value).map((stay) => [stay.destination, stay.destination_name]),
+  )
+  return [...found].map(([id, name]) => ({ id, name }))
+})
 
 const days = computed(() => {
   const grouped = new Map()
@@ -130,7 +139,8 @@ function edit(item) {
           id: item.attraction,
           name: item.attraction_name,
           destination: trip.value.destination,
-          destination_name: trip.value.destination_name,
+          // 숙소를 옮기는 여행은 어느 도시의 관광지인지 여기서는 모른다.
+          destination_name: trip.value.stays.length ? '' : trip.value.destination_name,
         },
       ]
     : []
@@ -318,8 +328,11 @@ async function remove(item) {
           <h1>{{ trip.title || trip.destination_name || '여행 일정' }}</h1>
           <p>{{ trip.start_date }} – {{ trip.end_date }}　·　{{ trip.people }}명</p>
           <p>
-            {{ trip.destination_name || '여행지 미선택'
-            }}<template v-if="trip.lodging_name"> · {{ trip.lodging_name }}</template>
+            <template v-if="trip.stays.length">{{ stayText(trip.stays) }}</template>
+            <template v-else>
+              {{ trip.destination_name || '여행지 미선택' }}
+              <template v-if="trip.lodging_name"> · {{ trip.lodging_name }}</template>
+            </template>
             <RouterLink
               v-if="!trip.destination"
               :to="{ name: 'trip-recommend', params: { id: trip.id } }"
@@ -354,7 +367,8 @@ async function remove(item) {
         <p v-if="planning === 'ai-schedules'" role="status" class="working">
           베리가 방문 순서와 시간을 정리하고 있어요.
         </p>
-        <p v-if="!trip.lodging" class="sub">
+        <p v-if="missingLodging" class="sub">
+          <template v-if="trip.stays.length">숙소를 고르지 않은 구간이 있습니다. </template>
           숙소를 고르면 숙소를 기준으로 동선을 짭니다.
           <RouterLink :to="{ name: 'trip-lodging', params: { id: trip.id } }"
             >숙소 고르기</RouterLink
@@ -364,7 +378,12 @@ async function remove(item) {
         <fieldset :disabled="busy" class="schedule-fields">
           <details>
             <summary>꼭 갈 관광지 (선택)</summary>
-            <AttractionPicker v-model="mustVisit" :key="trip.id" :destination="trip.destination" />
+            <AttractionPicker
+              v-model="mustVisit"
+              :key="trip.id"
+              :destination="trip.destination"
+              :cities="cities"
+            />
           </details>
           <label><input v-model="keepFixed" type="checkbox" /> 고정한 일정은 그대로 두기</label>
         </fieldset>
@@ -473,6 +492,7 @@ async function remove(item) {
                 v-model="picked"
                 :key="trip.id"
                 :destination="trip.destination"
+                :cities="cities"
                 single
               />
             </details>

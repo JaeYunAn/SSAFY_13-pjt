@@ -1,26 +1,32 @@
 from django.db import transaction
 from django.db.models import Count
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 
 from . import ai, lodging_reasons
+from .companions import companions_for, count_sights, round_score, stay_plan
 from .lodging_scoring import Distances, rank_lodgings
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .reasons import make_reasons
 from .routes import route_options, walk_limit
 from .schedule_ai import NoTimeLeft, make_reschedule, make_schedule, split_at
-from .scoring import rank_destinations
+from .scoring import SAVED_COUNT, rank_destinations
 from .serializers import (
     LodgingRecommendationSerializer,
     RecommendationSerializer,
     AiScheduleRequestSerializer,
     RescheduleRequestSerializer,
     ScheduleItemSerializer,
+    StayLodgingSerializer,
+    StayPlanSerializer,
+    StaySerializer,
     TripListSerializer,
     TripSerializer,
 )
+from .stays import save_stays, stay_trip, stays_of
 
 
 class IsTripOwner(BasePermission):
@@ -46,6 +52,7 @@ class TripListView(generics.ListCreateAPIView):
         return (
             Trip.objects.filter(user=self.request.user)
             .select_related('destination')
+            .prefetch_related('stays__destination')
             .annotate(schedule_count=Count('schedules'))
             # 개수를 세면(GROUP BY) 모델의 기본 정렬이 빠지므로 다시 적는다.
             .order_by('-id')
@@ -250,8 +257,45 @@ def _overlaps(new, kept):
     return False
 
 
+class StayListView(TripScheduleView):
+    """API 46, 47. 숙소 구간 조회와 바꾸기. 구간이 없으면 빈 목록이다(한 숙소에 묵는다)."""
+
+    serializer_class = StaySerializer
+
+    def get(self, request, pk):
+        self.trip = self.get_trip()
+        return Response(self.stays())
+
+    def put(self, request, pk):
+        with transaction.atomic():
+            self.trip = self.get_trip(lock=True)
+            plan = StayPlanSerializer(data=request.data, context={'trip': self.trip})
+            plan.is_valid(raise_exception=True)
+            save_stays(self.trip, plan.validated_data['stays'])
+        return Response(self.stays())
+
+    def stays(self):
+        rows = [stay for stay in stays_of(self.trip) if stay.pk]
+        return StaySerializer(rows, many=True).data
+
+
+class StayDetailView(TripScheduleView):
+    """API 48. 구간의 숙소 고르기"""
+
+    serializer_class = StaySerializer
+
+    def patch(self, request, pk, stay_id):
+        self.trip = self.get_trip()
+        stay = get_object_or_404(self.trip.stays.select_related('destination'), pk=stay_id)
+        data = StayLodgingSerializer(stay, data=request.data, partial=True)
+        data.is_valid(raise_exception=True)
+        data.save()
+        found = next(row for row in stays_of(self.trip) if row.pk == stay.pk)
+        return Response(StaySerializer(found).data)
+
+
 class RouteView(TripScheduleView):
-    """API 45. 두 곳 사이의 이동 방법. from과 to는 lodging이나 일정 번호다."""
+    """API 45. 두 곳 사이의 이동 방법. from과 to는 lodging, stay-구간 번호(그 구간의 숙소), 일정 번호다."""
 
     def get(self, request, pk):
         self.trip = self.get_trip()
@@ -275,6 +319,10 @@ class RouteView(TripScheduleView):
         if value == 'lodging':
             lodging = self.trip.lodging
             return (lodging.latitude, lodging.longitude) if lodging else None
+        if value.startswith('stay-') and value[5:].isdecimal():
+            stay = self.trip.stays.select_related('lodging').filter(pk=int(value[5:])).first()
+            lodging = stay.lodging if stay else None
+            return (lodging.latitude, lodging.longitude) if lodging else None
         if not value.isdecimal():
             return None
         item = self.trip.schedules.select_related('attraction').filter(pk=int(value)).first()
@@ -294,22 +342,24 @@ class RecommendationView(generics.GenericAPIView):
 
     def post(self, request, pk):
         trip = self.get_trip(pk)
-        results = rank_destinations(trip)
+        ranked = rank_destinations(trip, limit=None)
+        results = ranked[:SAVED_COUNT]
         # AI가 답하는 동안 DB를 붙잡지 않도록 저장하기 전에 부른다.
         reasons = make_reasons(trip, results)
+        sights = count_sights()
+        rows = []
+        for rank, result in enumerate(results, 1):
+            city, score = result['destination'], _round(result['total'])
+            companions = companions_for(trip, city, ranked, sights)
+            plan, plan_score = stay_plan(trip, city, score, companions)
+            rows.append(Recommendation(
+                trip=trip, destination=city, rank=rank, score=score,
+                score_detail=_round_all(result['detail']), ai_reason=reasons[city.pk],
+                companions=companions, stay_plan=plan, plan_score=plan_score,
+            ))
         with transaction.atomic():
             trip.recommendations.all().delete()
-            Recommendation.objects.bulk_create(
-                Recommendation(
-                    trip=trip,
-                    destination=result['destination'],
-                    rank=rank,
-                    score=_round(result['total']),
-                    score_detail=_round_all(result['detail']),
-                    ai_reason=reasons[result['destination'].pk],
-                )
-                for rank, result in enumerate(results, 1)
-            )
+            Recommendation.objects.bulk_create(rows)
         return self.respond(
             trip, status.HTTP_201_CREATED if results else status.HTTP_200_OK
         )
@@ -327,9 +377,13 @@ class RecommendationView(generics.GenericAPIView):
 
 
 class LodgingRecommendationView(RecommendationView):
-    """API 43, 44. 숙소 추천과 결과 조회"""
+    """API 43, 44. 숙소 추천과 결과 조회. 숙소를 옮기는 여행은 ?stay=구간 번호로 구간마다 추천한다."""
 
     serializer_class = LodgingRecommendationSerializer
+
+    def get(self, request, pk):
+        trip = self.get_trip(pk)
+        return self.respond(trip, self.get_stay(trip), status.HTTP_200_OK)
 
     def post(self, request, pk):
         trip = self.get_trip(pk)
@@ -338,13 +392,16 @@ class LodgingRecommendationView(RecommendationView):
                 {'detail': '여행지를 먼저 골라 주세요.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        results = rank_lodgings(trip)
-        reasons = lodging_reasons.make_reasons(trip, results)
+        stay = self.get_stay(trip)
+        target = stay_trip(trip, stay) if stay else trip
+        results = rank_lodgings(target)
+        reasons = lodging_reasons.make_reasons(target, results)
         with transaction.atomic():
-            trip.lodging_recommendations.all().delete()
+            trip.lodging_recommendations.filter(stay=stay).delete()
             LodgingRecommendation.objects.bulk_create(
                 LodgingRecommendation(
                     trip=trip,
+                    stay=stay,
                     lodging=result['lodging'],
                     rank=rank,
                     score=_round(result['total']),
@@ -354,25 +411,36 @@ class LodgingRecommendationView(RecommendationView):
                 for rank, result in enumerate(results, 1)
             )
         return self.respond(
-            trip, status.HTTP_201_CREATED if results else status.HTTP_200_OK
+            trip, stay, status.HTTP_201_CREATED if results else status.HTTP_200_OK
         )
 
-    def respond(self, trip, status_code):
+    def get_stay(self, trip):
+        """?stay=로 고른 구간(check_in, check_out이 붙은 것). 없으면 None(여행 전체)"""
+        value = self.request.query_params.get('stay')
+        if value is None:
+            return None
+        found = next(
+            (stay for stay in stays_of(trip) if stay.pk and str(stay.pk) == value), None
+        )
+        if found is None:
+            raise Http404
+        return found
+
+    def respond(self, trip, stay, status_code):
         rows = []
+        target = stay_trip(trip, stay) if stay else trip
         if trip.destination:
-            rows = trip.lodging_recommendations.select_related('lodging')
+            rows = trip.lodging_recommendations.filter(stay=stay).select_related('lodging')
         context = {
             **self.get_serializer_context(),
-            'trip': trip,
-            'distances': Distances(trip) if trip.destination else None,
+            'trip': target,
+            'distances': Distances(target) if trip.destination else None,
         }
         serializer = self.serializer_class(rows, many=True, context=context)
         return Response(serializer.data, status=status_code)
 
 
-def _round(score):
-    """반올림. 파이썬의 round()는 2.5를 2로 만들어서 쓰지 않는다."""
-    return int(score + 0.5)
+_round = round_score
 
 
 def _round_all(detail):

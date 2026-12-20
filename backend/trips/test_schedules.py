@@ -319,7 +319,7 @@ class AiScheduleTests(ScheduleTestCase):
         plan = (SUNDAY, [{'attraction': north.pk}, {'attraction': south.pk}])
         self.my_trip.preferences = {'daily_travel_limit_minutes': 60}
         self.my_trip.save()
-        # 대중교통 49분이면 북쪽에 가고, 남쪽까지 88분을 더 가면 60분을 넘는다.
+        # 대중교통 49분이면 북쪽에 가고, 남쪽까지 66분(고속버스·기차 추정이 더 짧음)을 더 가면 60분을 넘는다.
         self.assertEqual(self.made(plan), [(SUNDAY, '10:20', '11:20', '북쪽', False)])
 
         self.my_trip.transport = '렌터카'

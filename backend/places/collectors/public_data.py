@@ -93,7 +93,7 @@ def collect_tour(book, log):
     """국내 여행지마다 관광지를 book에 넣고 비어 있는 영업시간을 채운다."""
     key = get_public_data_key()
     cities = [
-        row for row in book.destinations if row['fields']['country_code'] == 'KR'
+        row for row in book.targets() if row['fields']['country_code'] == 'KR'
     ]
     if not cities:
         raise CollectError('국내 여행지가 없습니다. collect_places wikidata를 먼저 실행하세요.')
@@ -132,7 +132,7 @@ def collect_alerts(book, log, check_path=ALERT_CHECK_PATH):
     checks = json.loads(check_path.read_text(encoding='utf-8'))['countries']
 
     unknown = []
-    for row in book.destinations:
+    for row in book.targets():
         fields = row['fields']
         code = fields['country_code']
         if code == 'KR':

@@ -7,6 +7,7 @@ import BerryWalk from './BerryWalk.vue'
 import BerryCat from '@/components/home/BerryCat.vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
+import { stayText } from './stays'
 import { ANY, CARDS, NEEDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
@@ -54,6 +55,16 @@ function monthText(months) {
 }
 
 const percent = (value) => (value === null ? '확인 필요' : `${value}%`)
+// 설문 Q41에서 숙소 옮기기를 골랐으면 먼 도시도, 아니면 근교 당일치기로 갈 도시를 보여 준다.
+// 비행기(섬은 배도)로 가야 하는 도시는 4박 이상인 여행에만 나온다.
+const movesLodging = computed(() => trip.value.preferences.day_trip === '숙소 옮기기')
+const companionText = (place) =>
+  place.companions
+    .map(
+      (city) =>
+        `${city.name}(${city.distance_km}km${city.flight ? ' · 비행기' : ''} · ${city.score}점)`,
+    )
+    .join(', ')
 
 // 점수에 쓰는 조건을 글로 바꾼다.
 const basicConditions = computed(() => {
@@ -79,13 +90,18 @@ const checked = computed(() =>
 const splitAnswers = computed(() => {
   const keys = CARDS.filter((card) => card.lodging).flatMap((card) => card.questions)
   const isLodging = ([key]) => keys.some((question) => question.key === key)
-  const entries = Object.entries(trip.value.preferences)
+  // 여러 도시 다니기(Q41)는 함께 다닐 도시를 고를 때 쓰므로 따로 알린다.
+  const entries = Object.entries(trip.value.preferences).filter(([key]) => key !== 'day_trip')
   return {
     lodging: Object.fromEntries(entries.filter(isLodging)),
     others: Object.fromEntries(entries.filter((entry) => !isLodging(entry))),
   }
 })
 const hasLodgingAnswers = computed(() => describeAnswers(splitAnswers.value.lodging).length > 0)
+const dayTripText = computed(() => {
+  const answer = trip.value.preferences.day_trip
+  return answer ? describeAnswers({ day_trip: answer })[0] : ''
+})
 const unchecked = computed(() => [
   ...answered.value.filter((key) => !isChecked(key)).map((key) => basicConditions.value[key]),
   ...describeAnswers(splitAnswers.value.others),
@@ -131,17 +147,23 @@ async function loadProfile() {
   }
 }
 
-async function choose(place) {
-  choosing.value = place.destination
+// plan이 있으면 숙소를 옮기며 여러 도시를 다니도록 숙소 구간도 저장한다. 없으면 한 숙소에 묵는다.
+async function choose(place, plan = []) {
+  choosing.value = plan.length ? `split-${place.destination}` : place.destination
   chooseError.value = ''
+  const url = `/trips/${trip.value.id}/`
   try {
-    const { data } = await client.patch(`/trips/${trip.value.id}/`, {
-      destination: place.destination,
-    })
+    const { data } = await client.patch(url, { destination: place.destination })
+    if (plan.length || data.stays.length) {
+      const stays = plan.map(({ destination, nights }) => ({ destination, nights }))
+      await client.put(`${url}stays/`, { stays })
+    }
     await router.push(nextStep(data))
   } catch (failure) {
+    const answer = failure.response?.data
     chooseError.value =
-      failure.response?.data?.wanted_attractions?.[0] ??
+      answer?.wanted_attractions?.[0] ??
+      answer?.stays?.[0] ??
       '여행지를 저장하지 못했습니다. 다시 시도해 주세요.'
   } finally {
     choosing.value = null
@@ -237,6 +259,25 @@ watch(
             <p v-if="place.alert_level > 0" class="warning">
               여행경보 · {{ ALERTS[place.alert_level] }}
             </p>
+
+            <p v-if="place.companions?.length" class="sub">
+              {{ movesLodging ? '함께 다니기 좋은 도시' : '근교 당일치기로 가기 좋은 도시' }}:
+              {{ companionText(place) }}
+            </p>
+            <div v-if="place.stay_plan?.length" class="stay-plan">
+              <p>
+                나눠서 가기: <b>{{ stayText(place.stay_plan) }}</b> ·
+                <b>{{ place.plan_score }}점</b>
+                <span class="sub">(도시 점수를 묵는 날수로 평균)</span>
+              </p>
+              <button
+                type="button"
+                :disabled="choosing !== null"
+                @click="choose(place, place.stay_plan)"
+              >
+                {{ choosing === `split-${place.destination}` ? '저장하는 중' : '나눠서 가기' }}
+              </button>
+            </div>
             <details>
               <summary>점수 자세히 보기</summary>
               <dl class="scores">
@@ -292,6 +333,10 @@ watch(
           <p v-if="hasLodgingAnswers" class="sub">
             숙소 조건은 여행지를 고른 뒤 숙소를 추천할 때 씁니다.
           </p>
+          <p v-if="dayTripText" class="sub">
+            함께 다니기 좋은 도시는 설문 답({{ dayTripText }})에 맞춰 고르고, 점수에는 넣지
+            않습니다.
+          </p>
         </div>
         <div v-if="unchecked.length">
           <h2>확인이 필요한 조건</h2>
@@ -317,3 +362,16 @@ watch(
   </section>
 </template>
 <style scoped src="./recommendation.css"></style>
+
+<style scoped>
+.stay-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.stay-plan p {
+  margin: 0;
+}
+</style>

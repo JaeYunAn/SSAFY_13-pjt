@@ -50,7 +50,7 @@ class Trip(models.Model):
         '인터넷 중요도', default=0, validators=[MaxValueValidator(2)]
     )
     is_public = models.BooleanField('코스 공개', default=False)
-    # 추가 목적과 선택 설문(Q13~Q40). 본인에게만 보여 준다.
+    # 추가 목적과 선택 설문(Q13~Q41). 본인에게만 보여 준다.
     preferences = models.JSONField('선택 설문', default=dict, blank=True)
     wanted_attractions = models.ManyToManyField(
         Attraction, through='TripAttraction', related_name='+'
@@ -83,6 +83,35 @@ class TripAttraction(models.Model):
 
     def __str__(self):
         return f'{self.trip} - {self.attraction}'
+
+
+class TripStay(models.Model):
+    """숙소 구간 (API 46). 숙소를 옮기거나 여러 도시를 다닐 때 여행 기간을 박 수로 나눈다.
+
+    구간이 없으면 여행 전체가 대표 여행지(Trip.destination)와 고른 숙소(Trip.lodging) 한 구간이다.
+    구간의 날짜는 여행 시작일부터 순서대로 박 수를 더해 정한다. 숙소는 본인에게만 보여 주고
+    공개 코스와 복제에는 넣지 않는다.
+    """
+
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name='stays')
+    order = models.PositiveSmallIntegerField('순서')
+    destination = models.ForeignKey(
+        Destination, on_delete=models.CASCADE, related_name='+', verbose_name='여행지'
+    )
+    lodging = models.ForeignKey(
+        Lodging, on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+        verbose_name='숙소',
+    )
+    nights = models.PositiveSmallIntegerField('박 수', validators=[MinValueValidator(1)])
+
+    class Meta:
+        ordering = ['order']
+        constraints = [
+            models.UniqueConstraint(fields=['trip', 'order'], name='unique_trip_stay_order'),
+        ]
+
+    def __str__(self):
+        return f'{self.trip} {self.order + 1}번째 구간 {self.destination}'
 
 
 class ScheduleItem(models.Model):
@@ -121,6 +150,12 @@ class Recommendation(models.Model):
     # 항목별 점수. 계산할 수 없는 항목은 null이다.
     score_detail = models.JSONField('항목별 점수')
     ai_reason = models.TextField('추천 이유')
+    # 함께 다니기 좋은 도시(설문 Q41). [{destination, name, distance_km, score}]
+    companions = models.JSONField('함께 다닐 도시', default=list, blank=True)
+    # 숙소를 옮기며 다니는 박 수 나누기 제안. [{destination, name, nights}]. 나누지 않으면 빈 배열
+    stay_plan = models.JSONField('숙소 구간 제안', default=list, blank=True)
+    # 제안한 구간의 점수. 도시 점수를 박 수로 가중 평균한 값이다.
+    plan_score = models.PositiveSmallIntegerField('구간 제안 점수', null=True, blank=True)
 
     class Meta:
         ordering = ['rank']
@@ -140,6 +175,11 @@ class LodgingRecommendation(models.Model):
     trip = models.ForeignKey(
         Trip, on_delete=models.CASCADE, related_name='lodging_recommendations'
     )
+    # 숙소 구간마다 따로 추천한다. 구간이 없는 여행은 비워 둔다.
+    stay = models.ForeignKey(
+        TripStay, on_delete=models.CASCADE, null=True, blank=True,
+        related_name='lodging_recommendations',
+    )
     lodging = models.ForeignKey(Lodging, on_delete=models.CASCADE, related_name='+')
     rank = models.PositiveSmallIntegerField('순위')
     score = models.PositiveSmallIntegerField('점수')
@@ -151,7 +191,12 @@ class LodgingRecommendation(models.Model):
         ordering = ['rank']
         constraints = [
             models.UniqueConstraint(
-                fields=['trip', 'lodging'], name='unique_lodging_recommendation'
+                fields=['trip', 'lodging'], condition=models.Q(stay__isnull=True),
+                name='unique_lodging_recommendation',
+            ),
+            models.UniqueConstraint(
+                fields=['stay', 'lodging'], condition=models.Q(stay__isnull=False),
+                name='unique_stay_lodging_recommendation',
             ),
         ]
 

@@ -27,7 +27,11 @@ NOT_PHOTO = re.compile(r'\b(map|logo|locator)\b|지도|위치도', re.IGNORECASE
 
 
 def collect(book, log):
-    missing = [row['fields'] for row in book.attractions if not row['fields']['image_url']]
+    targets = {row['pk'] for row in book.targets()}
+    missing = [
+        row['fields'] for row in book.attractions
+        if not row['fields']['image_url'] and row['fields']['destination'] in targets
+    ]
     log(f'사진 없는 관광지 {len(missing)}곳')
     cities = {
         row['pk']: row['fields']['name']
