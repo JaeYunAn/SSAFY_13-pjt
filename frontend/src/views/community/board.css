@@ -1,0 +1,223 @@
+.board {
+  color: #0f172a;
+  overflow-wrap: anywhere;
+  --blue: #1d4ed8;
+  --line: #cbd5e1;
+  padding-bottom: 3rem;
+}
+.board.narrow {
+  max-width: 780px;
+  margin: auto;
+}
+.board h1 {
+  margin: 0.5rem 0;
+  line-height: 1.35;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+}
+.board h2 {
+  font-size: 1.18rem;
+  margin: 1.4rem 0 0.75rem;
+}
+.board a {
+  color: var(--blue);
+  text-underline-offset: 4px;
+}
+.board .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.board .spread {
+  justify-content: space-between;
+}
+.board header {
+  margin: 1.25rem 0;
+}
+.board .filters {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.board .stack {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.board label {
+  font-weight: 600;
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.board :is(input, textarea, select, button),
+.board .primary {
+  font: inherit;
+  font-weight: 400;
+  box-sizing: border-box;
+  border: 1px solid #94a3b8;
+  padding: 0.5rem 0.85rem;
+  background: white;
+  color: inherit;
+  min-height: 42px;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 0.55rem;
+}
+.board textarea {
+  resize: vertical;
+  flex: 1 1 230px;
+}
+.board input[type='search'] {
+  flex: 1;
+  width: 230px;
+}
+.board button,
+.board .primary {
+  cursor: pointer;
+}
+.board button:hover {
+  border-color: var(--blue);
+}
+.board button[aria-pressed='true'],
+.board .primary {
+  display: inline-block;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+.board .primary:hover {
+  background: #1e40af;
+}
+.board button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.board .entry {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--line);
+  padding: 1.2rem 0.5rem;
+}
+.board .entry.row {
+  display: flex;
+}
+.board .entry:hover {
+  background: #f8fafc;
+  color: var(--blue);
+}
+.board .tag {
+  font-size: 0.86rem;
+  font-weight: bold;
+  color: #1e40af;
+  background: #eff6ff;
+  padding: 0.2rem 0.65rem;
+  border-radius: 1rem;
+}
+.board .stars {
+  color: #965100;
+  font-weight: bold;
+}
+.board .muted {
+  font-size: 0.92rem;
+  color: #475569;
+  margin: 0.4rem 0;
+}
+.board .empty {
+  padding: 4rem 0;
+  text-align: center;
+}
+.board .pages {
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.board [role='alert'] {
+  color: #b91c1c;
+}
+.board .prose {
+  white-space: pre-wrap;
+  line-height: 1.85;
+}
+.board article .prose {
+  margin: 2rem 0;
+}
+.board article {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1.6rem;
+}
+.board .comment {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0;
+}
+.board .courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 1rem;
+}
+.board .courses .entry,
+.board aside {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  padding: 1.3rem;
+}
+.board .courses .entry {
+  max-width: 520px;
+}
+.board .courses .entry:hover {
+  border-color: var(--blue);
+}
+.board .itinerary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+  align-items: start;
+}
+.board aside {
+  background: #f8fafc;
+  margin-top: 1rem;
+}
+.board aside h2 {
+  margin: 0;
+}
+.board .stop {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  position: relative;
+  border-left: 2px solid var(--line);
+  padding: 0 0 1.2rem 1.3rem;
+  margin-left: 0.4rem;
+}
+.board .stop:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 0.8rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.board .stop span {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .board .itinerary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .board .stop {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .board .filters form {
+    width: 100%;
+  }
+  .board .filters button {
+    padding: 0.4rem 0.65rem;
+  }
+}
