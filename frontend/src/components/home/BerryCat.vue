@@ -1,8 +1,13 @@
 <script setup>
-defineProps({ curious: Boolean })
+defineProps({ curious: Boolean, walking: Boolean })
 </script>
 <template>
-  <svg :class="{ curious }" viewBox="44 12 64 70" shape-rendering="crispEdges" aria-hidden="true">
+  <svg
+    :class="{ curious, walking }"
+    viewBox="44 12 64 70"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
     <defs>
       <pattern id="gingham" width="6" height="6" patternUnits="userSpaceOnUse">
         <rect width="6" height="6" fill="#fffce5" />
@@ -16,7 +21,7 @@ defineProps({ curious: Boolean })
         <path fill="white" d="M2 2h2v2H2z" />
       </g>
     </defs>
-    <g stroke="#26354a" stroke-width="2" fill="#64758b">
+    <g class="figure" stroke="#26354a" stroke-width="2" fill="#64758b">
       <path class="tail" d="M72 79H58v-2h-5v-4h-3V63h3v-2h3v6h-1v4h4v2h13z" />
       <g fill="#c36c37">
         <path d="M83 58h5v-4h8v4h4v3h2v12h-3v2H83z" />
@@ -24,7 +29,7 @@ defineProps({ curious: Boolean })
         <path fill="#ffd881" d="M94 64h3v5h-3z" />
         <path fill="#de8d42" d="M97 69h7v5h-7z" />
       </g>
-      <path d="M69 60h19v19h-8v-4h-3v4h-8z" />
+      <path class="feet" d="M69 60h19v19h-8v-4h-3v4h-8z" />
       <path fill="#96a6b7" stroke="none" d="M72 68h12v5H72z" />
       <path fill="#df8b3c" d="M66 60h5v11h-5zm19 0h5v11h-5z" />
       <path fill="url(#gingham)" d="M69 59h18v6h-4v3h-3v2h-4v-2h-3v-3h-4z" />
@@ -49,7 +54,7 @@ defineProps({ curious: Boolean })
           </g>
         </g>
       </g>
-      <path d="M85 66h5v2h2v4h-7z" />
+      <path class="right-paw" d="M85 66h5v2h2v4h-7z" />
       <!-- 앞발이 입에서 볼로 이동할 때 팔도 함께 접힌다. -->
       <path class="rest" d="M66 66h5v6h-7v-4h2z" />
       <g class="groom">
@@ -229,6 +234,51 @@ defineProps({ curious: Boolean })
   35%,
   44% {
     d: path('M66 69L66 58');
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .walking .berry,
+  .walking .groom,
+  .walking .tongue,
+  .walking .paw,
+  .walking .arm {
+    animation: none;
+  }
+  .walking .figure {
+    animation: hop 0.36s ease-in-out infinite;
+  }
+  .walking .feet {
+    animation: walk 0.72s ease-in-out infinite;
+  }
+  .walking .rest,
+  .walking .right-paw {
+    animation: swing 0.72s ease-in-out infinite;
+  }
+  .walking .right-paw {
+    animation-delay: -0.36s;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes swing {
+  50% {
+    transform: translate(1px, -3px);
+  }
+}
+@keyframes walk {
+  0%,
+  50%,
+  100% {
+    d: path('M69 60h19v19h-8v-4h-3v4h-8z');
+  }
+  25% {
+    d: path('M69 60h19v19h-8v-4h-3v1h-8z');
+  }
+  75% {
+    d: path('M69 60h19v16h-8v-1h-3v4h-8z');
   }
 }
 </style>

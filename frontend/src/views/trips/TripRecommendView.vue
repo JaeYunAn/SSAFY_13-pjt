@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
+import BerryWalk from './BerryWalk.vue'
+import BerryCat from '@/components/home/BerryCat.vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
 import { ANY, CARDS, NEEDS, describeAnswers, optionsOf } from './survey'
@@ -156,10 +158,34 @@ watch(
 </script>
 
 <template>
-  <section class="trip-page">
-    <h1>나에게 맞는 여행지 Top {{ TOP_COUNT }}</h1>
+  <section class="trip-page discovery">
+    <header class="intro">
+      <div>
+        <span class="eyebrow">✦　YOUR NEXT ADVENTURE</span>
+        <h1>
+          나에게 맞는 여행지
+          <em v-if="!status && !error && shown.length">Top {{ shown.length }}</em>
+        </h1>
+        <div v-if="trip && !status && !error" class="summary">
+          <span
+            >{{ trip.start_date.replaceAll('-', '.') }} –
+            {{ trip.end_date.replaceAll('-', '.') }}</span
+          >
+          <span>{{ trip.people }}명</span
+          ><span v-if="trip.purpose !== ANY">{{ trip.purpose }}</span>
+          <RouterLink :to="editRoute">조건 수정</RouterLink>
+        </div>
+      </div>
+      <aside v-if="!error && !status && places.length">
+        <p>추천 점수와 예상 경비를<br />함께 비교해 보세요.</p>
+        <BerryCat curious class="berry" />
+      </aside>
+    </header>
 
-    <p v-if="status" class="notice" role="status">{{ status }}</p>
+    <div v-if="status" class="waiting" role="status">
+      <BerryWalk />
+      <p>{{ status }}</p>
+    </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load">다시 시도</button>
     </p>
@@ -180,8 +206,13 @@ watch(
       <p v-if="chooseError" class="error" role="alert">{{ chooseError }}</p>
 
       <ol class="results">
-        <li v-for="place in shown" :key="place.destination" class="result">
-          <span class="rank" :aria-label="place.rank + '위'">{{ place.rank }}</span>
+        <li
+          v-for="place in shown"
+          :key="place.destination"
+          class="result"
+          :class="{ first: place.rank === 1 }"
+        >
+          <span class="rank" :aria-label="place.rank + '위'">{{ place.rank }}위</span>
           <PlacePhoto
             class="result-photo"
             :place="{ name: place.name, image_url: place.image_url, source: 'Wikidata' }"
@@ -190,7 +221,23 @@ watch(
             <h2>
               {{ place.name }} <span class="sub">{{ regions.of(place.country_code) }}</span>
             </h2>
-            <p>{{ place.ai_reason }}</p>
+            <p v-if="place.ai_reason" class="reason">{{ place.ai_reason }}</p>
+            <div class="facts">
+              <div>
+                <span>예상 현지 경비</span
+                ><b>{{
+                  place.expected_cost === null
+                    ? '확인 필요'
+                    : place.expected_cost.toLocaleString('ko-KR') + '원'
+                }}</b>
+              </div>
+              <div>
+                <span>여행하기 좋은 달</span><b>{{ monthText(place.best_months) }}</b>
+              </div>
+            </div>
+            <p v-if="place.alert_level > 0" class="warning">
+              여행경보 · {{ ALERTS[place.alert_level] }}
+            </p>
             <details>
               <summary>점수 자세히 보기</summary>
               <dl class="scores">
@@ -198,16 +245,7 @@ watch(
                   <dt>{{ item.name }}</dt>
                   <dd>{{ scoreText(place, item) }}</dd>
                 </template>
-                <dt>예상 현지 경비</dt>
-                <dd>
-                  {{
-                    place.expected_cost === null
-                      ? '확인 필요'
-                      : `${place.expected_cost.toLocaleString()}원`
-                  }}
-                </dd>
-                <dt>여행하기 좋은 달</dt>
-                <dd>{{ monthText(place.best_months) }}</dd>
+
                 <dt>여행경보</dt>
                 <dd>{{ ALERTS[place.alert_level] ?? '확인 필요' }}</dd>
                 <dt>관광지 특징</dt>
@@ -220,19 +258,22 @@ watch(
             </details>
           </div>
           <div class="result-score">
+            <span>추천 점수</span>
             <p>
               <b>{{ place.score }}점</b> / 100점
             </p>
-            <div class="bar"><div :style="{ width: place.score + '%' }"></div></div>
+            <div class="bar" aria-hidden="true">
+              <div :style="{ width: place.score + '%' }"></div>
+            </div>
+            <button
+              type="button"
+              class="primary"
+              :disabled="choosing !== null"
+              @click="choose(place)"
+            >
+              {{ choosing === place.destination ? '저장하는 중' : '여행지 선택 →' }}
+            </button>
           </div>
-          <button
-            type="button"
-            class="primary"
-            :disabled="choosing !== null"
-            @click="choose(place)"
-          >
-            {{ choosing === place.destination ? '저장하는 중' : '선택' }}
-          </button>
         </li>
       </ol>
 
@@ -276,3 +317,294 @@ watch(
     </template>
   </section>
 </template>
+<style scoped>
+.waiting {
+  text-align: center;
+  background: white;
+  padding: clamp(24px, 5vw, 70px) 5%;
+  border-radius: 22px;
+}
+.waiting p {
+  margin: 0;
+  line-height: 1.8;
+  font-weight: 600;
+  color: #244c3d;
+}
+:global(body:has(.discovery)) {
+  background: #f8f7f2;
+}
+.discovery {
+  --trip-blue: #244c3d;
+  --trip-line: #dae4db;
+  color: #203a31;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  padding-bottom: 64px;
+}
+.intro,
+.intro aside,
+.summary,
+.facts,
+.result-body h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.intro {
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0 32px;
+}
+.eyebrow {
+  font: bold 13px monospace;
+  color: #447660;
+  letter-spacing: 0.12em;
+}
+.intro h1 {
+  font-size: clamp(28px, 3.3vw, 46px);
+  letter-spacing: -0.06em;
+  margin: 6px 0 12px;
+  line-height: 1.35;
+}
+em {
+  color: #34755c;
+  font-style: normal;
+  white-space: nowrap;
+}
+.summary {
+  gap: 10px;
+  color: #50645b;
+  font-size: 15px;
+}
+.summary span + span:before {
+  content: '·';
+  margin-right: 10px;
+}
+.discovery a,
+.discovery :deep(figcaption a) {
+  color: #285c49;
+  text-underline-offset: 4px;
+}
+.summary a {
+  margin-left: 8px;
+  font-weight: bold;
+}
+.berry {
+  width: 85px;
+}
+.intro aside {
+  gap: 20px;
+  align-self: end;
+}
+.intro aside p {
+  padding: 13px 20px;
+  background: #e5efe1;
+  border-radius: 18px 18px 2px 18px;
+  margin: 0;
+  font-size: 14px;
+  color: #335842;
+}
+.discovery .results {
+  gap: 22px;
+}
+.discovery .result {
+  position: relative;
+  grid-template-columns: 30% minmax(0, 1fr) 156px;
+  align-items: start;
+  background: white;
+  gap: 28px;
+  border: 1px solid #e5e7df;
+  border-radius: 22px;
+  padding: 18px 28px 18px 18px;
+  box-shadow: 0 5px 16px #183b2d05;
+}
+.discovery .first {
+  border-color: #acc8af;
+  box-shadow: 0 9px 26px #183b2d0c;
+}
+.discovery .rank {
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  background: #173f33;
+  color: white;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 5px 13px;
+  border-radius: 10px;
+  z-index: 1;
+}
+.first .rank {
+  background: #ffcf61;
+  color: #273b32;
+}
+.discovery .result-photo :deep(img),
+.discovery :deep(.place-photo-empty) {
+  border-radius: 14px;
+  aspect-ratio: 1.65;
+  background: #e6eee9;
+}
+.first .result-photo :deep(img),
+.first :deep(.place-photo-empty) {
+  aspect-ratio: 1.38;
+}
+.discovery :deep(figcaption) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 7px 3px 0;
+  font-size: 11px;
+}
+.result-body {
+  padding: 8px 0;
+}
+.result-body h2 {
+  gap: 12px;
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.result-body h2 span {
+  letter-spacing: 0;
+  color: #5c7066;
+}
+.result-body .reason {
+  margin: 10px 0;
+  color: #3f524b;
+  line-height: 1.7;
+}
+.facts {
+  align-items: start;
+  gap: 12px 28px;
+  margin: 16px 0;
+}
+.facts span,
+.facts b {
+  display: block;
+}
+.facts span,
+.result-score {
+  font-size: 13px;
+  color: #52665e;
+}
+.facts b {
+  font-size: 15px;
+  margin-top: 2px;
+}
+.result-body .warning {
+  color: #a14525;
+  font-weight: bold;
+}
+.discovery summary {
+  font-size: 14px;
+  font-weight: bold;
+  color: #2d6450;
+}
+.scores {
+  background: #f5f8f4;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.scores dd {
+  text-align: right;
+}
+.result-score {
+  padding-top: 16px;
+}
+.result-score b {
+  font-size: 30px;
+  color: #214e3c;
+  letter-spacing: -0.045em;
+}
+.discovery .bar {
+  height: 7px;
+  background: #e7eee7;
+}
+.result-score button {
+  width: 100%;
+  padding: 12px 6px;
+  margin-top: 24px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 15px;
+}
+.discovery button:hover:enabled {
+  background: #f4c65d;
+  color: #244c3d;
+}
+.discovery .actions {
+  justify-content: center;
+  margin: 28px 0 48px;
+}
+.discovery .actions button {
+  background: white;
+  border: 1px solid var(--trip-line);
+  padding: 12px 24px;
+}
+.discovery .box,
+.discovery .notice {
+  background: #edf2e9;
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+}
+.discovery .conditions {
+  font-size: 15px;
+}
+.discovery .conditions h2 {
+  font-size: 17px;
+}
+.discovery :focus-visible {
+  outline: 3px solid #b46916;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result {
+    animation: appear 0.45s backwards;
+  }
+  .result:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .result:nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .result:nth-child(4) {
+    animation-delay: 0.21s;
+  }
+  .result:nth-child(5) {
+    animation-delay: 0.28s;
+  }
+  .bar div {
+    transform-origin: left;
+    animation: fill 0.7s ease-out;
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media (max-width: 860px) {
+  .discovery .result {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 18px;
+  }
+  .discovery .result > :not(.rank) {
+    grid-column: 1;
+  }
+  .discovery .rank {
+    grid-row: auto;
+  }
+  .result-score {
+    padding: 0;
+  }
+}
+</style>
