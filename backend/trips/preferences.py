@@ -121,6 +121,7 @@ class PreferencesSerializer(serializers.Serializer):
     pace = _one_of('여유롭게', '보통', '알차게')
     accessibility = _many_of('계단 피하기', '엘리베이터 또는 경사로 우선')
     hard_requirements = _many_of('medical_15min', 'lodging_elevator')
+    day_trip = _one_of('넣기', '넣지 않기')  # 근교(100km 안) 당일치기
 
     def to_internal_value(self, data):
         if isinstance(data, dict):

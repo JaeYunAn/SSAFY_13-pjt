@@ -6,12 +6,16 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from places.models import Attraction
+from places.nearby import schedule_destination_ids
 
 from .lodging_scoring import room_count, total_price
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .preferences import PreferencesSerializer, StrictIntegerField
 from .schedule_ai import REASONS
 from .scoring import expected_cost
+
+# 일정에는 여행지와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
+PLACE_OUTSIDE = '이 여행지나 근교 도시의 관광지를 골라 주세요.'
 
 # 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
 SCORE_FIELDS = (
@@ -69,8 +73,8 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'date': '여행 기간 안의 날짜를 골라 주세요.'})
         if start >= end:
             raise serializers.ValidationError({'end_time': '종료 시각은 시작 시각보다 늦어야 합니다.'})
-        if attraction and attraction.destination_id != trip.destination_id:
-            raise serializers.ValidationError({'attraction': '이 여행지에 속한 관광지를 골라 주세요.'})
+        if attraction and attraction.destination_id not in schedule_destination_ids(trip.destination):
+            raise serializers.ValidationError({'attraction': PLACE_OUTSIDE})
 
         overlaps = trip.schedules.filter(date=date, start_time__lt=end, end_time__gt=start)
         if self.instance:
@@ -163,6 +167,7 @@ class RescheduleRequestSerializer(serializers.Serializer):
             raise serializers.ValidationError({'from': ['여행 기간 안의 시각을 넣어 주세요.']})
         attrs['from'] = begin
 
+        allowed = schedule_destination_ids(trip.destination)
         for item in attrs.get('items', []):
             if not trip.start_date <= item['date'] <= trip.end_date:
                 raise serializers.ValidationError({'items': ['여행 기간 안의 날짜만 넣을 수 있습니다.']})
@@ -171,8 +176,8 @@ class RescheduleRequestSerializer(serializers.Serializer):
             if item['start_time'] >= item['end_time']:
                 raise serializers.ValidationError({'items': ['종료 시각은 시작 시각보다 늦어야 합니다.']})
             place = item['attraction']
-            if place and place.destination_id != trip.destination_id:
-                raise serializers.ValidationError({'items': ['이 여행지에 속한 관광지를 골라 주세요.']})
+            if place and place.destination_id not in allowed:
+                raise serializers.ValidationError({'items': [PLACE_OUTSIDE]})
         return attrs
 
 
@@ -256,7 +261,8 @@ class TripSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'start_date': '저장된 일정이 새 여행 기간을 벗어납니다.'})
         if 'destination' in attrs:
             with_attraction = schedules.filter(attraction__isnull=False)
-            if with_attraction.exclude(attraction__destination=attrs['destination']).exists():
+            allowed = schedule_destination_ids(attrs['destination'])
+            if with_attraction.exclude(attraction__destination__in=allowed).exists():
                 raise serializers.ValidationError({'destination': '저장된 일정에 다른 여행지의 관광지가 있습니다.'})
 
     def _check_public(self, attrs):

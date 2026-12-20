@@ -4,6 +4,7 @@ from rest_framework import serializers
 from community.models import Post
 
 from .models import Attraction, Destination
+from .nearby import nearby_destinations
 
 
 class DestinationListSerializer(serializers.ModelSerializer):
@@ -13,12 +14,26 @@ class DestinationListSerializer(serializers.ModelSerializer):
 
 
 class DestinationDetailSerializer(serializers.ModelSerializer):
+    nearby = serializers.SerializerMethodField()
+
     class Meta:
         model = Destination
         fields = [
             'id', 'name', 'country_code', 'latitude', 'longitude', 'image_url',
             'alert_level', 'daily_cost', 'best_months', 'tags',
-            'water', 'toilet', 'internet',
+            'water', 'toilet', 'internet', 'nearby',
+        ]
+
+    def get_nearby(self, destination):
+        """근교 여행지(같은 나라, 100km 안). sights는 맛집을 뺀 관광지 수"""
+        return [
+            {
+                'id': other.pk,
+                'name': other.name,
+                'distance_km': round(km),
+                'sights': other.attractions.exclude(category='맛집').count(),
+            }
+            for km, other in nearby_destinations(destination)
         ]
 
 

@@ -3,17 +3,19 @@
 AI는 날짜마다 갈 곳의 순서와 머무는 시간만 고른다. 시각은 코드가 이동 시간을 더해 정하므로
 시간이 겹치거나 이동할 틈이 없는 일정은 만들어지지 않는다.
 """
+import math
 import re
 from datetime import date, datetime, time, timedelta
 
 from places.collectors.common import distance_km
 from places.models import Attraction
+from places.nearby import nearby_destinations
 
 from . import ai
 from .models import ScheduleItem
 from .preferences import ANY
 from .reasons import fill_prompt
-from .routes import estimate_minutes, walk_limit
+from .routes import DETOUR, estimate_minutes, walk_limit
 
 # 하루에 다니는 시간과 관광지 수. 설문의 "여유"(Q38)를 따른다.
 DAY_HOURS = {'여유롭게': (time(10), time(19)), '보통': (time(9, 30), time(20)),
@@ -25,9 +27,15 @@ LUNCH_UNTIL = time(15)  # 이 시각 전에 가는 맛집은 점심이다.
 MEAL_DUE = {'점심': time(12, 30), '저녁': time(18, 30)}  # 이때가 지나면 남은 식사를 먼저 넣는다.
 STAY_MINUTES = (30, 180)
 DEFAULT_STAY = 60
-CANDIDATE_COUNT = 30  # AI에게 보여 줄 장소 수
+CANDIDATE_COUNT = 30  # AI에게 보여 줄 장소 수. 여행이 길면 하루 관광지 수에 맞춰 늘린다.
+MAX_CANDIDATES = 60   # 장소 수의 상한
 MEAL_COUNT = 8        # 그중 맛집 수
+DAY_TRIP = '넣기'     # 설문 Q41에서 근교 당일치기를 넣겠다고 답한 값
+AI_TIMEOUT_SECONDS = 90  # 긴 여행은 AI의 답이 길어서 기본(40초)보다 오래 기다린다.
 STEP_MINUTES = 10     # 시작 시각을 10분 단위로 맞춘다.
+# 먼 곳(근교 당일치기)은 도시 안 속도로 보면 너무 오래 걸린다. 고속버스·기차(렌터카는 고속도로)로
+# 가는 시간과 비교해 짧은 쪽을 쓴다. (시속 km, 터미널이나 큰길까지 가고 기다리는 분)
+INTERCITY = {'transit': (60, 40), 'taxi': (70, 25)}
 WEEKDAYS = '월화수목금토일'
 CLOCK = r'([01]\d|2[0-3]):([0-5]\d)'
 # "09:00~18:00", "- 09:00~18:00 (입장 마감 17:00)"처럼 시간만 적힌 줄
@@ -59,6 +67,10 @@ _ANSWER = '''- 결과는 아래 모양의 JSON으로만 쓰세요.
 %s
 '''
 PROMPT = f'당신은 여행 일정 설계자입니다. {_TASK}\n\n{_RULES}{_ANSWER}'
+# 장소 목록에 근교 장소가 있을 때만 [지킬 것]에 더한다.
+_NEARBY_RULES = '''- "근교"가 적힌 장소는 가까운 도시로 가는 당일치기 후보입니다. 여행이 3일 이상이면 근교 당일치기를 하루쯤 넣고, 근교가 아닌 장소만으로 날짜를 채우기 어려우면 근교에 가는 날을 늘리세요.
+- 근교에 가는 날에는 한 근교 도시의 장소만 넣고, 식사는 {"meal": "점심"}이나 {"meal": "저녁"}으로 쓰세요.
+'''
 
 # 남은 일정 재설계(API 25). [날짜]에는 남은 시간만 적는다.
 RESCHEDULE_PROMPT = (
@@ -90,13 +102,13 @@ def make_schedule(trip, must_visit=(), keep_fixed=True):
     must = {*trip.wanted_attractions.values_list('pk', flat=True), *must_visit}
     candidates = pick_candidates(trip, must)
     answer = ai.ask(fill_prompt(
-        PROMPT,
+        _with_nearby_rules(PROMPT, trip, candidates),
         PLACES_PER_DAY[_pace(trip)],
         _describe_trip(trip),
         _describe_days(trip, fixed),
         sorted(pk for pk in must if pk in {place.pk for place in candidates}),
         [_describe_place(trip, place) for place in candidates],
-    ))
+    ), timeout=AI_TIMEOUT_SECONDS)
     return build_items(trip, read_plan(answer, trip, candidates), fixed)
 
 
@@ -125,7 +137,7 @@ def make_reschedule(trip, begin, reason, kept, remaining):
     if reason == TIRED_REASON:
         per_day = max(2, per_day - 1)
     answer = ai.ask(fill_prompt(
-        RESCHEDULE_PROMPT,
+        _with_nearby_rules(RESCHEDULE_PROMPT, trip, candidates),
         {'이유': reason, '안내': REASONS[reason]},
         per_day,
         _describe_trip(trip),
@@ -133,7 +145,7 @@ def make_reschedule(trip, begin, reason, kept, remaining):
         sorted(must & found),
         [_describe_place(trip, place) for place in candidates],
         [pk for pk in dict.fromkeys(planned) if pk in found],
-    ))
+    ), timeout=AI_TIMEOUT_SECONDS)
     return build_items(trip, read_plan(answer, trip, candidates), kept, begin)
 
 
@@ -157,10 +169,37 @@ def pick_candidates(trip, must, skip=frozenset(), keep=frozenset(), indoor=False
     places = sorted(
         Attraction.objects.filter(destination=trip.destination).exclude(pk__in=skip), key=order
     )
+    limit = candidate_limit(trip)
     meals = [place for place in places if place.category == '맛집'][:MEAL_COUNT]
     others = [place for place in places if place.category != '맛집' or place.pk in must]
-    picked = others[:CANDIDATE_COUNT - len(meals)]
-    return picked + [place for place in meals if place not in picked]
+    picked = others[:limit - len(meals)]
+    picked += [place for place in meals if place not in picked]
+    if trip.preferences.get('day_trip') != DAY_TRIP:
+        return picked
+
+    # 근교 당일치기(Q41): 남은 자리를 채우되, 적어도 이틀치는 보여 준다. 근교의 식사는 위치 없이 넣는다.
+    room = max(limit - len(picked), PLACES_PER_DAY[_pace(trip)] * 2)
+    room = min(room, MAX_CANDIDATES - len(picked))
+    cities = [other.pk for _, other in nearby_destinations(trip.destination)]
+    nearby = sorted(
+        Attraction.objects.filter(destination__in=cities)
+        .exclude(category='맛집').exclude(pk__in=skip).select_related('destination'),
+        key=order,
+    )
+    return picked + nearby[:max(room, 0)]
+
+
+def candidate_limit(trip):
+    """AI에게 보여 줄 장소 수. 기본 30곳이고, 여행이 길면 날짜 × 하루 관광지 수 + 맛집 수까지 늘린다."""
+    days = (trip.end_date - trip.start_date).days + 1
+    need = days * PLACES_PER_DAY[_pace(trip)] + MEAL_COUNT
+    return min(MAX_CANDIDATES, max(CANDIDATE_COUNT, need))
+
+
+def _with_nearby_rules(prompt, trip, candidates):
+    if any(place.destination_id != trip.destination_id for place in candidates):
+        return prompt.replace(_RULES, _RULES + _NEARBY_RULES, 1)
+    return prompt
 
 
 def read_plan(answer, trip, candidates):
@@ -316,7 +355,9 @@ def travel_minutes(trip, start, goal):
     walk = estimate_minutes('walk', km)
     if walk <= walk_limit(trip.preferences):
         return walk
-    return estimate_minutes('taxi' if trip.transport == '렌터카' else 'transit', km)
+    mode = 'taxi' if trip.transport == '렌터카' else 'transit'
+    speed, extra = INTERCITY[mode]
+    return min(estimate_minutes(mode, km), math.ceil(km * DETOUR / speed * 60 + extra))
 
 
 def closed_on(open_hours, day):
@@ -389,6 +430,8 @@ def _describe_place(trip, place):
     home = _home(trip)
     found = {'번호': place.pk, '이름': place.name, '분류': place.category,
              '위도': round(place.latitude, 4), '경도': round(place.longitude, 4)}
+    if place.destination_id != trip.destination_id:
+        found['근교'] = place.destination.name
     if home:
         found['숙소에서 거리(km)'] = round(distance_km(*home, *_where(place)), 1)
     rest = [line.strip() for line in place.open_hours.splitlines() if '쉬는 날' in line]

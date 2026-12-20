@@ -7,13 +7,19 @@ import { scheduleCapacity } from './scheduleCapacity'
 const props = defineProps({ trip: { type: Object, required: true }, busy: Boolean })
 const emit = defineEmits(['generate', 'datesChanged', 'saving'])
 const counts = ref(null)
+const nearby = ref([])
 const failed = ref(false)
 const retry = ref(0)
 const editing = ref(false)
 const start = ref('')
 const end = ref('')
 const error = ref('')
-const capacity = computed(() => counts.value && scheduleCapacity(props.trip, ...counts.value))
+const nearbySights = computed(() => nearby.value.reduce((total, city) => total + city.sights, 0))
+const nearbyNames = computed(() => nearby.value.map((city) => city.name).join(', '))
+const capacity = computed(
+  () => counts.value && scheduleCapacity(props.trip, ...counts.value, nearbySights.value),
+)
+const editRoute = computed(() => ({ name: 'trip-new', query: { trip: props.trip.id } }))
 
 watch(
   [() => props.trip.destination, retry],
@@ -21,18 +27,19 @@ watch(
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     counts.value = null
+    nearby.value = []
     failed.value = false
+    const config = { signal: controller.signal, timeout: 8000 }
     try {
-      const results = await Promise.all(
-        [undefined, '맛집'].map((category) =>
-          client.get('/attractions/', {
-            params: { destination, category },
-            signal: controller.signal,
-            timeout: 8000,
-          }),
+      const [city, ...results] = await Promise.all([
+        client.get('/destinations/' + destination + '/', config),
+        ...[undefined, '맛집'].map((category) =>
+          client.get('/attractions/', { ...config, params: { destination, category } }),
         ),
-      )
-      if (!controller.signal.aborted) counts.value = results.map((r) => r.data.count)
+      ])
+      if (controller.signal.aborted) return
+      nearby.value = (city.data.nearby ?? []).filter((other) => other.sights > 0)
+      counts.value = results.map((r) => r.data.count)
     } catch {
       if (!controller.signal.aborted) failed.value = true
     }
@@ -89,6 +96,14 @@ async function saveDates() {
       <p v-if="capacity.limited">
         현재 AI가 한 번에 검토할 수 있는 관광지는 맛집을 제외하고 최대
         {{ capacity.available }}곳이에요.
+      </p>
+      <p v-if="capacity.nearby">
+        근교 당일치기를 골라서 {{ nearbyNames }}의 관광지 {{ capacity.nearby }}곳도 함께 검토해요.
+      </p>
+      <p v-else-if="!capacity.dayTrip && nearby.length">
+        여행 조건의 근교 당일치기를 '넣기'로 고르면 가까운 {{ nearbyNames }}의 관광지
+        {{ nearbySights }}곳도 넣을 수 있어요.
+        <RouterLink :to="editRoute">조건 다시 입력</RouterLink>
       </p>
       <p v-if="capacity.sights">
         같은 장소를 반복해서 추천하지 않아요. 영업시간과 이동 시간에 따라 방문할 곳이 더 줄어들 수

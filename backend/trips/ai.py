@@ -14,7 +14,7 @@ class AiError(Exception):
     """AI를 쓸 수 없을 때"""
 
 
-def ask(prompt):
+def ask(prompt, timeout=TIMEOUT_SECONDS):
     """AI에게 묻고 JSON 답을 받는다. 개인을 알 수 있는 정보는 넣지 않는다."""
     key = os.getenv('AI_API_KEY', '').strip()
     if not key:
@@ -31,7 +31,7 @@ def ask(prompt):
         'User-Agent': 'Pumja/1.0',
     })
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read().decode('utf-8'))
         return json.loads(data['choices'][0]['message']['content'])
     except urllib.error.HTTPError as error:
