@@ -1,9 +1,9 @@
 <script setup>
-defineProps({ curious: Boolean, walking: Boolean })
+defineProps({ curious: Boolean, walking: Boolean, sleepy: Boolean })
 </script>
 <template>
   <svg
-    :class="{ curious, walking }"
+    :class="{ curious, walking, sleepy }"
     viewBox="44 12 64 70"
     shape-rendering="crispEdges"
     aria-hidden="true"
@@ -41,8 +41,17 @@ defineProps({ curious: Boolean, walking: Boolean })
           <g stroke="none">
             <path fill="#c19399" d="M61 26h2v3h3v3h2v2h-4v3h-3zM95 26h-2v3h-3v3h-2v2h4v3h3z" />
             <path fill="#8596aa" d="M60 42v-4h5v-3h6v-3h14v3h5v2H76v2H65v3z" />
-            <use href="#eye" x="63" y="41" />
-            <use href="#eye" x="85" y="41" />
+            <path
+              v-if="sleepy"
+              fill="none"
+              stroke="#172234"
+              stroke-width="2"
+              d="M62 45v2h2v1h6v-1h2v-2m12 0v2h2v1h6v-1h2v-2"
+            />
+            <g v-else>
+              <use href="#eye" x="63" y="41" />
+              <use href="#eye" x="85" y="41" />
+            </g>
             <path fill="#99a8b8" d="M69 53h5v-2h8v2h5v3h-5v2h-8v-2h-5z" />
             <path class="tongue" fill="#f59b9a" d="M76 55h4v3h-1v1h-3z" />
             <path fill="#202938" d="M75 51h6v2h-2v2h-2v-2h-2z" />
@@ -279,6 +288,37 @@ defineProps({ curious: Boolean, walking: Boolean })
   }
   75% {
     d: path('M69 60h19v16h-8v-1h-3v4h-8z');
+  }
+}
+.sleepy {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sleepy .tail,
+  .sleepy .rest,
+  .sleepy .groom,
+  .sleepy .arm,
+  .sleepy .paw,
+  .sleepy .tongue {
+    animation: none;
+  }
+  .sleepy .berry {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    animation: doze 2.5s ease-in-out infinite;
+  }
+}
+@keyframes doze {
+  0%,
+  100% {
+    transform: none;
+  }
+  56%,
+  68% {
+    transform: translateY(3px) rotate(9deg);
+  }
+  79% {
+    transform: translateY(-1px) rotate(-2deg);
   }
 }
 </style>
