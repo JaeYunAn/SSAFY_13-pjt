@@ -8,10 +8,14 @@ from .models import Comment, Post
 
 class CommentSerializer(serializers.ModelSerializer):
     nickname = serializers.CharField(source='user.nickname', read_only=True)
+    is_author = serializers.SerializerMethodField()
 
     class Meta:
         model = Comment
-        fields = ('id', 'nickname', 'content', 'created_at')
+        fields = ('id', 'nickname', 'content', 'created_at', 'is_author')
+
+    def get_is_author(self, obj):
+        return self.context['request'].user.pk == obj.user_id
 
 
 class PostListSerializer(serializers.ModelSerializer):
@@ -29,6 +33,7 @@ class PostListSerializer(serializers.ModelSerializer):
 
 class PostDetailSerializer(PostListSerializer):
     comments = CommentSerializer(many=True, read_only=True)
+    liked = serializers.SerializerMethodField()
     is_author = serializers.SerializerMethodField()
     trip = serializers.PrimaryKeyRelatedField(
         queryset=Trip.objects.none(), required=False, allow_null=True,
@@ -36,7 +41,11 @@ class PostDetailSerializer(PostListSerializer):
     )
 
     class Meta(PostListSerializer.Meta):
-        fields = PostListSerializer.Meta.fields + ('content', 'trip', 'comments', 'is_author')
+        fields = PostListSerializer.Meta.fields + ('content', 'trip', 'comments', 'is_author', 'liked')
+
+    def get_liked(self, obj):
+        user = self.context['request'].user
+        return user.is_authenticated and obj.likes.filter(user=user).exists()
 
     def get_fields(self):
         fields = super().get_fields()

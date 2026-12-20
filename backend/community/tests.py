@@ -107,3 +107,83 @@ class PostApiTests(APITestCase):
             self.assertEqual(response.status_code, 200)
             for private in ('preferences', 'lodging', '비공개 일정', '설문 답변', 'username'):
                 self.assertNotContains(response, private)
+
+
+class ReactionApiTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        users = get_user_model().objects
+        cls.writer = users.create_user(username='writer', nickname='글쓴이')
+        cls.reader = users.create_user(username='reader', nickname='독자')
+        cls.post = Post.objects.create(user=cls.writer, category='자유', title='부산', content='여행')
+        cls.detail = f'/api/v1/posts/{cls.post.pk}/'
+        cls.likes = cls.detail + 'likes/'
+        cls.comments = cls.detail + 'comments/'
+        cls.comment = Comment.objects.create(user=cls.reader, post=cls.post, content='반가워요')
+        cls.edit = f'/api/v1/comments/{cls.comment.pk}/'
+
+    def setUp(self):
+        self.client.force_authenticate(self.reader)
+
+    def test_login_required(self):
+        self.client.force_authenticate(None)
+        for method, url in (
+            ('post', self.likes), ('delete', self.likes), ('post', self.comments),
+            ('patch', self.edit), ('delete', self.edit),
+        ):
+            with self.subTest(method=method, url=url):
+                response = getattr(self.client, method)(url, {'content': '댓글'})
+                self.assertEqual(response.status_code, 401)
+
+    def test_repeated_likes_and_cancellations(self):
+        PostLike.objects.create(user=self.writer, post=self.post)
+        for expected in (201, 200):
+            response = self.client.post(self.likes)
+            self.assertEqual(response.status_code, expected)
+            self.assertEqual(response.data, {'liked': True, 'like_count': 2})
+        self.assertTrue(self.client.get(self.detail).data['liked'])
+        for _ in range(2):
+            response = self.client.delete(self.likes)
+            self.assertEqual(response.status_code, 204)
+            self.assertEqual(response.content, b'')
+        detail = self.client.get(self.detail).data
+        self.assertFalse(detail['liked'])
+        self.assertEqual(detail['like_count'], 1)
+        self.assertEqual(self.post.likes.get().user, self.writer)
+
+    def test_comment_create_edit_and_delete(self):
+        response = self.client.post(self.comments, {
+            'content': '좋은 정보', 'user': self.writer.pk, 'post': 999,
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['nickname'], '독자')
+        self.assertTrue(response.data['is_author'])
+        url = f"/api/v1/comments/{response.data['id']}/"
+        response = self.client.patch(url, {'content': '수정한 댓글', 'user': self.writer.pk})
+        self.assertEqual(response.status_code, 200)
+        detail = self.client.get(self.detail).data
+        self.assertEqual(detail['comment_count'], 2)
+        self.assertEqual(detail['comments'][-1]['content'], '수정한 댓글')
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.post.comments.get(), self.comment)
+
+    def test_post_author_cannot_change_another_members_comment(self):
+        self.client.force_authenticate(self.writer)
+        self.assertFalse(self.client.get(self.detail).data['comments'][0]['is_author'])
+        self.assertEqual(self.client.patch(self.edit, {'content': '수정'}).status_code, 403)
+        self.assertEqual(self.client.delete(self.edit).status_code, 403)
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.content, '반가워요')
+
+    def test_blank_content(self):
+        data = {'content': '   '}
+        self.assertEqual(self.client.post(self.comments, data).status_code, 400)
+        self.assertEqual(self.client.patch(self.edit, data).status_code, 400)
+
+    def test_missing_post_or_comment(self):
+        self.post.delete()
+        self.assertEqual(self.client.post(self.likes).status_code, 404)
+        self.assertEqual(self.client.delete(self.likes).status_code, 404)
+        self.assertEqual(self.client.post(self.comments, {'content': '댓글'}).status_code, 404)
+        self.assertEqual(self.client.patch(self.edit, {'content': '수정'}).status_code, 404)
+        self.assertEqual(self.client.delete(self.edit).status_code, 404)

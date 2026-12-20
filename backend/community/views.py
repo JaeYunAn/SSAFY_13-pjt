@@ -1,8 +1,11 @@
 from django.db.models import Count, Prefetch, Q
-from rest_framework import generics, permissions
+from django.shortcuts import get_object_or_404
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Comment, Post
-from .serializers import PostDetailSerializer, PostListSerializer
+from .models import Comment, Post, PostLike
+from .serializers import CommentSerializer, PostDetailSerializer, PostListSerializer
 
 
 class AuthorOrReadOnly(permissions.BasePermission):
@@ -48,3 +51,33 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = posts_with_counts().prefetch_related(
         Prefetch('comments', queryset=Comment.objects.select_related('user').order_by('created_at', 'pk'))
     )
+
+
+class PostLikeView(APIView):
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        _, created = PostLike.objects.get_or_create(post=post, user=request.user)
+        return Response(
+            {'liked': True, 'like_count': post.likes.count()},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    def delete(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        post.likes.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CommentCreateView(generics.CreateAPIView):
+    serializer_class = CommentSerializer
+
+    def perform_create(self, serializer):
+        post = get_object_or_404(Post, pk=self.kwargs['pk'])
+        serializer.save(post=post, user=self.request.user)
+
+
+class CommentDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated, AuthorOrReadOnly]
+    http_method_names = ['patch', 'delete', 'options']
+    queryset = Comment.objects.select_related('user')
+    serializer_class = CommentSerializer
