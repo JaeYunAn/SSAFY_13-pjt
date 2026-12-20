@@ -1,5 +1,8 @@
+<script setup>
+defineProps({ curious: Boolean })
+</script>
 <template>
-  <svg viewBox="44 12 64 70" shape-rendering="crispEdges" aria-hidden="true">
+  <svg :class="{ curious }" viewBox="44 12 64 70" shape-rendering="crispEdges" aria-hidden="true">
     <defs>
       <pattern id="gingham" width="6" height="6" patternUnits="userSpaceOnUse">
         <rect width="6" height="6" fill="#fffce5" />
@@ -71,7 +74,38 @@
 .tongue {
   opacity: 0;
 }
+.curious {
+  overflow: visible;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .curious .berry {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    animation: curious-tilt 2.6s ease-in-out;
+  }
+  .curious .tail,
+  .curious .rest,
+  .curious .groom,
+  .curious .arm,
+  .curious .paw,
+  .curious .tongue {
+    animation: none;
+  }
+  @keyframes curious-tilt {
+    0%,
+    7%,
+    100% {
+      transform: rotate(0deg);
+    }
+    24%,
+    48% {
+      transform: rotate(15deg);
+    }
+    61%,
+    77% {
+      transform: rotate(10deg);
+    }
+  }
   svg {
     --cycle: 9s;
   }
