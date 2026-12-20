@@ -1,4 +1,5 @@
 ﻿<script setup>
+import TravelBadges from './TravelBadges.vue'
 import AccountHeader from './AccountHeader.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -92,6 +93,7 @@ onMounted(load)
     <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
     <template v-if="profile">
+      <TravelBadges :key="profile.id" />
       <div class="settings">
         <section>
           <h2>기본 정보</h2>
