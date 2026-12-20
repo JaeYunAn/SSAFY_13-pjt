@@ -21,3 +21,30 @@ export function validOutfit(badges, outfit) {
   }
   return valid
 }
+
+// 첫 조회는 비교 기준으로만 사용한다.
+export function updateQueue(queue, previous, current) {
+  if (!previous.length) return []
+  const next = queue.filter((item) => available(current, item.id))
+  for (const reward of rewards) {
+    if (
+      !available(current, reward.id) ||
+      available(previous, reward.id) ||
+      next.some((item) => item.id === reward.id)
+    )
+      continue
+    const title = current.find((b) => b.id === reward.id)?.title ?? '베리의 단짝'
+    next.push({ ...reward, title })
+  }
+  return next
+}
+
+export function affectsBadges({ method, url }) {
+  if (!['post', 'put', 'delete', 'patch'].includes(method)) return false
+  return [
+    /^\/trips\/(?:\d+\/(?:schedules\/(?:\d+\/)?|ai-schedules\/|reschedules\/|stays\/)?)?$/,
+    /^\/posts\/(?:\d+\/)?$/,
+    /^\/courses\/\d+\/copies\/$/,
+    /^\/attractions\/\d+\/likes\/$/,
+  ].some((pattern) => pattern.test(url))
+}

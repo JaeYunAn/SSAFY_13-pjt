@@ -1,4 +1,5 @@
 <script setup>
+import RewardNotice from '@/components/RewardNotice.vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
@@ -57,6 +58,7 @@ function inSection(path) {
   <main class="page" :class="{ wide: route.name === 'home', 'trip-list': route.name === 'trips' }">
     <RouterView />
   </main>
+  <RewardNotice />
 </template>
 
 <style src="./theme.css"></style>

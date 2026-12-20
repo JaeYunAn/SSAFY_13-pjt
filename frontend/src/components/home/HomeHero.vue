@@ -1,8 +1,23 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import BerryCat from './BerryCat.vue'
 import TravelScene from './TravelScene.vue'
 const tip = ref(-1)
+const reaction = ref('')
+let last = ''
+let remaining = ['hearts', 'wave', 'curious', 'nap']
+let timer
+function pet() {
+  tip.value = (tip.value + 1) % tips.length
+  if (!remaining.length) remaining = ['hearts', 'wave', 'curious', 'nap']
+  const choices = remaining.filter((action) => action !== last)
+  last = !last ? 'hearts' : choices[Math.floor(Math.random() * choices.length)]
+  remaining = remaining.filter((action) => action !== last)
+  reaction.value = last
+  clearTimeout(timer)
+  timer = setTimeout(() => (reaction.value = ''), last === 'nap' ? 3000 : 1800)
+}
+onBeforeUnmount(() => clearTimeout(timer))
 const tips = [
   '안녕, 난 베리야! 여행 날짜와 취향을 알려 줘.',
   '가고 싶은 도시가 있다면 여행을 시작할 때 직접 골라 봐.',
@@ -21,13 +36,18 @@ const tips = [
         ><RouterLink to="/trips">내 여행 이어하기</RouterLink>
       </div>
     </div>
-    <button
-      class="guide"
-      aria-label="베리의 다음 여행 팁"
-      @click="tip = tip === tips.length - 1 ? -1 : tip + 1"
-    >
+    <button class="guide" aria-label="베리와 놀고 다음 여행 팁 보기" @click="pet">
       <span aria-live="polite">{{ tip < 0 ? '베리의 팁  +' : tips[tip] }}</span
-      ><BerryCat />
+      ><BerryCat
+        :key="reaction"
+        :class="reaction"
+        :curious="reaction === 'curious'"
+        :sleepy="reaction === 'nap'"
+      />
+      <i v-if="reaction === 'hearts'" class="love" aria-hidden="true"
+        ><b v-for="n in 3" :key="n">♥</b></i
+      >
+      <i v-if="reaction === 'nap'" class="zzz" aria-hidden="true">z Z</i>
     </button>
   </header>
 </template>
@@ -202,6 +222,86 @@ p {
   }
   .hero {
     background: #fcfbef;
+  }
+}
+
+.guide i {
+  position: absolute;
+  pointer-events: none;
+  font-style: normal;
+  font-size: clamp(18px, 2vw, 34px);
+}
+.love {
+  right: 0;
+  top: 20%;
+  color: #d35057;
+  text-shadow: 2px 2px white;
+}
+.love b {
+  position: absolute;
+  opacity: 0;
+  animation: float-up 1.15s ease-out both;
+}
+.love b:nth-child(2) {
+  left: 20px;
+  animation-delay: 0.2s;
+  font-size: 80%;
+}
+.love b:last-child {
+  left: -8px;
+  animation-delay: 0.44s;
+  font-size: 65%;
+}
+.zzz {
+  right: -12%;
+  top: 15%;
+  color: #355674;
+  animation: float-up 1.5s ease-out 2;
+}
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+  }
+  30%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-36px) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave :deep(.right-paw) {
+    transform-origin: 85px 67px;
+    animation: hello 0.4s ease-in-out 4 alternate;
+  }
+  .wave :deep(.groom),
+  .wave :deep(.rest),
+  .wave :deep(.tongue) {
+    animation: none;
+  }
+  @keyframes hello {
+    from {
+      transform: rotate(-35deg);
+    }
+    to {
+      transform: rotate(-95deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .love b,
+  .zzz {
+    animation: none;
+    opacity: 1;
+  }
+  .love b:not(:first-child) {
+    display: none;
+  }
+  .guide:hover svg {
+    transform: none;
   }
 }
 </style>

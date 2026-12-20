@@ -1,8 +1,16 @@
 ﻿<script setup>
+import { useWardrobe } from '@/stores/wardrobe'
 import BerryCat from '@/components/home/BerryCat.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import client from '@/api/client'
 import { packingGroups, packingKey, packingProgress, readPacking } from './packing'
+
+const wardrobe = useWardrobe()
+function closed() {
+  flights.value = []
+  if (wardrobe.dialog === panel.value) wardrobe.dialog = null
+}
+onBeforeUnmount(closed)
 
 const props = defineProps({ trip: { type: Object, required: true } })
 const panel = ref(null)
@@ -36,6 +44,7 @@ const messages = [
 
 async function open() {
   panel.value.showModal()
+  wardrobe.dialog = panel.value
   if (key.value || loading.value || warning.value) return
   loading.value = true
   try {
@@ -44,18 +53,23 @@ async function open() {
     const storageKey = packingKey(me.id, props.trip.id)
     data.value = readPacking(localStorage.getItem(storageKey))
     key.value = storageKey
+    complete = score.value.percent === 100
   } catch {
     warning.value = '기록을 불러올 수 없어 이번 화면에서만 체크할 수 있어요.'
   } finally {
     loading.value = false
   }
 }
+let complete = false
 watch(
   data,
   () => {
     if (!key.value) return
     try {
       localStorage.setItem(key.value, JSON.stringify(data.value))
+      const ready = score.value.percent === 100
+      if (complete !== ready) wardrobe.refresh()
+      complete = ready
       warning.value = ''
     } catch {
       warning.value = '브라우저에 저장하지 못했어요. 창을 나가면 변경 사항이 사라질 수 있어요.'
@@ -127,7 +141,7 @@ function remove(name) {
   <button type="button" class="pack-open" aria-haspopup="dialog" @click="open">
     여행 준비물 <span v-if="key">{{ score.percent }}%</span>
   </button>
-  <dialog @close="flights = []" ref="panel" aria-labelledby="packing-title">
+  <dialog @close="closed" ref="panel" aria-labelledby="packing-title">
     <div class="hud">
       <header>
         <div>
