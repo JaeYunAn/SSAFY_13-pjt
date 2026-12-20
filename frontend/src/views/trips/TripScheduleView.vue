@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import AttractionPicker from './AttractionPicker.vue'
 import ScheduleMap from './ScheduleMap.vue'
+import ScheduleAvailability from './ScheduleAvailability.vue'
 import './trips.css'
 
 const route = useRoute()
@@ -162,6 +163,20 @@ async function save() {
   }
 }
 
+function datesChanged(updated) {
+  if (trip.value?.id !== updated.id) return
+  trip.value = updated
+  if (
+    !editingId.value &&
+    (form.value.date < updated.start_date || form.value.date > updated.end_date)
+  ) {
+    form.value.date = updated.start_date
+  }
+  resetRedo()
+  aiError.value = ''
+  notice.value = '여행 기간을 변경했습니다.'
+}
+
 // AI가 숙소를 기준으로 동선을 짠다. 고정 일정은 그대로 두고 나머지를 바꾼다.
 async function makeWithAi() {
   const replaced = schedules.value.filter((item) => !keepFixed.value || !item.is_fixed).length
@@ -316,11 +331,13 @@ async function remove(item) {
           </details>
           <label><input v-model="keepFixed" type="checkbox" /> 고정한 일정은 그대로 두기</label>
         </fieldset>
-        <div class="schedule-actions">
-          <button class="primary" type="button" :disabled="busy" @click="makeWithAi">
-            {{ busy ? '처리 중입니다…' : 'AI로 일정 짜기' }}
-          </button>
-        </div>
+        <ScheduleAvailability
+          :trip="trip"
+          :busy="busy"
+          @saving="busy = $event"
+          @dates-changed="datesChanged"
+          @generate="makeWithAi"
+        />
       </section>
       <section v-if="trip.destination && schedules.length" class="box">
         <h2>남은 일정 다시 짜기</h2>
