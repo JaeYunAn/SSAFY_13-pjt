@@ -2,9 +2,10 @@
 from datetime import date, datetime, time
 from unittest.mock import patch
 
-from places.models import Attraction, Lodging
+from places.models import Attraction, Destination, Lodging
 
 from . import routes
+from .companions import stay_plan
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, TripStay
 from .schedule_ai import build_items, pick_candidates, travel_minutes
 from .stays import day_stays, stay_trip, stays_of
@@ -279,10 +280,23 @@ class IntercityRouteTests(StayTestCase):
             'source': 'ODsay', 'detail': '기차 서울→부산', 'note': routes.STATION_NOTE,
         })
 
-    def test_far_estimate_uses_train_speed(self):
-        # 325km를 도시 안 속도(시속 20km)로 보면 1,278분이지만 기차 속도로 보면 279분이다.
-        self.assertEqual(routes.estimate_minutes('transit', 325), 279)
+    def test_far_estimate_uses_train_or_flight(self):
+        # 200km를 도시 안 속도(시속 20km)로 보면 790분이지만 기차 속도로 보면 214분이다.
+        self.assertEqual(routes.estimate_minutes('transit', 200), 214)
         self.assertEqual(routes.estimate_minutes('transit', 10), 49)  # 가까운 곳은 그대로다.
+        # 880km: 기차 568분보다 비행기 880 × 1.3 ÷ 900km/h + 공항·수속 240분 = 317분이 짧다.
+        self.assertEqual(routes.estimate_minutes('transit', 880), 317)
+        self.assertEqual(routes.estimate_minutes('transit', 325), 269)  # 약 300km부터 비행기가 짧다.
+        self.assertFalse(routes.by_air('taxi', 880))  # 택시는 비행기와 비교하지 않는다.
+
+    def test_far_estimate_tells_it_is_flight(self):
+        found = routes.route_options((35, 129), (35 + 880 * KM, 129), 2, False)
+        options = {row['mode']: row for row in found['options']}
+        self.assertEqual(
+            (options['transit']['detail'], options['transit']['note']),
+            (routes.FLIGHT_DETAIL, routes.FLIGHT_NOTE),
+        )
+        self.assertEqual((options['taxi']['detail'], options['taxi']['note']), ('', ''))
 
 
 class StayScheduleTests(StayTestCase):
@@ -297,11 +311,13 @@ class StayScheduleTests(StayTestCase):
         return self.ask.call_args.args[0]
 
     def test_travel_estimate_for_far_cities(self):
-        # 325km: 기차는 325 × 1.3 ÷ 150km/h + 110분 = 279분, 자동차는 325 × 1.3 ÷ 90km/h + 45분 = 327분
-        start, goal = (35, 129), (SEOUL, 129)
-        self.assertEqual(travel_minutes(self.my_trip, start, goal), 279)
+        # 150km: 기차는 150 × 1.3 ÷ 150km/h + 110분 = 188분, 자동차는 150 × 1.3 ÷ 90km/h + 45분 = 175분
+        start, goal = (35, 129), (35 + 150 * KM, 129)
+        self.assertEqual(travel_minutes(self.my_trip, start, goal), 188)
         self.my_trip.transport = '렌터카'
-        self.assertEqual(travel_minutes(self.my_trip, start, goal), 327)
+        self.assertEqual(travel_minutes(self.my_trip, start, goal), 175)
+        # 880km는 렌터카로 다녀도 비행기(317분)가 운전(808분)보다 짧다.
+        self.assertEqual(travel_minutes(self.my_trip, start, (35 + 880 * KM, 129)), 317)
 
     def test_candidates_come_from_each_city(self):
         self.busan_seoul()
@@ -332,10 +348,11 @@ class StayScheduleTests(StayTestCase):
             ]),
             (WEDNESDAY, [{'attraction': self.temple.pk, 'minutes': 60}]),
         )
-        # 9:30에 부산 숙소에서 나와 279분 뒤(10분 단위로 올림) 서울 숙소에 닿는다. 서울 문화는 숙소 옆이다.
+        # 9:30에 부산 숙소에서 나와 269분 뒤(비행기 추정, 10분 단위로 올림) 서울 숙소에 닿는다.
+        # 서울 문화는 숙소 옆이다.
         self.assertEqual(rows, [
-            (TUESDAY, '09:30', '14:10', '숙소 이동: 부산 → 서울'),
-            (TUESDAY, '14:20', '15:20', '서울 문화'),
+            (TUESDAY, '09:30', '14:00', '숙소 이동: 부산 → 서울'),
+            (TUESDAY, '14:10', '15:10', '서울 문화'),
         ])
 
     def test_same_city_move(self):
@@ -409,10 +426,54 @@ class CompanionTests(StayTestCase):
         expected = (busan['score'] * 3 + partner['score']) / 4
         self.assertEqual(busan['plan_score'], int(expected + 0.5))
 
-    def test_islands_are_not_suggested(self):
-        jeju = self.city('제주', '자연', latitude=35 - 270 * KM)
+    def far_cities(self):
+        """부산에서 700km, 1,500km인 도시와 270km인 섬"""
+        return (
+            self.city('먼도시', '문화', latitude=35 + 700 * KM),
+            self.city('아주먼도시', '문화', latitude=35 + 1500 * KM),
+            self.city('제주', '자연', latitude=35 - 270 * KM),
+        )
+
+    def companions(self, nights):
+        self.my_trip.end_date = date(2027, 1, 10 + nights)
         busan = self.recommend('숙소 옮기기')['부산']
-        self.assertNotIn(jeju.pk, [city['destination'] for city in busan['companions']])
+        return {city['name']: city['flight'] for city in busan['companions']}
+
+    def test_short_trip_reaches_500km_without_flights(self):
+        self.far_cities()
+        self.assertEqual(self.companions(3), {'경주': False, '서울': False})
+
+    def test_longer_trip_reaches_farther(self):
+        self.far_cities()
+        # 4~6박은 1,000km 안이고, 비행기로 가는 곳(500km 넘는 도시, 섬)도 권한다.
+        found = self.companions(4)
+        self.assertNotIn('아주먼도시', found)
+        self.assertTrue({'먼도시', '제주'} & set(found))
+        self.assertTrue(all(found[name] for name in {'먼도시', '제주'} & set(found)))
+        # 7박부터는 같은 나라 전체. 점수가 높은 3곳만 보여 주므로 다른 도시를 줄인다.
+        Recommendation.objects.all().delete()
+        Destination.objects.filter(name__in=['경주', '제주']).delete()
+        self.assertEqual(self.companions(7), {'서울': False, '먼도시': True, '아주먼도시': True})
+
+    def test_flight_city_gets_two_nights(self):
+        def plan(nights, *cities):
+            self.my_trip.preferences = {'day_trip': '숙소 옮기기'}
+            self.my_trip.end_date = date(2027, 1, 10 + nights)
+            companions = [
+                {'destination': 100 + number, 'name': name, 'distance_km': far,
+                 'score': 80, 'flight': far > 500}
+                for number, (name, far) in enumerate(cities)
+            ]
+            found, _ = stay_plan(self.my_trip, self.busan, 90, companions)
+            return [(row['name'], row['nights']) for row in found]
+
+        self.assertEqual(plan(4, ('먼도시', 700)), [('부산', 2), ('먼도시', 2)])
+        self.assertEqual(plan(4, ('서울', 325)), [('부산', 3), ('서울', 1)])
+        self.assertEqual(
+            plan(5, ('먼도시', 700), ('서울', 325)), [('부산', 2), ('서울', 1), ('먼도시', 2)]
+        )
+        # 비행기로 가는 두 도시에 2박씩 묵으면 부산이 1박뿐이라 한 도시만 함께 다닌다.
+        self.assertEqual(plan(5, ('먼도시', 700), ('아주먼도시', 900)), [('부산', 3), ('먼도시', 2)])
 
     def test_five_nights_use_three_cities(self):
         self.my_trip.end_date = date(2027, 1, 15)

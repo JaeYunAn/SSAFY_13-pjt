@@ -84,6 +84,12 @@ def distance_km(lat1, lng1, lat2, lng2):
     return 6371 * 2 * math.asin(math.sqrt(half))
 
 
+def load_record(path):
+    """data 폴더에 남긴 출처·기준 기록. 없으면 빈 dict"""
+    path = Path(path)
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+
+
 def plain_name(name):
     """띄어쓰기와 대소문자가 달라도 같은 이름인지 비교하기 위한 이름"""
     return name.replace(' ', '').lower()
@@ -111,10 +117,12 @@ class PlaceBook:
 
     이미 있는 데이터의 번호(pk)는 바꾸지 않는다. 그래야 loaddata를 다시 해도
     회원의 여행과 관심 목록이 그대로 이어진다.
+    only에 여행지 이름을 주면 그 여행지만 모으고, 다른 여행지의 값은 건드리지 않는다.
     """
 
-    def __init__(self, path=FIXTURE_PATH):
+    def __init__(self, path=FIXTURE_PATH, only=None):
         self.path = Path(path)
+        self.only = set(only or ())
         self.destinations = []
         self.attractions = []
         if self.path.exists():
@@ -131,6 +139,13 @@ class PlaceBook:
             (row['fields']['destination'], plain_name(row['fields']['name']))
             for row in self.attractions
         }
+
+    def targets(self):
+        """모을 여행지. only로 고른 여행지가 있으면 그 여행지만"""
+        return [
+            row for row in self.destinations
+            if not self.only or row['fields']['name'] in self.only
+        ]
 
     @staticmethod
     def _next_pk(rows):

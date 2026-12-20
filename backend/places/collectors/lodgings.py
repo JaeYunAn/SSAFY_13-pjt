@@ -101,7 +101,10 @@ NEARBY_CITIES = 3  # 한 번에 물어볼 도시 수
 
 
 class LodgingBook:
-    """fixture 파일의 숙소 모음. 이미 있는 숙소의 번호(pk)는 바꾸지 않는다."""
+    """fixture 파일의 숙소 모음. 이미 있는 숙소의 번호(pk)는 바꾸지 않는다.
+
+    places에 PlaceBook(only=[...])을 주면 그 여행지의 숙소만 모은다.
+    """
 
     def __init__(self, path=FIXTURE_PATH, places=None):
         self.path = Path(path)
@@ -112,7 +115,7 @@ class LodgingBook:
 
     def cities(self, domestic):
         return [
-            city for city in self.places.destinations
+            city for city in self.places.targets()
             if (city['fields']['country_code'] == 'KR') == domestic
         ]
 

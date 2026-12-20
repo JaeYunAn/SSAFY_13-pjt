@@ -16,6 +16,8 @@ const TAXI_SAVES = 20 // 예산이 넉넉할 때 택시가 이만큼(분) 빠르
 const ROOMY_BUDGET = 150000 // 1인 하루 예산(원)이 이 이상이면 넉넉하다.
 const BICYCLE_MAX = 20 // 자전거는 이 시간(분) 안일 때만 권한다.
 const BICYCLE_SAVES = 5
+// 서버가 비행기로 어림잡은 대중교통의 detail. backend/trips/routes.py의 FLIGHT_DETAIL과 같은 값이다.
+export const FLIGHT = '비행기'
 
 // 1인 하루 예산. 예산이 없으면 null
 export function dailyBudget(trip) {
@@ -36,6 +38,9 @@ export function chooseMode(options, trip) {
 
   if (known(walk?.minutes) && walk.minutes <= walkLimit) {
     return pick('walk', `걸어서 ${walk.minutes}분으로, 한 번에 걷는 시간(${walkLimit}분) 안입니다.`)
+  }
+  if (transit?.detail === FLIGHT && known(transit.minutes)) {
+    return { mode: 'transit', label: '비행기', reason: '먼 거리라 비행기로 가는 것을 권합니다.' }
   }
   if (trip.transport === '렌터카') {
     return { mode: 'taxi', label: '자동차(렌터카)', reason: '렌터카로 다니는 여행입니다.' }

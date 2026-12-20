@@ -53,9 +53,15 @@ function monthText(months) {
 
 const percent = (value) => (value === null ? '확인 필요' : `${value}%`)
 // 설문 Q41에서 숙소 옮기기를 골랐으면 먼 도시도, 아니면 근교 당일치기로 갈 도시를 보여 준다.
+// 비행기(섬은 배도)로 가야 하는 도시는 4박 이상인 여행에만 나온다.
 const movesLodging = computed(() => trip.value.preferences.day_trip === '숙소 옮기기')
 const companionText = (place) =>
-  place.companions.map((city) => `${city.name}(${city.distance_km}km · ${city.score}점)`).join(', ')
+  place.companions
+    .map(
+      (city) =>
+        `${city.name}(${city.distance_km}km${city.flight ? ' · 비행기' : ''} · ${city.score}점)`,
+    )
+    .join(', ')
 
 // 점수에 쓰는 조건을 글로 바꾼다.
 const basicConditions = computed(() => {

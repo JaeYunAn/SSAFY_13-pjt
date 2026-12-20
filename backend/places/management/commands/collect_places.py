@@ -9,12 +9,15 @@
     python manage.py collect_places photos      사진 없는 관광지의 사진 (국내는 Key 필요)
 
 모은 뒤 python manage.py loaddata places 를 실행하면 DB에 들어간다.
+--only 셀축 파묵칼레 처럼 여행지 이름을 붙이면 그 여행지만 모으고 다른 여행지는 그대로 둔다.
+places/collectors/cities.py에 도시를 새로 넣었을 때 쓴다.
 """
 from django.core.management.base import BaseCommand, CommandError
 
 from places.collectors import (
     climate, photos, public_data, travel_costs, wikidata, worldbank,
 )
+from places.collectors.cities import CITIES
 from places.collectors.common import CollectError, KeyMissing, PlaceBook
 
 COLLECTORS = {
@@ -34,9 +37,18 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('source', choices=COLLECTORS, help='데이터를 모을 곳')
+        parser.add_argument('--only', nargs='+', metavar='여행지', help='이 여행지만 모은다')
 
     def handle(self, *args, **options):
-        book = PlaceBook()
+        book = PlaceBook(only=options['only'])
+        known = {city[0] for city in CITIES} | {
+            row['fields']['name'] for row in book.destinations
+        }
+        if unknown := book.only - known:
+            raise CommandError(
+                f'모르는 여행지: {", ".join(sorted(unknown))}. '
+                'places/collectors/cities.py에 먼저 넣으세요.'
+            )
         try:
             counts = COLLECTORS[options['source']](book, self.stdout.write)
         except KeyMissing as error:
