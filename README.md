@@ -60,6 +60,16 @@ python manage.py runserver
 
 `loaddata places lodgings`는 여행지, 관광지, 숙소 데이터를 DB에 넣습니다. 다시 실행해도 겹치지 않습니다.
 
+**커뮤니티 시연 데이터**가 필요하면 위 관광지 데이터를 불러온 뒤 `backend`에서 한 번 실행합니다.
+
+```bash
+python manage.py load_community
+```
+
+로그인할 수 없는 예시 회원 3명, 글 10개, 댓글 15개, 좋아요 20개, 서울·부산·도쿄의 공개 코스 3개와 일정 12개가 추가됩니다. 글과 코스 제목에 `[예시]`가 붙습니다. 방문 시각은 시연용 일정입니다.
+
+이 명령은 `community/fixtures/community.json`을 읽고 예시 번호나 회원 아이디가 이미 있으면 저장 전에 중단합니다. 기존 DB에서 `loaddata community`를 직접 실행하면 같은 번호의 데이터가 바뀔 수 있습니다.
+
 > 프로젝트 폴더를 통째로 복사했다면 `venv`가 옛 폴더를 가리킵니다. `python -m venv --clear venv`로 다시 만든 뒤 패키지를 설치합니다.
 
 **관리자 페이지**: 관리자 계정을 한 번 만든 뒤 서버를 켜고 http://127.0.0.1:8000/admin/ 에 들어갑니다.
@@ -153,6 +163,7 @@ git pull
 | `backend/requirements.txt` | 가상환경을 켜고 `python -m pip install -r requirements.txt` |
 | `backend/*/migrations/` | `python manage.py migrate` |
 | `backend/places/fixtures/` | `python manage.py loaddata places lodgings` |
+| `backend/community/fixtures/community.json` | 시연용 DB에 처음 한 번만 `python manage.py load_community` |
 | `frontend/package-lock.json` | `npm ci` |
 | `.env.example` | 내 `.env`에 새 항목 추가 |
 
