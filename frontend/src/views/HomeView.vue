@@ -126,57 +126,6 @@ const {
   </div>
 </template>
 <style scoped>
-:global(body:has(.home)) {
-  --gutter: max(6vw, calc((100vw - 1380px) / 2));
-  background: #f8f7f2;
-  color: #24332e;
-  font-family: Pretendard, 'Malgun Gothic', sans-serif;
-}
-:global(.page:has(.home)) {
-  max-width: none;
-  padding: 0;
-}
-:global(body:has(.home) .site-header) {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: #fffef8;
-  padding: 16px var(--gutter);
-  border: 0;
-  box-shadow: 0 2px 12px #204d3810;
-  color: #244c3d;
-  column-gap: 5vw;
-}
-:global(body:has(.home) .brand) {
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: -0.06em;
-}
-:global(body:has(.home) .brand:after) {
-  content: ' PUMJA';
-  font: bold 13px monospace;
-  letter-spacing: 0.08em;
-}
-:global(body:has(.home) .menu) {
-  flex: 1 1 520px;
-  align-items: center;
-  gap: 10px 2vw;
-  font-weight: 600;
-  font-size: 15px;
-}
-:global(body:has(.home) .menu a:nth-child(4)) {
-  margin-left: auto;
-}
-:global(body:has(.home) .menu a:last-child) {
-  padding: 8px 18px;
-  background: #244c3d;
-  color: white;
-  border-radius: 30px;
-}
-:global(body:has(.home) .menu a:hover) {
-  text-decoration-color: #e9b949;
-  text-underline-offset: 7px;
-}
 .home {
   word-break: keep-all;
   overflow-wrap: anywhere;
