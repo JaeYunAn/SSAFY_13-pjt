@@ -724,7 +724,7 @@ Refresh 토큰을 사용할 수 없게 한다
 
 ```text
 [요청]
-쿼리: country(나라), q(검색어), page(쪽)
+쿼리: country(나라), q(검색어), page(쪽), order=popular(관심 등록이 있는 도시만 관광지별 관심 등록 수 합계가 큰 순서)
 
 [응답]
 200 { "count": 120, "results": [
@@ -775,7 +775,8 @@ Refresh 토큰을 사용할 수 없게 한다
 [응답]
 200 { "id": 10, "name": "해운대해수욕장", "address": "...",
   "latitude": 35.15, "longitude": 129.16, "open_hours": "...",
-  "liked": false, "source": "TourAPI" }
+  "liked": false, "source": "TourAPI", "reviews": [] }
+  (reviews는 해당 관광지가 일정에 포함된 여행의 후기 목록. id, title, nickname, rating, created_at만 제공)
 404 관광지 없음
 ```
 
@@ -897,7 +898,8 @@ Refresh 토큰을 사용할 수 없게 한다
 
 [응답]
 200 { "id": 7, "purpose": "휴식", "destination": 3, "country_code": "KR", "lodging": 52,
-  "lodging_name": "OO호텔", "lodging_location": { "lat": 35.16, "lng": 129.16 }, "is_public": false }
+  "lodging_name": "OO호텔", "lodging_address": "숙소 주소",
+  "lodging_location": { "lat": 35.16, "lng": 129.16 }, "is_public": false }
 403 내 여행이 아님 / 404 여행 없음
 ```
 
@@ -1076,7 +1078,7 @@ Refresh 토큰을 사용할 수 없게 한다
 200 [ { "id": 21, "date": "2027-01-10", "title": "해운대해수욕장",
   "is_fixed": false, "category": "자연", "latitude": 35.15, "longitude": 129.16,
   "warnings": ["쉬는 날입니다."] }, ... ]
-  (관광지가 없는 일정은 category, latitude, longitude가 null)
+  (address는 관광지 주소로, 정보가 없으면 빈 문자열. 관광지가 없는 일정은 category, latitude, longitude가 null)
 ```
 
 #### 27. 일정 추가 API

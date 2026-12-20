@@ -12,6 +12,21 @@ const sensitive = reactive({ agree: false, allergies: '', religion: '' })
 const busy = ref(false)
 const errorMessage = ref('')
 const notice = ref('')
+const password = ref('')
+
+function withdraw() {
+  if (!window.confirm('계정과 여행, 게시글, 댓글을 삭제하고 탈퇴할까요? 복구할 수 없습니다.'))
+    return
+  return run(async () => {
+    try {
+      await client.delete('/accounts/me/', { data: { password: password.value } })
+      auth.clearTokens()
+      await router.replace({ name: 'home' })
+    } finally {
+      password.value = ''
+    }
+  }, '탈퇴 요청을 처리하지 못했습니다. 다시 시도해 주세요.')
+}
 
 async function run(action, fallback) {
   busy.value = true
@@ -113,6 +128,22 @@ onMounted(load)
       </section>
       <section>
         <button :disabled="busy" @click="logout">로그아웃</button>
+      </section>
+      <section>
+        <details>
+          <summary>회원 탈퇴</summary>
+          <p>
+            회원 정보, 저장한 여행, 관심 관광지, 게시글과 댓글이 삭제됩니다. 삭제 후 복구할 수
+            없습니다.
+          </p>
+          <form @submit.prevent="withdraw">
+            <label
+              >현재 비밀번호
+              <input v-model="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button :disabled="busy || !password">계정 삭제 및 탈퇴</button>
+          </form>
+        </details>
       </section>
       <p v-if="busy" role="status">처리 중…</p>
     </template>

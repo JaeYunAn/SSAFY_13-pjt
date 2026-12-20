@@ -451,12 +451,17 @@ class RouteApiTests(ScheduleTestCase):
         self.assertEqual(self.get('lodging', 'lodging', trip=no_lodging).status_code, 400)
 
     def test_map_locations_are_in_my_trip_and_schedules(self):
-        self.schedule('미술관', attraction=self.place('미술관', '문화', km=1))
+        museum = self.place('미술관', '문화', km=1)
+        museum.address = '미술관로 1'
+        museum.save(update_fields=['address'])
+        self.schedule('미술관', attraction=museum)
         self.schedule('점심 식사', start=12, end=13)
         trip = self.client.get(f'{TRIPS}{self.my_trip.pk}/').data
         self.assertEqual(trip['lodging_location'], {'lat': 35, 'lng': 129})
+        self.assertEqual(trip['lodging_address'], '비밀주소 1')
         self.assertEqual(trip['country_code'], 'KR')
         rows = self.client.get(f'{TRIPS}{self.my_trip.pk}/schedules/').data
+        self.assertEqual([row['address'] for row in rows], ['미술관로 1', ''])
         self.assertEqual(
             [(row['category'], row['latitude'] and round(row['latitude'], 3), row['longitude'])
              for row in rows],
@@ -466,6 +471,7 @@ class RouteApiTests(ScheduleTestCase):
         listed = self.client.get(TRIPS).data
         listed = listed.get('results', listed) if isinstance(listed, dict) else listed
         self.assertNotIn('lodging_location', listed[0])
+        self.assertNotIn('lodging_address', listed[0])
 
     def test_owner_only(self):
         others = self.trip(user=self.other, destination=self.busan, lodging=self.hotel)

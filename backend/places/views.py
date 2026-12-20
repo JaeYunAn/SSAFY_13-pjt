@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -27,6 +28,10 @@ class DestinationListView(generics.ListAPIView):
             queryset = queryset.filter(country_code__iexact=country)
         if q := params.get('q', '').strip():
             queryset = queryset.filter(name__icontains=q)
+        if params.get('order') == 'popular':
+            queryset = queryset.annotate(
+                interests=Count('attractions__likes')
+            ).filter(interests__gt=0).order_by('-interests', 'name', 'pk')
         return queryset
 
 

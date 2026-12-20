@@ -72,6 +72,27 @@ class AccountTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {response.data["access"]}')
         return response.data['refresh']
 
+    def test_withdrawal_requires_current_password_and_removes_only_self(self):
+        url = self.base + 'me/'
+        self.assertEqual(self.client.delete(url).status_code, 401)
+        refresh = self.login()
+        other = User.objects.create_user(username='another', nickname='다른 회원')
+        self.client.put(url + 'sensitive/', {'agree': True, 'allergies': '테스트'})
+        self.assertTrue(SensitiveInfo.objects.exists())
+        for payload in ({}, {'password': 'wrong'}, {'password': 123}):
+            self.assertEqual(self.client.delete(url, payload, format='json').status_code, 400)
+        self.assertEqual(User.objects.count(), 2)
+        response = self.client.delete(url, {
+            'password': self.signup['password'], 'id': other.pk,
+        }, format='json')
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(User.objects.get(), other)
+        self.assertFalse(SensitiveInfo.objects.exists())
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.client.credentials()
+        response = self.client.post(self.base + 'token/refresh/', {'refresh': refresh})
+        self.assertEqual(response.status_code, 401)
+
     def test_signup_and_duplicate_username(self):
         response = self.client.post(self.base + 'signup/', self.signup)
         self.assertEqual(response.status_code, 201)

@@ -1,4 +1,7 @@
+from django.db.models import F
 from rest_framework import serializers
+
+from community.models import Post
 
 from .models import Attraction, Destination
 
@@ -36,14 +39,24 @@ class AttractionDetailSerializer(serializers.ModelSerializer):
         source='destination.country_code', read_only=True
     )
     liked = serializers.SerializerMethodField()
+    reviews = serializers.SerializerMethodField()
 
     class Meta:
         model = Attraction
         fields = [
             'id', 'name', 'category', 'destination', 'destination_name',
             'country_code', 'address', 'latitude', 'longitude', 'open_hours',
-            'image_url', 'liked', 'source', 'source_id',
+            'image_url', 'liked', 'source', 'source_id', 'reviews',
         ]
+
+    def get_reviews(self, attraction):
+        # 같은 장소를 여러 번 방문했어도 후기 한 건만 보여 준다.
+        reviews = Post.objects.filter(
+            category='후기', trip__schedules__attraction=attraction, user_id=F('trip__user_id'),
+        ).order_by('-created_at', '-pk').values(
+            'id', 'title', 'rating', 'created_at', nickname=F('user__nickname'),
+        ).distinct()
+        return list(reviews)
 
     def get_liked(self, attraction):
         user = self.context['request'].user

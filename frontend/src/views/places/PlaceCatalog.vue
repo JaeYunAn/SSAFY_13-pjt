@@ -1,11 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+import AddToTrip from './AddToTrip.vue'
 import client from '@/api/client'
 import PlacePhoto from './PlacePhoto.vue'
 import './places.css'
 
 const props = defineProps({ favorites: Boolean })
+const route = useRoute()
 const categories = ['휴식', '맛집', '자연', '문화', '쇼핑', '활동']
 const regions = new Intl.DisplayNames(['ko'], { type: 'region' })
 const destinations = ref([])
@@ -48,6 +50,17 @@ async function loadDestinations() {
 }
 
 if (!props.favorites) loadDestinations()
+
+watch(
+  () => route.query.destination,
+  (id) => {
+    if (props.favorites) return
+    country.value = ''
+    destination.value = typeof id === 'string' && /^\d+$/.test(id) ? id : ''
+    applyFilters()
+  },
+  { immediate: true },
+)
 
 watch(
   [filters, page, reload],
@@ -172,6 +185,7 @@ async function remove(place) {
                 }}</RouterLink>
               </h2>
               <p>주소 {{ place.address?.trim() || '확인 필요' }}</p>
+              <AddToTrip v-if="favorites" :place="place" />
               <button
                 v-if="favorites"
                 type="button"

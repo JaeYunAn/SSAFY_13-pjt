@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import PlaceMap from './PlaceMap.vue'
+import AddToTrip from './AddToTrip.vue'
 import PlacePhoto from './PlacePhoto.vue'
 import './places.css'
 
@@ -123,8 +124,30 @@ async function toggleLike() {
             <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'likes' }">관심 관광지 목록</RouterLink>
           </div>
           <p v-if="actionError" role="alert">{{ actionError }}</p>
+          <AddToTrip :key="place.id" :place="place" />
         </div>
       </div>
+      <section class="reviews">
+        <h2>이곳을 일정에 담은 여행 후기</h2>
+        <p v-if="!place.reviews?.length">아직 등록된 여행 후기가 없어요.</p>
+        <article v-for="review in place.reviews" :key="review.id">
+          <RouterLink :to="'/community/' + review.id">{{ review.title }}</RouterLink>
+          <p class="place-meta">
+            {{ review.nickname || '여행자' }} · 여행 별점 {{ review.rating ?? '미입력' }}
+          </p>
+        </article>
+      </section>
     </template>
   </section>
 </template>
+
+<style scoped>
+.reviews {
+  margin-top: 2rem;
+  overflow-wrap: anywhere;
+}
+.reviews article {
+  border-top: 1px solid var(--place-border);
+  padding: 1rem 0;
+}
+</style>

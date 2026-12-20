@@ -412,11 +412,13 @@ onBeforeUnmount(() => {
         {{ index + 1 }}일차 · {{ date.slice(5) }}
       </button>
     </div>
-    <p class="sub">
+    <p v-if="status === 'ready'" class="sub">
       선을 누르면 예산과 일행에 맞춘 이동 방법과 걸리는 시간을, 장소를 누르면 영업시간과 리뷰를 볼
       수 있습니다.
     </p>
-    <p v-if="!lodging" class="sub">숙소를 고르면 숙소에서 출발하고 돌아오는 선도 그립니다.</p>
+    <p v-if="status === 'ready' && !lodging" class="sub">
+      숙소를 고르면 숙소에서 출발하고 돌아오는 선도 그립니다.
+    </p>
 
     <div class="map-layout">
       <div>
@@ -429,9 +431,9 @@ onBeforeUnmount(() => {
         />
         <p v-if="status === 'loading'" role="status">지도를 불러오는 중입니다.</p>
         <p v-else-if="status === 'unavailable'" role="status">
-          지도를 표시할 수 없습니다. 오른쪽 목록에서 이동 방법을 볼 수 있습니다.
+          지도를 표시할 수 없습니다. 방문 순서대로 주소와 이동 방법을 확인해 주세요.
         </p>
-        <p class="map-legend sub">
+        <p v-if="status === 'ready'" class="map-legend sub">
           <span class="dot" :style="{ background: COLORS.lodging }" /> 숙소
           <span class="dot" :style="{ background: COLORS.place }" /> 관광지
           <span class="dot" :style="{ background: COLORS.meal }" /> 식당
@@ -547,7 +549,7 @@ onBeforeUnmount(() => {
             </template>
           </template>
         </section>
-        <p v-else class="sub">지도에서 선이나 장소를 눌러 보세요.</p>
+        <p v-else-if="status === 'ready'" class="sub">지도에서 선이나 장소를 눌러 보세요.</p>
 
         <ol class="map-stops">
           <li v-if="lodging">
@@ -555,6 +557,9 @@ onBeforeUnmount(() => {
               <span class="badge" :style="{ background: COLORS.lodging }">숙</span>
               {{ lodging.name }} 출발
             </button>
+            <div v-if="status === 'unavailable'" class="sub">
+              {{ trip.lodging_address?.trim() || '숙소 주소 확인 필요' }}
+            </div>
           </li>
           <template v-for="stop in stops" :key="stop.key">
             <li v-if="segmentTo(stop)" class="map-move">
@@ -603,6 +608,9 @@ onBeforeUnmount(() => {
                   </template>
                 </template>
               </template>
+              <div v-if="status === 'unavailable'" class="sub">
+                {{ stop.item.address?.trim() || '주소 확인 필요' }}
+              </div>
             </li>
           </template>
           <li v-if="lastSegment" class="map-move">

@@ -72,6 +72,13 @@ class LogoutView(APIView):
 
 
 class ProfileView(APIView):
+    def delete(self, request):
+        password = request.data.get('password') if isinstance(request.data, dict) else None
+        if not isinstance(password, str) or not password or not request.user.check_password(password):
+            raise serializers.ValidationError({'password': ['현재 비밀번호를 확인해 주세요.']})
+        request.user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     def get(self, request):
         return Response(ProfileSerializer(request.user).data)
 

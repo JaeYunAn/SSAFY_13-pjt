@@ -3,6 +3,9 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from community.models import Post
+from trips.models import ScheduleItem, Trip
+
 from .models import Attraction, AttractionLike, Destination
 
 
@@ -108,6 +111,33 @@ class AttractionApiTests(TestCase):
         self.beach = make_attraction(self.busan)
         self.temple = make_attraction(self.busan, '범어사', category='문화')
         self.castle = make_attraction(self.osaka, '오사카성', category='문화')
+
+    def test_popular_destinations_count_all_likes_and_skip_empty_cities(self):
+        user = get_user_model().objects.create_user(username='visitor')
+        make_destination('서울')
+        for place in (self.castle, self.beach, self.temple):
+            AttractionLike.objects.create(user=user, attraction=place)
+        url = '/api/v1/destinations/'
+        result = self.client.get(url, {'order': 'popular'}).data
+        self.assertEqual([city['name'] for city in result['results']], ['부산', '오사카'])
+        self.assertEqual(self.client.get(url).data['count'], 3)
+
+    def test_detail_shows_each_related_review_once_without_personal_data(self):
+        user = get_user_model().objects.create_user(username='visitor', nickname='여행자')
+        trip = Trip.objects.create(
+            user=user, destination=self.busan, title='비공개여행', purpose='자연', people=1,
+            start_date='2026-01-01', end_date='2026-01-02', preferences={'memo': '비공개답변'},
+        )
+        for day in ('2026-01-01', '2026-01-02'):
+            ScheduleItem.objects.create(trip=trip, attraction=self.beach, date=day,
+                                        title='산책', start_time='10:00', end_time='11:00')
+        Post.objects.create(user=user, trip=trip, category='코스', title='코스', content='내용')
+        review = Post.objects.create(user=user, trip=trip, category='후기', title='부산 후기',
+                                     content='내용', rating=5)
+        response = self.client.get(f'{self.url}{self.beach.pk}/')
+        self.assertEqual([r['id'] for r in response.json()['reviews']], [review.pk])
+        self.assertEqual(set(response.json()['reviews'][0]), {'id', 'nickname', 'rating', 'title', 'created_at'})
+        self.assertEqual(self.client.get(f'{self.url}{self.temple.pk}/').json()['reviews'], [])
 
     def names(self, **params):
         response = self.client.get(self.url, params)

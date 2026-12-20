@@ -42,6 +42,7 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
     end_time = serializers.TimeField(format='%H:%M')
     cost = StrictIntegerField(min_value=0, max_value=2_147_483_647, required=False)
     attraction_name = serializers.CharField(source='attraction.name', default=None, read_only=True)
+    address = serializers.CharField(source='attraction.address', default='', read_only=True)
     open_hours = serializers.CharField(source='attraction.open_hours', default='', read_only=True)
     # 지도에 표시할 위치와 분류. 관광지가 없는 일정(식사 등)은 null이다.
     category = serializers.CharField(source='attraction.category', default=None, read_only=True)
@@ -53,7 +54,7 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
         model = ScheduleItem
         fields = [
             'id', 'attraction', 'attraction_name', 'title', 'date', 'start_time', 'end_time',
-            'cost', 'is_fixed', 'open_hours', 'category', 'latitude', 'longitude', 'warnings',
+            'cost', 'is_fixed', 'open_hours', 'category', 'latitude', 'longitude', 'address', 'warnings',
         ]
         extra_kwargs = {'title': {'required': False}}
 
@@ -192,6 +193,7 @@ class TripSerializer(serializers.ModelSerializer):
     )
     # 일정 지도에 쓴다. 본인 여행에서만 보여 준다.
     lodging_location = serializers.SerializerMethodField()
+    lodging_address = serializers.CharField(source='lodging.address', default='', read_only=True)
     country_code = serializers.CharField(
         source='destination.country_code', default=None, read_only=True
     )
@@ -206,7 +208,7 @@ class TripSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
             'transport', 'destination', 'destination_name', 'country_code',
-            'lodging', 'lodging_name', 'lodging_location', 'wanted_attractions',
+            'lodging', 'lodging_name', 'lodging_location', 'lodging_address', 'wanted_attractions',
             'need_water', 'need_toilet', 'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
