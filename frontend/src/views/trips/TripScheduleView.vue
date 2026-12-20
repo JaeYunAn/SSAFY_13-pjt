@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import BerryCat from '@/components/home/BerryCat.vue'
 import AttractionPicker from './AttractionPicker.vue'
+import PackingQuest from './PackingQuest.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
 import { staysOf, stayText } from './stays'
@@ -355,6 +356,7 @@ async function remove(item) {
         <button type="button" @click="reveal(timeline)">
           날짜별 일정 · {{ schedules.length }}개
         </button>
+        <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
       <section v-if="trip.destination" ref="planner" tabindex="-1" class="box planner">
         <div class="plan-title">
