@@ -1,10 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import courses, views
 
 app_name = 'trips'
 
 urlpatterns = [
+    path('courses/', courses.CourseListView.as_view(), name='course-list'),
+    path('courses/<int:pk>/', courses.CourseDetailView.as_view(), name='course-detail'),
+    path('courses/<int:pk>/copies/', courses.CourseCopyView.as_view(), name='course-copy'),
     path('trips/', views.TripListView.as_view()),
     path('trips/<int:pk>/', views.TripDetailView.as_view()),
     path('trips/<int:pk>/schedules/', views.ScheduleListView.as_view()),
