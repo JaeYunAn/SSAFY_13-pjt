@@ -1,4 +1,5 @@
 ﻿<script setup>
+import AccountHeader from './AccountHeader.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import client from '@/api/client'
@@ -86,50 +87,50 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="account-form">
-    <h1>프로필</h1>
+  <div class="account-form profile">
+    <AccountHeader title="프로필" caption="TRAVELER PROFILE" />
     <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>
     <template v-if="profile">
-      <section>
-        <h2>기본 정보</h2>
-        <form @submit.prevent="saveProfile">
-          <label>별명 <input v-model="profile.nickname" maxlength="30" required /></label>
-          <label><input v-model="profile.has_license" type="checkbox" /> 운전면허가 있어요</label>
-          <label><input v-model="profile.smokes" type="checkbox" /> 흡연해요</label>
-          <label><input v-model="profile.drinks" type="checkbox" /> 음주해요</label>
-          <button :disabled="busy">프로필 저장</button>
-        </form>
-      </section>
-      <section>
-        <h2>민감정보 (선택)</h2>
-        <p v-if="profile.sensitive_agreed">
-          저장에 동의한 상태입니다. 새로 저장하면 아래 입력값으로 바뀝니다.
-        </p>
-        <form @submit.prevent="saveSensitive">
-          <label
-            ><input v-model="sensitive.agree" type="checkbox" /> 여행에 참고하기 위한 알레르기·종교
-            정보 저장에 동의합니다.</label
-          >
-          <template v-if="sensitive.agree">
-            <label>알레르기 <input v-model="sensitive.allergies" maxlength="200" /></label>
-            <label>종교 <input v-model="sensitive.religion" maxlength="50" /></label>
-            <button :disabled="busy">민감정보 저장</button>
-          </template>
-          <button
-            v-if="profile.sensitive_agreed"
-            type="button"
-            :disabled="busy"
-            @click="revokeSensitive"
-          >
-            동의 철회 및 삭제
-          </button>
-        </form>
-      </section>
-      <section>
+      <div class="settings">
+        <section>
+          <h2>기본 정보</h2>
+          <form @submit.prevent="saveProfile">
+            <label>별명 <input v-model="profile.nickname" maxlength="30" required /></label>
+            <label><input v-model="profile.has_license" type="checkbox" /> 운전면허가 있어요</label>
+            <label><input v-model="profile.smokes" type="checkbox" /> 흡연해요</label>
+            <label><input v-model="profile.drinks" type="checkbox" /> 음주해요</label>
+            <button :disabled="busy">프로필 저장</button>
+          </form>
+        </section>
+        <section>
+          <h2>민감정보 (선택)</h2>
+          <p v-if="profile.sensitive_agreed">
+            저장에 동의한 상태입니다. 새로 저장하면 아래 입력값으로 바뀝니다.
+          </p>
+          <form @submit.prevent="saveSensitive">
+            <label
+              ><input v-model="sensitive.agree" type="checkbox" /> 여행에 참고하기 위한
+              알레르기·종교 정보 저장에 동의합니다.</label
+            >
+            <template v-if="sensitive.agree">
+              <label>알레르기 <input v-model="sensitive.allergies" maxlength="200" /></label>
+              <label>종교 <input v-model="sensitive.religion" maxlength="50" /></label>
+              <button :disabled="busy">민감정보 저장</button>
+            </template>
+            <button
+              v-if="profile.sensitive_agreed"
+              type="button"
+              :disabled="busy"
+              @click="revokeSensitive"
+            >
+              동의 철회 및 삭제
+            </button>
+          </form>
+        </section>
+      </div>
+      <section class="session">
         <button :disabled="busy" @click="logout">로그아웃</button>
-      </section>
-      <section>
         <details>
           <summary>회원 탈퇴</summary>
           <p>

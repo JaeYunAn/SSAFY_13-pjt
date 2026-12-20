@@ -122,7 +122,7 @@ async function remove(place) {
 </script>
 
 <template>
-  <section class="places-screen">
+  <section class="places-screen" :class="{ favorites }">
     <header class="atlas">
       <div>
         <span class="atlas-label">{{ favorites ? 'MY COLLECTION' : 'PLACE EXPLORER' }}</span>
@@ -151,6 +151,10 @@ async function remove(place) {
         <BerryCat curious />
       </div>
     </header>
+    <div class="collection" v-if="favorites">
+      <span>저장한 장소를 내 여행 일정에 추가해 보세요.</span>
+      <RouterLink :to="{ name: 'places' }">관광지 더 찾기 →</RouterLink>
+    </div>
     <template v-if="!favorites">
       <form class="place-filters" @submit.prevent="applyFilters">
         <label
@@ -198,7 +202,6 @@ async function remove(place) {
             ? '저장한 관광지가 없습니다.'
             : '검색 결과가 없습니다. 다른 검색어나 분류를 선택해 보세요.'
         }}
-        <RouterLink v-if="favorites" :to="{ name: 'places' }">관광지 찾기</RouterLink>
       </p>
       <template v-else>
         <p class="place-count" role="status">
@@ -207,6 +210,7 @@ async function remove(place) {
         </p>
         <ul class="place-grid">
           <li v-for="place in result.results" :key="place.id" class="place-card">
+            <span v-if="favorites" class="bookmark" aria-hidden="true">♥</span>
             <PlacePhoto :place="place" />
             <div class="place-card-body">
               <p class="place-meta">
@@ -221,6 +225,8 @@ async function remove(place) {
               <AddToTrip v-if="favorites" :place="place" />
               <button
                 v-if="favorites"
+                class="remove"
+                :aria-label="place.name + ' 관심 취소'"
                 type="button"
                 :disabled="removing !== null"
                 @click="remove(place)"
@@ -247,3 +253,52 @@ async function remove(place) {
     </template>
   </section>
 </template>
+
+<style scoped>
+.favorites .atlas {
+  background: linear-gradient(110deg, #fbeadf, #fff2cf);
+}
+.collection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  color: #52675e;
+}
+.collection a {
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.favorites .place-grid {
+  align-items: start;
+}
+.bookmark {
+  position: absolute;
+  top: 0;
+  right: 18px;
+  padding: 6px 10px 14px;
+  color: white;
+  background: #ad4940;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  font-size: 19px;
+}
+.favorites .place-address {
+  border-bottom: 1px dashed var(--edge);
+  padding-bottom: 16px;
+}
+.favorites :deep(.add-trip > button) {
+  width: 100%;
+  background: var(--pine);
+  color: white;
+}
+.page .favorites button.remove {
+  display: block;
+  margin: auto;
+  min-height: 36px;
+  border: 0;
+  font-size: 14px;
+  padding: 4px 12px;
+  color: #934340;
+}
+</style>
