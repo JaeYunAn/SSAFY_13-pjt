@@ -4,10 +4,12 @@ import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
+import { nightsOf, staysOf } from './stays'
 import { ANY, CARDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
 const TOP_COUNT = 5
+const MAX_STAYS = 10
 const SCORES = [
   { key: 'location', name: '위치', max: 45 },
   { key: 'kind', name: '종류·등급', max: 20 },
@@ -40,6 +42,26 @@ const status = ref('')
 const error = ref('')
 const saving = ref(null)
 const saveError = ref('')
+// 숙소 구간. 구간이 없으면 여행 전체가 한 구간이다.
+const activeIndex = ref(0)
+const editing = ref(false)
+const draft = ref([])
+const cities = ref([])
+const planError = ref('')
+const planSaving = ref(false)
+let draftKey = 0
+
+const stays = computed(() => staysOf(trip.value))
+const activeStay = computed(() => stays.value[activeIndex.value] ?? stays.value[0])
+const nights = computed(() => nightsOf(trip.value))
+const draftNights = computed(() => draft.value.reduce((sum, row) => sum + (row.nights || 0), 0))
+const cityOptions = computed(() => [
+  { id: trip.value.destination, label: `${trip.value.destination_name} (대표 여행지)` },
+  ...cities.value.map((city) => ({
+    id: city.id,
+    label: `${city.name} · ${city.distance_km}km · 관광지 ${city.sights}곳`,
+  })),
+])
 
 const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.params.id } }))
 const answers = computed(() => trip.value.preferences)
@@ -112,6 +134,7 @@ async function load() {
   const url = `/trips/${route.params.id}/`
   error.value = ''
   saveError.value = ''
+  editing.value = false
   status.value = '숙소를 불러오는 중입니다.'
   try {
     trip.value = (await client.get(url)).data
@@ -121,13 +144,12 @@ async function load() {
       await router.replace(next)
       return
     }
-    let { data } = await client.get(`${url}lodging-recommendations/`)
-    if (!data.length) {
-      status.value =
-        '숙소 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.'
-      data = (await client.post(`${url}lodging-recommendations/`)).data
-    }
-    lodgings.value = data
+    // 숙소를 아직 고르지 않은 첫 구간부터 보여 준다.
+    activeIndex.value = Math.max(
+      0,
+      stays.value.findIndex((stay) => !stay.lodging),
+    )
+    await loadLodgings()
   } catch (failure) {
     error.value =
       { 403: '내 여행이 아닙니다.', 404: '여행을 찾을 수 없습니다.' }[failure.response?.status] ??
@@ -137,12 +159,99 @@ async function load() {
   }
 }
 
-// 고른 숙소를 저장하고 일정 작성으로 간다. null이면 숙소 없이 넘어간다.
+// 지금 고른 구간의 숙소 추천. 없으면 새로 만든다.
+async function loadLodgings() {
+  const stay = activeStay.value
+  const url = `/trips/${trip.value.id}/lodging-recommendations/`
+  const config = stay.id ? { params: { stay: stay.id } } : {}
+  lodgings.value = []
+  let { data } = await client.get(url, config)
+  if (!data.length) {
+    status.value = `${stay.destination_name}의 숙소 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.`
+    data = (await client.post(url, null, config)).data
+  }
+  lodgings.value = data
+}
+
+async function selectStay(index) {
+  activeIndex.value = index
+  error.value = ''
+  saveError.value = ''
+  status.value = '숙소를 불러오는 중입니다.'
+  try {
+    await loadLodgings()
+  } catch {
+    error.value = '숙소를 추천하지 못했습니다.'
+  } finally {
+    status.value = ''
+  }
+}
+
+async function openEditor() {
+  planError.value = ''
+  const half = Math.ceil(nights.value / 2)
+  const rows =
+    stays.value.length > 1
+      ? stays.value.map((stay) => ({ destination: stay.destination, nights: stay.nights }))
+      : [
+          { destination: trip.value.destination, nights: half },
+          { destination: trip.value.destination, nights: nights.value - half },
+        ]
+  draft.value = rows.map((row) => ({ ...row, key: ++draftKey }))
+  editing.value = true
+  if (!cities.value.length) {
+    try {
+      const { data } = await client.get(`/destinations/${trip.value.destination}/`)
+      cities.value = data.country_cities ?? []
+    } catch {
+      planError.value =
+        '다른 도시 목록을 불러오지 못했습니다. 같은 도시에서 숙소만 옮길 수 있습니다.'
+    }
+  }
+}
+
+function addRow() {
+  const last = draft.value.at(-1)
+  if (last.nights > 1) last.nights -= 1
+  draft.value.push({ key: ++draftKey, destination: trip.value.destination, nights: 1 })
+}
+
+// 구간을 저장한다. 빈 목록이면 한 숙소에만 묵는다. 같은 자리의 같은 도시는 고른 숙소를 그대로 둔다.
+async function savePlan(entries) {
+  planSaving.value = true
+  planError.value = ''
+  const plan =
+    entries ?? draft.value.map((row) => ({ destination: row.destination, nights: row.nights }))
+  try {
+    await client.put(`/trips/${trip.value.id}/stays/`, { stays: plan })
+    await load()
+  } catch (failure) {
+    planError.value = failure.response?.data?.stays?.[0] ?? '숙소 구간을 저장하지 못했습니다.'
+  } finally {
+    planSaving.value = false
+  }
+}
+
+// 고른 숙소를 저장한다. null이면 숙소 없이 넘어간다. 숙소를 고를 구간이 남았으면 그 구간으로,
+// 아니면 일정 작성으로 간다.
 async function choose(lodging) {
+  const stay = activeStay.value
   saving.value = lodging ?? 'none'
   saveError.value = ''
   try {
-    if (trip.value.lodging !== lodging) {
+    if (stay.id) {
+      if (stay.lodging !== lodging) {
+        const url = `/trips/${trip.value.id}/stays/${stay.id}/`
+        const { data } = await client.patch(url, { lodging })
+        trip.value.stays = trip.value.stays.map((row) => (row.id === data.id ? data : row))
+      }
+      const next = stays.value.findIndex((row, index) => index > activeIndex.value && !row.lodging)
+      if (next !== -1) {
+        saving.value = null
+        await selectStay(next)
+        return
+      }
+    } else if (trip.value.lodging !== lodging) {
       await client.patch(`/trips/${trip.value.id}/`, { lodging })
     }
     await router.push({ name: 'trip-schedule', params: { id: trip.value.id } })
@@ -164,9 +273,92 @@ watch(
 <template>
   <section class="trip-page">
     <h1>
-      <template v-if="trip?.destination_name">{{ trip.destination_name }}에서 </template>머물 숙소
-      Top {{ TOP_COUNT }}
+      <template v-if="trip && activeStay?.destination_name"
+        >{{ activeStay.destination_name }}에서 </template
+      >머물 숙소 Top {{ TOP_COUNT }}
     </h1>
+
+    <section v-if="trip && nights >= 2 && !error" class="box stays">
+      <h2>숙소 구간</h2>
+      <template v-if="!editing">
+        <p v-if="stays.length < 2" class="sub">
+          {{ stays[0].destination_name }}에서 {{ stays[0].nights }}박 동안 한 숙소에 묵습니다.
+          중간에 숙소를 옮기거나 다른 도시에 묵으려면 숙소 옮기기를 눌러 주세요.
+        </p>
+        <div v-else class="stay-tabs">
+          <button
+            v-for="(stay, index) in stays"
+            :key="stay.id"
+            type="button"
+            :class="{ primary: index === activeIndex }"
+            :aria-pressed="index === activeIndex"
+            :disabled="Boolean(status) || saving !== null"
+            @click="selectStay(index)"
+          >
+            {{ index + 1 }}. {{ stay.destination_name }} {{ stay.nights }}박 ({{
+              stay.check_in.slice(5)
+            }}~{{ stay.check_out.slice(5) }}) · {{ stay.lodging_name ?? '숙소 미선택' }}
+          </button>
+        </div>
+        <div class="actions left">
+          <button type="button" :disabled="Boolean(status)" @click="openEditor">
+            {{ stays.length < 2 ? '숙소 옮기기' : '구간 바꾸기' }}
+          </button>
+        </div>
+      </template>
+      <form v-else @submit.prevent="savePlan()">
+        <p class="sub">
+          여행 기간 {{ nights }}박을 나눠 주세요. 같은 도시에서 숙소만 바꿀 수도 있습니다. 같은
+          나라의 도시만 고를 수 있고, 대표 여행지({{ trip.destination_name }})는 한 구간에 넣어야
+          합니다. 숙소를 옮기는 날은 아침에 숙소를 옮기고 그 도시를 다닙니다.
+        </p>
+        <ol class="stay-draft">
+          <li v-for="(row, index) in draft" :key="row.key">
+            <select v-model.number="row.destination" :aria-label="`${index + 1}번째 구간 도시`">
+              <option v-for="city in cityOptions" :key="city.id" :value="city.id">
+                {{ city.label }}
+              </option>
+            </select>
+            <input
+              v-model.number="row.nights"
+              type="number"
+              min="1"
+              :max="nights"
+              :aria-label="`${index + 1}번째 구간 박 수`"
+            />
+            박
+            <button type="button" :disabled="draft.length <= 2" @click="draft.splice(index, 1)">
+              빼기
+            </button>
+          </li>
+        </ol>
+        <p :class="draftNights === nights ? 'sub' : 'error'">
+          합계 {{ draftNights }}박 / {{ nights }}박
+        </p>
+        <p v-if="planError" class="error" role="alert">{{ planError }}</p>
+        <div class="actions left">
+          <button
+            type="button"
+            :disabled="draft.length >= Math.min(MAX_STAYS, nights)"
+            @click="addRow"
+          >
+            구간 더하기
+          </button>
+          <button type="submit" class="primary" :disabled="planSaving || draftNights !== nights">
+            {{ planSaving ? '저장하는 중' : '구간 저장' }}
+          </button>
+          <button
+            v-if="stays.length > 1"
+            type="button"
+            :disabled="planSaving"
+            @click="savePlan([])"
+          >
+            한 숙소에만 묵기
+          </button>
+          <button type="button" :disabled="planSaving" @click="editing = false">취소</button>
+        </div>
+      </form>
+    </section>
 
     <p v-if="status" class="notice" role="status">{{ status }}</p>
     <p v-else-if="error" role="alert">
@@ -187,7 +379,7 @@ watch(
           v-for="lodging in lodgings"
           :key="lodging.lodging"
           class="result"
-          :class="{ chosen: lodging.lodging === trip.lodging }"
+          :class="{ chosen: lodging.lodging === activeStay.lodging }"
         >
           <span class="rank" :aria-label="lodging.rank + '위'">{{ lodging.rank }}</span>
           <PlacePhoto class="result-photo" :place="lodging" />
@@ -196,7 +388,7 @@ watch(
               {{ lodging.name }}
               <span class="sub">
                 {{ lodging.kind }}<template v-if="lodging.grade"> · {{ lodging.grade }}성</template>
-                <template v-if="lodging.lodging === trip.lodging"> · 고른 숙소</template>
+                <template v-if="lodging.lodging === activeStay.lodging"> · 고른 숙소</template>
               </span>
             </h2>
             <p>{{ lodging.ai_reason }}</p>
@@ -247,8 +439,11 @@ watch(
 
       <div class="actions left">
         <button type="button" :disabled="saving !== null" @click="choose(null)">
-          숙소 없이 일정 만들기
+          {{ stays.length > 1 ? '이 구간은 숙소 없이 다니기' : '숙소 없이 일정 만들기' }}
         </button>
+        <RouterLink v-if="stays.length > 1" :to="{ name: 'trip-schedule', params: { id: trip.id } }"
+          >일정 작성으로</RouterLink
+        >
         <button type="button" @click="router.push(editRoute)">조건 다시 입력</button>
       </div>
 
@@ -285,3 +480,19 @@ watch(
     </template>
   </section>
 </template>
+
+<style scoped>
+.stay-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.stay-draft {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.2rem;
+}
+.stay-draft input {
+  width: 4.5rem;
+}
+</style>

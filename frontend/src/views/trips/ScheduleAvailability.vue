@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import { scheduleCapacity } from './scheduleCapacity'
+import { needsLodging } from './steps'
+import { cityNames, nightsOf, staysOf } from './stays'
 
 const props = defineProps({ trip: { type: Object, required: true }, busy: Boolean })
 const emit = defineEmits(['generate', 'datesChanged', 'saving'])
@@ -20,26 +22,49 @@ const capacity = computed(
   () => counts.value && scheduleCapacity(props.trip, ...counts.value, nearbySights.value),
 )
 const editRoute = computed(() => ({ name: 'trip-new', query: { trip: props.trip.id } }))
+// 숙소를 옮기며 여러 도시에 묵으면 도시마다 센 수를 더한다.
+const stays = computed(() => staysOf(props.trip))
+const cities = computed(() => cityNames(stays.value).join(', '))
+const cityIds = computed(() => [...new Set(stays.value.map((stay) => stay.destination))])
+// 2박 이상이고 숙소를 고르는 여행이면 숙소를 옮겨 다른 도시에 묵을 수 있다.
+const canMove = computed(
+  () =>
+    nightsOf(props.trip) >= 2 &&
+    needsLodging(props.trip.start_date, props.trip.end_date, props.trip.preferences),
+)
 
 watch(
-  [() => props.trip.destination, retry],
-  async ([destination], _, onCleanup) => {
+  [() => cityIds.value.join(','), retry],
+  async (_, __, onCleanup) => {
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     counts.value = null
     nearby.value = []
     failed.value = false
     const config = { signal: controller.signal, timeout: 8000 }
+    const ids = cityIds.value
     try {
-      const [city, ...results] = await Promise.all([
-        client.get('/destinations/' + destination + '/', config),
-        ...[undefined, '맛집'].map((category) =>
-          client.get('/attractions/', { ...config, params: { destination, category } }),
+      const answers = await Promise.all(
+        ids.map((destination) =>
+          Promise.all([
+            client.get('/destinations/' + destination + '/', config),
+            ...[undefined, '맛집'].map((category) =>
+              client.get('/attractions/', { ...config, params: { destination, category } }),
+            ),
+          ]),
         ),
-      ])
+      )
       if (controller.signal.aborted) return
-      nearby.value = (city.data.nearby ?? []).filter((other) => other.sights > 0)
-      counts.value = results.map((r) => r.data.count)
+      const found = new Map()
+      for (const [city] of answers) {
+        for (const other of city.data.nearby ?? []) {
+          if (other.sights > 0 && !ids.includes(other.id)) found.set(other.id, other)
+        }
+      }
+      nearby.value = [...found.values()]
+      counts.value = [1, 2].map((index) =>
+        answers.reduce((sum, results) => sum + results[index].data.count, 0),
+      )
     } catch {
       if (!controller.signal.aborted) failed.value = true
     }
@@ -90,20 +115,25 @@ async function saveDates() {
       }}</strong>
       <p>
         {{ capacity.days }}일 동안 하루 {{ capacity.daily }}곳씩 방문하려면 총
-        {{ capacity.target }}곳이 필요해요. {{ trip.destination_name }}에 등록된 관광지는 맛집을
-        제외하고 {{ capacity.sights }}곳이에요.
+        {{ capacity.target }}곳이 필요해요. {{ cities }}에 등록된 관광지는 맛집을 제외하고
+        {{ capacity.sights }}곳이에요.
       </p>
       <p v-if="capacity.limited">
         현재 AI가 한 번에 검토할 수 있는 관광지는 맛집을 제외하고 최대
         {{ capacity.available }}곳이에요.
       </p>
       <p v-if="capacity.nearby">
-        근교 당일치기를 골라서 {{ nearbyNames }}의 관광지 {{ capacity.nearby }}곳도 함께 검토해요.
+        여러 도시 다니기를 골라서 근교 {{ nearbyNames }}의 관광지 {{ capacity.nearby }}곳도 함께
+        검토해요.
       </p>
       <p v-else-if="!capacity.dayTrip && nearby.length">
-        여행 조건의 근교 당일치기를 '넣기'로 고르면 가까운 {{ nearbyNames }}의 관광지
+        여행 조건의 여러 도시 다니기에서 근교 당일치기를 고르면 가까운 {{ nearbyNames }}의 관광지
         {{ nearbySights }}곳도 넣을 수 있어요.
         <RouterLink :to="editRoute">조건 다시 입력</RouterLink>
+      </p>
+      <p v-if="canMove && stays.length < 2">
+        숙소를 옮겨 다른 도시에 묵으면 그 도시의 관광지도 넣을 수 있어요.
+        <RouterLink :to="{ name: 'trip-lodging', params: { id: trip.id } }">숙소 옮기기</RouterLink>
       </p>
       <p v-if="capacity.sights">
         같은 장소를 반복해서 추천하지 않아요. 영업시간과 이동 시간에 따라 방문할 곳이 더 줄어들 수

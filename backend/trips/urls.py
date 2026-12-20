@@ -15,6 +15,8 @@ urlpatterns = [
     path('trips/<int:pk>/ai-schedules/', views.AiScheduleView.as_view()),
     path('trips/<int:pk>/reschedules/', views.RescheduleView.as_view()),
     path('trips/<int:pk>/routes/', views.RouteView.as_view()),
+    path('trips/<int:pk>/stays/', views.StayListView.as_view()),
+    path('trips/<int:pk>/stays/<int:stay_id>/', views.StayDetailView.as_view()),
     path('trips/<int:pk>/recommendations/', views.RecommendationView.as_view()),
     path(
         'trips/<int:pk>/lodging-recommendations/',

@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import { useResource, useAction, koreanDate } from '../community/shared'
 import { schedulesByDay } from '../community/travel'
+import { dayStays, stayText, withDates } from '@/views/trips/stays'
 const route = useRoute(),
   router = useRouter(),
   auth = useAuthStore()
@@ -22,6 +23,13 @@ const {
   },
 )
 const days = computed(() => schedulesByDay(course.value.schedules))
+// 숙소를 옮기며 여러 도시에 묵은 코스는 날마다 묵는 도시를 적는다. 숙소는 공개하지 않는다.
+const stays = computed(() => withDates(course.value.stays ?? [], course.value.start_date))
+function dayCity(date) {
+  if (stays.value.length < 2) return ''
+  const { morning, night } = dayStays(stays.value, date)
+  return morning === night ? night.name : `${morning.name} → ${night.name} (숙소 이동)`
+}
 function copy() {
   run(async () => {
     const { data } = await client.post('/courses/' + course.value.id + '/copies/', {
@@ -39,13 +47,17 @@ function copy() {
     <template v-else-if="course">
       <h1>{{ course.title }}</h1>
       <p class="muted">
-        {{ course.nickname || '여행자' }} · {{ course.destination_name || '여행 코스' }} ·
-        {{ course.start_date }} ~ {{ course.end_date }}
+        {{ course.nickname || '여행자' }} ·
+        {{ course.stays.length ? stayText(course.stays) : course.destination_name || '여행 코스' }}
+        · {{ course.start_date }} ~ {{ course.end_date }}
       </p>
       <div class="itinerary">
         <div>
           <section v-for="(items, date) in days" :key="date">
-            <h2>{{ date }}</h2>
+            <h2>
+              {{ date }}
+              <span v-if="dayCity(date)" class="muted"> · {{ dayCity(date) }}</span>
+            </h2>
             <div class="stop" v-for="(item, index) in items" :key="index">
               <span class="muted">{{ item.start_time }} – {{ item.end_time }}</span>
               <div>

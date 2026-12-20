@@ -9,13 +9,15 @@ from datetime import date, datetime, time, timedelta
 
 from places.collectors.common import distance_km
 from places.models import Attraction
-from places.nearby import nearby_destinations
+from places.nearby import nearby_destinations, schedule_destination_ids
 
 from . import ai
 from .models import ScheduleItem
 from .preferences import ANY
 from .reasons import fill_prompt
-from .routes import DETOUR, estimate_minutes, walk_limit
+from .routes import estimate_minutes, walk_limit
+from .stays import center, cities, day_stays, is_moving, stays_of
+from .stays import where as lodging_at
 
 # 하루에 다니는 시간과 관광지 수. 설문의 "여유"(Q38)를 따른다.
 DAY_HOURS = {'여유롭게': (time(10), time(19)), '보통': (time(9, 30), time(20)),
@@ -30,12 +32,11 @@ DEFAULT_STAY = 60
 CANDIDATE_COUNT = 30  # AI에게 보여 줄 장소 수. 여행이 길면 하루 관광지 수에 맞춰 늘린다.
 MAX_CANDIDATES = 60   # 장소 수의 상한
 MEAL_COUNT = 8        # 그중 맛집 수
-DAY_TRIP = '넣기'     # 설문 Q41에서 근교 당일치기를 넣겠다고 답한 값
+DAY_TRIPS = ('넣기', '숙소 옮기기')  # 설문 Q41에서 이렇게 답하면 근교 당일치기 후보도 보여 준다.
+MOVE_TITLE = '숙소 이동'  # 숙소를 옮기는 날 아침에 코드가 넣는 일정
+MOVE_MINUTES = 30     # 짐을 챙기고 체크아웃·체크인하는 시간을 넣은 가장 짧은 숙소 이동
 AI_TIMEOUT_SECONDS = 90  # 긴 여행은 AI의 답이 길어서 기본(40초)보다 오래 기다린다.
 STEP_MINUTES = 10     # 시작 시각을 10분 단위로 맞춘다.
-# 먼 곳(근교 당일치기)은 도시 안 속도로 보면 너무 오래 걸린다. 고속버스·기차(렌터카는 고속도로)로
-# 가는 시간과 비교해 짧은 쪽을 쓴다. (시속 km, 터미널이나 큰길까지 가고 기다리는 분)
-INTERCITY = {'transit': (60, 40), 'taxi': (70, 25)}
 WEEKDAYS = '월화수목금토일'
 CLOCK = r'([01]\d|2[0-3]):([0-5]\d)'
 # "09:00~18:00", "- 09:00~18:00 (입장 마감 17:00)"처럼 시간만 적힌 줄
@@ -67,6 +68,10 @@ _ANSWER = '''- 결과는 아래 모양의 JSON으로만 쓰세요.
 %s
 '''
 PROMPT = f'당신은 여행 일정 설계자입니다. {_TASK}\n\n{_RULES}{_ANSWER}'
+# 여러 도시에 묵거나 숙소를 옮기는 여행일 때만 [지킬 것]에 더한다.
+_STAY_RULES = '''- 숙소를 옮기는 여행입니다. 날마다 [날짜]의 "머무는 도시"에 있는 장소를 넣고, 다른 도시의 장소는 넣지 마세요. 장소 목록의 "도시"가 그 장소가 있는 도시입니다.
+- "숙소 이동"이 적힌 날은 아침에 숙소를 옮깁니다. 이동은 따로 넣으므로 쓰지 말고, 그날은 관광지를 1~2곳 적게 넣으세요.
+'''
 # 장소 목록에 근교 장소가 있을 때만 [지킬 것]에 더한다.
 _NEARBY_RULES = '''- "근교"가 적힌 장소는 가까운 도시로 가는 당일치기 후보입니다. 여행이 3일 이상이면 근교 당일치기를 하루쯤 넣고, 근교가 아닌 장소만으로 날짜를 채우기 어려우면 근교에 가는 날을 늘리세요.
 - 근교에 가는 날에는 한 근교 도시의 장소만 넣고, 식사는 {"meal": "점심"}이나 {"meal": "저녁"}으로 쓰세요.
@@ -100,16 +105,17 @@ def make_schedule(trip, must_visit=(), keep_fixed=True):
     """AI에게 물어 저장할 일정을 만든다. 아직 저장하지 않는다."""
     fixed = list(trip.schedules.filter(is_fixed=True).select_related('attraction')) if keep_fixed else []
     must = {*trip.wanted_attractions.values_list('pk', flat=True), *must_visit}
-    candidates = pick_candidates(trip, must)
+    stays = stays_of(trip)
+    candidates = pick_candidates(trip, must, stays=stays)
     answer = ai.ask(fill_prompt(
-        _with_nearby_rules(PROMPT, trip, candidates),
+        _with_city_rules(PROMPT, stays, candidates),
         PLACES_PER_DAY[_pace(trip)],
-        _describe_trip(trip),
-        _describe_days(trip, fixed),
+        _describe_trip(trip, stays),
+        _describe_days(trip, fixed, stays=stays),
         sorted(pk for pk in must if pk in {place.pk for place in candidates}),
-        [_describe_place(trip, place) for place in candidates],
+        [_describe_place(place, stays) for place in candidates],
     ), timeout=AI_TIMEOUT_SECONDS)
-    return build_items(trip, read_plan(answer, trip, candidates), fixed)
+    return build_items(trip, read_plan(answer, trip, candidates), fixed, stays=stays)
 
 
 def split_at(items, begin):
@@ -123,70 +129,92 @@ def split_at(items, begin):
 
 def make_reschedule(trip, begin, reason, kept, remaining):
     """API 25. kept는 두고 begin 뒤의 남은 시간만 AI가 다시 짠다. 아직 저장하지 않는다."""
-    days = _describe_days(trip, kept, begin)
+    stays = stays_of(trip)
+    days = _describe_days(trip, kept, begin, stays)
     if not days:
         raise NoTimeLeft
     visited = {item.attraction_id for item in kept if item.attraction_id}
     planned = [item.attraction_id for item in remaining if item.attraction_id]
     must = set(trip.wanted_attractions.values_list('pk', flat=True)) - visited
     candidates = pick_candidates(
-        trip, must, skip=visited, keep=set(planned), indoor=reason in INDOOR_REASONS
+        trip, must, skip=visited, keep=set(planned), indoor=reason in INDOOR_REASONS,
+        stays=stays,
     )
     found = {place.pk for place in candidates}
     per_day = PLACES_PER_DAY[_pace(trip)]
     if reason == TIRED_REASON:
         per_day = max(2, per_day - 1)
     answer = ai.ask(fill_prompt(
-        _with_nearby_rules(RESCHEDULE_PROMPT, trip, candidates),
+        _with_city_rules(RESCHEDULE_PROMPT, stays, candidates),
         {'이유': reason, '안내': REASONS[reason]},
         per_day,
-        _describe_trip(trip),
+        _describe_trip(trip, stays),
         days,
         sorted(must & found),
-        [_describe_place(trip, place) for place in candidates],
+        [_describe_place(place, stays) for place in candidates],
         [pk for pk in dict.fromkeys(planned) if pk in found],
     ), timeout=AI_TIMEOUT_SECONDS)
-    return build_items(trip, read_plan(answer, trip, candidates), kept, begin)
+    return build_items(trip, read_plan(answer, trip, candidates), kept, begin, stays)
 
 
-def pick_candidates(trip, must, skip=frozenset(), keep=frozenset(), indoor=False):
+def pick_candidates(trip, must, skip=frozenset(), keep=frozenset(), indoor=False, stays=None):
     """꼭 갈 곳, 원래 계획에 있던 곳(keep), 목적에 맞는 곳, 숙소에서 가까운 곳 순으로 고른다.
 
     skip(이미 다녀왔거나 고정한 곳)은 빼고, indoor면 자연 분류를 뒤로 미룬다.
+    숙소를 옮기며 여러 도시에 묵으면 도시마다 머무는 날수에 맞춰 나눠 고른다.
     """
+    stays = stays if stays is not None else stays_of(trip)
     purposes = {trip.purpose, *trip.preferences.get('extra_purposes', [])} - {ANY}
-    origin = _home(trip) or (trip.destination.latitude, trip.destination.longitude)
 
-    def order(place):
-        return (
-            place.pk not in must,
-            indoor and place.category == '자연',
-            place.pk not in keep,
-            place.category not in purposes,
-            distance_km(*origin, place.latitude, place.longitude),
-        )
+    def order_from(origins):
+        def order(place):
+            return (
+                place.pk not in must,
+                indoor and place.category == '자연',
+                place.pk not in keep,
+                place.category not in purposes,
+                min(distance_km(*origin, place.latitude, place.longitude) for origin in origins),
+            )
+        return order
 
-    places = sorted(
-        Attraction.objects.filter(destination=trip.destination).exclude(pk__in=skip), key=order
-    )
     limit = candidate_limit(trip)
-    meals = [place for place in places if place.category == '맛집'][:MEAL_COUNT]
-    others = [place for place in places if place.category != '맛집' or place.pk in must]
-    picked = others[:limit - len(meals)]
-    picked += [place for place in meals if place not in picked]
-    if trip.preferences.get('day_trip') != DAY_TRIP:
+    days = _city_days(trip, stays)
+    picked = []
+    for city, city_days in days.items():
+        share = city_days / sum(days.values())
+        origins = [center(stay) for stay in stays if stay.destination == city]
+        places = sorted(
+            Attraction.objects.filter(destination=city).exclude(pk__in=skip), key=order_from(origins)
+        )
+        city_limit = math.ceil(limit * share)
+        meals = [place for place in places if place.category == '맛집'][:math.ceil(MEAL_COUNT * share)]
+        others = [place for place in places if place.category != '맛집' or place.pk in must]
+        found = others[:city_limit - len(meals)]
+        picked += found + [place for place in meals if place not in found]
+    if trip.preferences.get('day_trip') not in DAY_TRIPS:
         return picked
 
     # 근교 당일치기(Q41): 남은 자리를 채우되, 적어도 이틀치는 보여 준다. 근교의 식사는 위치 없이 넣는다.
     room = max(limit - len(picked), PLACES_PER_DAY[_pace(trip)] * 2)
     room = min(room, MAX_CANDIDATES - len(picked))
-    cities = [other.pk for _, other in nearby_destinations(trip.destination)]
+    near = {
+        other.pk for city in days for _, other in nearby_destinations(city)
+    } - {city.pk for city in days}
     nearby = sorted(
-        Attraction.objects.filter(destination__in=cities)
+        Attraction.objects.filter(destination__in=near)
         .exclude(category='맛집').exclude(pk__in=skip).select_related('destination'),
-        key=order,
+        key=order_from([center(stay) for stay in stays]),
     )
     return picked + nearby[:max(room, 0)]
+
+
+def _city_days(trip, stays):
+    """도시마다 머무는 날수. 숙소를 옮기는 날은 밤에 묵는 도시의 날로 센다. {여행지: 날수}"""
+    found = {}
+    for offset in range(trip.days):
+        _, night = day_stays(stays, trip.start_date + timedelta(days=offset))
+        found[night.destination] = found.get(night.destination, 0) + 1
+    return found
 
 
 def candidate_limit(trip):
@@ -196,10 +224,15 @@ def candidate_limit(trip):
     return min(MAX_CANDIDATES, max(CANDIDATE_COUNT, need))
 
 
-def _with_nearby_rules(prompt, trip, candidates):
-    if any(place.destination_id != trip.destination_id for place in candidates):
-        return prompt.replace(_RULES, _RULES + _NEARBY_RULES, 1)
-    return prompt
+def _with_city_rules(prompt, stays, candidates):
+    """숙소를 옮기는 여행이면 구간 규칙을, 근교 장소가 있으면 근교 규칙을 [지킬 것]에 더한다."""
+    rules = _RULES
+    if len(stays) > 1:
+        rules += _STAY_RULES
+    stay_cities = {city.pk for city in cities(stays)}
+    if any(place.destination_id not in stay_cities for place in candidates):
+        rules += _NEARBY_RULES
+    return prompt.replace(_RULES, rules, 1)
 
 
 def read_plan(answer, trip, candidates):
@@ -237,14 +270,17 @@ def read_plan(answer, trip, candidates):
     return plan
 
 
-def build_items(trip, plan, fixed, begin=None):
+def build_items(trip, plan, fixed, begin=None, stays=None):
     """날짜마다 숙소에서 출발해 이동 시간을 더하며 시각을 정한다.
 
     begin이 있으면(남은 일정 재설계) 그 시각 뒤만 짠다. 그날은 마지막으로 간 곳에서 출발한다.
     fixed(그대로 둘 일정)에 있는 식사는 다시 넣지 않는다.
+    숙소를 옮기는 날은 아침에 "숙소 이동" 일정을 먼저 넣고, 밤에 묵는 도시(와 근교)의 장소만 넣는다.
     """
+    stays = stays if stays is not None else stays_of(trip)
     opening, closing = DAY_HOURS[_pace(trip)]
     limit = trip.preferences.get('daily_travel_limit_minutes')
+    allowed = {}  # 여행지 번호 → 그 도시에 묵는 날 넣을 수 있는 관광지의 여행지 번호
     items = []
     for offset in range(trip.days):
         day = trip.start_date + timedelta(days=offset)
@@ -253,15 +289,27 @@ def build_items(trip, plan, fixed, begin=None):
         today = [item for item in fixed if item.date == day]
         cursor = datetime.combine(day, opening)
         close = datetime.combine(day, closing)
-        here = _home(trip)
+        morning, night = day_stays(stays, day)
+        moving = is_moving(morning, night)
+        moved = next((item for item in today if _is_move(item)), None)  # 그대로 두는 숙소 이동
+        here = lodging_at(night if moving and moved else morning)
         if begin and day == begin.date():
             cursor = max(cursor, _round_up(begin))
-            here = _last_place(today, begin) or here
+            here = _last_place(today, begin, moved) or here
         busy = sorted(
             (datetime.combine(day, item.start_time), datetime.combine(day, item.end_time),
              _where(item.attraction))
             for item in today
         )
+        if moving and not moved:
+            move = _move_item(trip, day, cursor, busy, here or center(morning), morning, night)
+            if move:
+                items.append(move)
+                cursor = datetime.combine(day, move.end_time)
+            here = lodging_at(night)
+        city = night.destination
+        if city.pk not in allowed:
+            allowed[city.pk] = schedule_destination_ids(city)
         travelled = 0
         meals = {meal for item in today if (meal := _meal_taken(item))}
         queue = list(plan.get(day, []))
@@ -273,8 +321,8 @@ def build_items(trip, plan, fixed, begin=None):
             if isinstance(place, str):
                 target, title = here, f'{place} 식사'
             else:
-                if closed_on(place.open_hours, day):
-                    continue
+                if closed_on(place.open_hours, day) or place.destination_id not in allowed[city.pk]:
+                    continue  # 쉬는 날이거나, 그날 묵는 도시에서 먼 곳이다.
                 target, title = _where(place), place.name[:100]
             earliest = datetime.combine(day, MEAL_START[meal]) if meal else cursor
             hours = None if isinstance(place, str) else open_range(place.open_hours)
@@ -306,6 +354,28 @@ def build_items(trip, plan, fixed, begin=None):
     return items
 
 
+def _is_move(item):
+    return item.attraction_id is None and item.title.startswith(MOVE_TITLE)
+
+
+def _move_item(trip, day, cursor, busy, start_at, morning, night):
+    """숙소를 옮기는 날 아침의 "숙소 이동" 일정. 고정 일정과 겹치면 그 뒤로 미룬다. 숙소 이름은 쓰지 않는다."""
+    minutes = max(MOVE_MINUTES, travel_minutes(trip, start_at, center(night)))
+    start = _round_up(cursor)
+    for busy_start, busy_end, _ in busy:
+        if start < busy_end and start + timedelta(minutes=minutes) > busy_start:
+            start = _round_up(busy_end)
+    end = _round_up(start + timedelta(minutes=minutes))
+    if end.date() != day:
+        return None
+    before, after = morning.destination, night.destination
+    where = f'{before.name} 안에서' if before == after else f'{before.name} → {after.name}'
+    return ScheduleItem(
+        trip=trip, attraction=None, title=f'{MOVE_TITLE}: {where}'[:100], date=day,
+        start_time=start.time(), end_time=end.time(),
+    )
+
+
 def _next_entry(queue, cursor, meals):
     """식사 시간이 지났는데 뒤에 식사가 남아 있으면 그것을 먼저 꺼낸다."""
     for meal, due in MEAL_DUE.items():
@@ -327,11 +397,15 @@ def _meal_taken(item):
     return None
 
 
-def _last_place(today, begin):
-    """begin 전에 시작한 일정 가운데 마지막으로 간 관광지의 위치. 모르면 None"""
+def _last_place(today, begin, moved=None):
+    """begin 전에 시작한 일정 가운데 마지막으로 간 관광지의 위치. 모르면 None
+
+    moved(숙소 이동)가 있으면 그 뒤에 간 곳만 본다.
+    """
     started = [
         item for item in today
         if item.attraction_id and datetime.combine(item.date, item.start_time) < begin
+        and (moved is None or item.start_time >= moved.end_time)
     ]
     if not started:
         return None
@@ -355,9 +429,9 @@ def travel_minutes(trip, start, goal):
     walk = estimate_minutes('walk', km)
     if walk <= walk_limit(trip.preferences):
         return walk
+    # 먼 곳(근교 당일치기, 숙소를 옮기는 날)은 고속버스·기차로 가는 시간과 비교한다(routes.INTERCITY).
     mode = 'taxi' if trip.transport == '렌터카' else 'transit'
-    speed, extra = INTERCITY[mode]
-    return min(estimate_minutes(mode, km), math.ceil(km * DETOUR / speed * 60 + extra))
+    return estimate_minutes(mode, km)
 
 
 def closed_on(open_hours, day):
@@ -380,7 +454,7 @@ def open_range(open_hours):
     return (opening, closing) if opening < closing else None
 
 
-def _describe_trip(trip):
+def _describe_trip(trip, stays):
     """AI에 보낼 여행 조건. 회원 정보, 숙소 이름과 주소, 일정 제목은 넣지 않는다."""
     answers = trip.preferences
     wanted = {
@@ -391,8 +465,10 @@ def _describe_trip(trip):
         '한 번에 걷는 시간(분)': answers.get('walk_limit_minutes'),
         '하루 이동 시간 상한(분)': answers.get('daily_travel_limit_minutes'),
     }
+    moves = {'숙소 구간': [f'{stay.destination.name} {stay.nights}박' for stay in stays]}
     return {
         '여행지': trip.destination.name,
+        **(moves if len(stays) > 1 else {}),
         '대표 목적': trip.purpose,
         '추가 목적': answers.get('extra_purposes', []),
         '인원': f'{trip.people}명',
@@ -401,8 +477,9 @@ def _describe_trip(trip):
     }
 
 
-def _describe_days(trip, fixed, begin=None):
+def _describe_days(trip, fixed, begin=None, stays=None):
     """AI에 보낼 날짜. begin이 있으면 그 뒤의 남은 시간만 적고, 시간이 없는 날은 뺀다."""
+    stays = stays if stays is not None else stays_of(trip)
     opening, closing = DAY_HOURS[_pace(trip)]
     days = []
     for offset in range(trip.days):
@@ -412,7 +489,7 @@ def _describe_days(trip, fixed, begin=None):
             start = max(start, _round_up(begin))
             if start >= datetime.combine(day, closing):
                 continue  # 지난 날이거나 오늘 다닐 시간이 끝났다.
-        days.append({
+        found = {
             'date': day.isoformat(),
             '요일': WEEKDAYS[day.weekday()],
             '다니는 시간': f'{start:%H:%M}~{closing:%H:%M}',
@@ -422,18 +499,36 @@ def _describe_days(trip, fixed, begin=None):
                 if item.date == day
                 and (not begin or datetime.combine(day, item.end_time) > start)
             ],
-        })
+        }
+        if len(stays) > 1:
+            morning, night = day_stays(stays, day)
+            found['머무는 도시'] = night.destination.name
+            if is_moving(morning, night):
+                found['숙소 이동'] = (
+                    '같은 도시의 다른 숙소로' if morning.destination == night.destination
+                    else f'{morning.destination.name}에서 {night.destination.name}(으)로'
+                )
+        days.append(found)
     return days
 
 
-def _describe_place(trip, place):
-    home = _home(trip)
+def _describe_place(place, stays):
     found = {'번호': place.pk, '이름': place.name, '분류': place.category,
              '위도': round(place.latitude, 4), '경도': round(place.longitude, 4)}
-    if place.destination_id != trip.destination_id:
+    names = {city.pk: city.name for city in cities(stays)}
+    if place.destination_id not in names:
         found['근교'] = place.destination.name
-    if home:
-        found['숙소에서 거리(km)'] = round(distance_km(*home, *_where(place)), 1)
+    elif len(names) > 1:
+        found['도시'] = names[place.destination_id]
+    # 그 도시에 묵을 때의 숙소에서 잰다. 근교는 가장 가까운 숙소에서 잰다.
+    homes = [
+        lodging_at(stay) for stay in stays
+        if lodging_at(stay) and stay.destination_id == place.destination_id
+    ] or [lodging_at(stay) for stay in stays if lodging_at(stay)]
+    if homes:
+        found['숙소에서 거리(km)'] = round(
+            min(distance_km(*home, *_where(place)) for home in homes), 1
+        )
     rest = [line.strip() for line in place.open_hours.splitlines() if '쉬는 날' in line]
     if rest:
         found['쉬는 날'] = rest
@@ -443,11 +538,6 @@ def _describe_place(trip, place):
 def _pace(trip):
     pace = trip.preferences.get('pace')
     return pace if pace in DAY_HOURS else DEFAULT_PACE
-
-
-def _home(trip):
-    lodging = trip.lodging
-    return (lodging.latitude, lodging.longitude) if lodging else None
 
 
 def _where(place):

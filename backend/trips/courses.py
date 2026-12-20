@@ -2,14 +2,14 @@
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from rest_framework import generics, serializers, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import ScheduleItem, Trip
+from .models import ScheduleItem, Trip, TripStay
 
 
 def public_courses():
@@ -17,14 +17,26 @@ def public_courses():
     return Trip.objects.filter(Exists(schedules), is_public=True)
 
 
+class CourseStaySerializer(serializers.ModelSerializer):
+    """숙소를 옮기는 코스의 도시와 박 수. 숙소는 공개하지 않는다."""
+
+    name = serializers.CharField(source='destination.name')
+
+    class Meta:
+        model = TripStay
+        fields = ('destination', 'name', 'nights')
+
+
 class CourseSerializer(serializers.ModelSerializer):
     nickname = serializers.CharField(source='user.nickname')
     destination_name = serializers.CharField(source='destination.name', default=None)
+    # 숙소를 옮기며 여러 도시를 다닌 코스면 도시마다 박 수를 보여 준다. 아니면 빈 목록이다.
+    stays = CourseStaySerializer(many=True, read_only=True)
 
     class Meta:
         model = Trip
         fields = (
-            'id', 'title', 'nickname', 'destination', 'destination_name',
+            'id', 'title', 'nickname', 'destination', 'destination_name', 'stays',
             'start_date', 'end_date',
         )
 
@@ -55,17 +67,24 @@ class CourseListView(generics.ListAPIView):
     serializer_class = CourseSerializer
 
     def get_queryset(self):
-        courses = public_courses().select_related('user', 'destination')
+        courses = public_courses().select_related('user', 'destination').prefetch_related(
+            'stays__destination'
+        )
         filters = CourseFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        return courses.filter(**filters.validated_data)
+        city = filters.validated_data.get('destination')
+        if city is None:
+            return courses
+        # 숙소를 옮기며 그 도시에 묵은 코스도 찾는다.
+        stayed = TripStay.objects.filter(trip_id=OuterRef('pk'), destination_id=city)
+        return courses.filter(Q(destination_id=city) | Q(Exists(stayed)))
 
 
 class CourseDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = CourseDetailSerializer
     queryset = public_courses().select_related('user', 'destination').prefetch_related(
-        'schedules__attraction'
+        'schedules__attraction', 'stays__destination'
     )
 
 
@@ -98,6 +117,12 @@ class CourseCopyView(APIView):
                 start_time=item.start_time, end_time=item.end_time,
             )
             for item in source.schedules.all()
+        ])
+        # 숙소 구간은 도시와 박 수만 가져오고 숙소는 비워 둔다.
+        TripStay.objects.bulk_create([
+            TripStay(trip=trip, order=stay.order, destination_id=stay.destination_id,
+                     nights=stay.nights)
+            for stay in source.stays.all()
         ])
         return Response(
             {'id': trip.pk, 'copied_from': source.pk, 'is_public': trip.is_public},

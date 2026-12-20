@@ -5,16 +5,17 @@ from django.db import models, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
-from places.models import Attraction
+from places.models import Attraction, Destination, Lodging
 from places.nearby import schedule_destination_ids
 
 from .lodging_scoring import room_count, total_price
-from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
+from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip, TripStay
 from .preferences import PreferencesSerializer, StrictIntegerField
 from .schedule_ai import REASONS
 from .scoring import expected_cost
+from .stays import MAX_STAYS, cities, fit_stays, stays_of, trip_destination_ids
 
-# 일정에는 여행지와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
+# 일정에는 여행지(숙소를 옮기면 구간의 도시들)와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
 PLACE_OUTSIDE = '이 여행지나 근교 도시의 관광지를 골라 주세요.'
 
 # 이 조건이 바뀌면 저장해 둔 추천 결과가 맞지 않게 된다.
@@ -32,13 +33,18 @@ class TripListSerializer(serializers.ModelSerializer):
     )
     # 일정이 있어야 코스로 공개할 수 있으므로 목록에서 알려 준다.
     schedule_count = serializers.IntegerField(read_only=True)
+    # 묵는 도시. 숙소를 옮기지 않으면 여행지 하나다.
+    cities = serializers.SerializerMethodField()
 
     class Meta:
         model = Trip
         fields = [
-            'id', 'title', 'destination', 'destination_name',
+            'id', 'title', 'destination', 'destination_name', 'cities',
             'start_date', 'end_date', 'is_public', 'schedule_count',
         ]
+
+    def get_cities(self, trip):
+        return [city.name for city in cities(stays_of(trip))]
 
 
 class ScheduleItemSerializer(serializers.ModelSerializer):
@@ -73,7 +79,7 @@ class ScheduleItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'date': '여행 기간 안의 날짜를 골라 주세요.'})
         if start >= end:
             raise serializers.ValidationError({'end_time': '종료 시각은 시작 시각보다 늦어야 합니다.'})
-        if attraction and attraction.destination_id not in schedule_destination_ids(trip.destination):
+        if attraction and attraction.destination_id not in trip_destination_ids(trip):
             raise serializers.ValidationError({'attraction': PLACE_OUTSIDE})
 
         overlaps = trip.schedules.filter(date=date, start_time__lt=end, end_time__gt=start)
@@ -121,7 +127,7 @@ class AiScheduleRequestSerializer(serializers.Serializer):
     def validate_must_visit(self, value):
         trip = self.context['trip']
         found = set(
-            Attraction.objects.filter(pk__in=value, destination=trip.destination)
+            Attraction.objects.filter(pk__in=value, destination__in=cities(stays_of(trip)))
             .values_list('pk', flat=True)
         )
         if found != set(value):
@@ -167,7 +173,7 @@ class RescheduleRequestSerializer(serializers.Serializer):
             raise serializers.ValidationError({'from': ['여행 기간 안의 시각을 넣어 주세요.']})
         attrs['from'] = begin
 
-        allowed = schedule_destination_ids(trip.destination)
+        allowed = trip_destination_ids(trip)
         for item in attrs.get('items', []):
             if not trip.start_date <= item['date'] <= trip.end_date:
                 raise serializers.ValidationError({'items': ['여행 기간 안의 날짜만 넣을 수 있습니다.']})
@@ -207,14 +213,16 @@ class TripSerializer(serializers.ModelSerializer):
         queryset=Attraction.objects.select_related('destination'),
     )
     preferences = PreferencesSerializer(required=False, write_only=True)
+    # 숙소 구간(API 46). 숙소를 옮기지 않으면 빈 목록이다.
+    stays = serializers.SerializerMethodField()
 
     class Meta:
         model = Trip
         fields = [
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
             'transport', 'destination', 'destination_name', 'country_code',
-            'lodging', 'lodging_name', 'lodging_location', 'lodging_address', 'wanted_attractions',
-            'need_water', 'need_toilet', 'need_internet', 'is_public',
+            'lodging', 'lodging_name', 'lodging_location', 'lodging_address', 'stays',
+            'wanted_attractions', 'need_water', 'need_toilet', 'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
         read_only_fields = ['copied_from']
@@ -223,6 +231,9 @@ class TripSerializer(serializers.ModelSerializer):
     def get_lodging_location(self, trip):
         lodging = trip.lodging
         return {'lat': lodging.latitude, 'lng': lodging.longitude} if lodging else None
+
+    def get_stays(self, trip):
+        return StaySerializer([stay for stay in stays_of(trip) if stay.pk], many=True).data
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -314,6 +325,11 @@ class TripSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'lodging': ['여행지에 있는 숙소를 골라 주세요.']}
             )
+        # 여행지를 바꾸면 구간이 지워지므로 그때는 고를 수 있다.
+        if 'destination' not in attrs and self.instance and self.instance.stays.exists():
+            raise serializers.ValidationError(
+                {'lodging': ['숙소를 옮기는 여행은 구간마다 숙소를 골라 주세요.']}
+            )
 
     @staticmethod
     def _make_title(trip):
@@ -353,11 +369,20 @@ class TripSerializer(serializers.ModelSerializer):
         if 'lodging' not in validated_data and ('destination' in changed or found_own):
             trip.lodging = None
         trip.save()
+        # 여행지를 바꾸면 숙소 구간을 지운다. 숙소를 따로 정했으면 구간의 숙소만 지운다.
+        if 'destination' in changed:
+            trip.stays.all().delete()
+        elif found_own:
+            trip.stays.update(lodging=None)
+        if {'start_date', 'end_date'} & changed:
+            fit_stays(trip)
         if attractions is not None:
             trip.wanted_attractions.set(attractions)
             if set(attractions) != before_attractions:
                 changed.add('wanted_attractions')
-        if changed & set(SCORE_FIELDS):
+        # 함께 다닐 도시(Q41)도 추천 결과에 들어 있다.
+        moves = before['preferences'].get('day_trip') != trip.preferences.get('day_trip')
+        if changed & set(SCORE_FIELDS) or moves:
             trip.recommendations.all().delete()
         if changed & {*LODGING_SCORE_FIELDS, 'wanted_attractions'}:
             trip.lodging_recommendations.all().delete()
@@ -381,7 +406,7 @@ class RecommendationSerializer(serializers.ModelSerializer):
         fields = [
             'rank', 'destination', 'name', 'country_code', 'image_url', 'tags',
             'alert_level', 'water', 'toilet', 'internet', 'expected_cost', 'best_months',
-            'score', 'score_detail', 'ai_reason',
+            'score', 'score_detail', 'ai_reason', 'companions', 'stay_plan', 'plan_score',
         ]
 
     def get_expected_cost(self, recommendation):
@@ -421,3 +446,77 @@ class LodgingRecommendationSerializer(serializers.ModelSerializer):
 
     def get_distances(self, row):
         return self.context['distances'].measure(row.lodging)
+
+
+class StaySerializer(serializers.ModelSerializer):
+    """숙소 구간. 숙소 위치가 들어 있으므로 본인에게만 보여 준다. check_in, check_out은 stays_of()가 붙인다."""
+
+    destination_name = serializers.CharField(source='destination.name', read_only=True)
+    lodging_name = serializers.CharField(source='lodging.name', default=None, read_only=True)
+    lodging_location = serializers.SerializerMethodField()
+    lodging_address = serializers.CharField(source='lodging.address', default='', read_only=True)
+    check_in = serializers.DateField(read_only=True)
+    check_out = serializers.DateField(read_only=True)
+
+    class Meta:
+        model = TripStay
+        fields = [
+            'id', 'order', 'destination', 'destination_name', 'nights', 'check_in', 'check_out',
+            'lodging', 'lodging_name', 'lodging_location', 'lodging_address',
+        ]
+
+    def get_lodging_location(self, stay):
+        lodging = stay.lodging
+        return {'lat': lodging.latitude, 'lng': lodging.longitude} if lodging else None
+
+
+class StayInputSerializer(serializers.Serializer):
+    destination = serializers.PrimaryKeyRelatedField(queryset=Destination.objects.all())
+    nights = StrictIntegerField(min_value=1, max_value=365)
+    lodging = serializers.PrimaryKeyRelatedField(
+        queryset=Lodging.objects.all(), allow_null=True, required=False
+    )
+
+
+class StayPlanSerializer(serializers.Serializer):
+    """API 47 요청. 구간을 통째로 바꾼다. 빈 목록이면 구간을 지우고 한 숙소에 묵는다."""
+
+    stays = StayInputSerializer(many=True, max_length=MAX_STAYS, allow_empty=True)
+
+    def validate_stays(self, value):
+        trip = self.context['trip']
+        if not value:
+            return value
+        main = trip.destination
+        if main is None:
+            raise serializers.ValidationError('여행지를 먼저 골라 주세요.')
+        if len(value) < 2:
+            raise serializers.ValidationError(
+                '숙소를 옮기려면 구간을 두 개 이상 넣어 주세요. 한 숙소에만 묵으려면 빈 목록을 보내 주세요.'
+            )
+        nights = trip.days - 1
+        if sum(stay['nights'] for stay in value) != nights:
+            raise serializers.ValidationError(f'구간의 박 수를 더하면 {nights}박이 되어야 합니다.')
+        for stay in value:
+            city = stay['destination']
+            if city.country_code != main.country_code:
+                raise serializers.ValidationError(f'{main.name}와(과) 같은 나라의 여행지만 고를 수 있습니다.')
+            lodging = stay.get('lodging')
+            if lodging and lodging.destination_id != city.pk:
+                raise serializers.ValidationError(f'{city.name}에 있는 숙소를 골라 주세요.')
+        if all(stay['destination'] != main for stay in value):
+            raise serializers.ValidationError(f'대표 여행지인 {main.name}을(를) 한 구간에 넣어 주세요.')
+        return value
+
+
+class StayLodgingSerializer(serializers.ModelSerializer):
+    """API 48 요청. 구간의 숙소를 고른다. null이면 숙소 없이 다닌다."""
+
+    class Meta:
+        model = TripStay
+        fields = ['lodging']
+
+    def validate_lodging(self, lodging):
+        if lodging and lodging.destination_id != self.instance.destination_id:
+            raise serializers.ValidationError(f'{self.instance.destination.name}에 있는 숙소를 골라 주세요.')
+        return lodging

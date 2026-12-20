@@ -20,8 +20,8 @@ MIN_ATTRACTIONS = 10      # 관광지가 이보다 적으면 이 수로 나눠 �
 PURPOSE_SOURCE = 'Wikidata'
 
 
-def rank_destinations(trip):
-    """추천할 여행지를 순위대로 돌려준다.
+def rank_destinations(trip, limit=SAVED_COUNT):
+    """추천할 여행지를 순위대로 limit곳까지 돌려준다. limit이 None이면 빼지 않은 여행지를 모두 돌려준다.
 
     한 곳은 {'destination', 'detail', 'total', 'counts'} 모양이다.
     """
@@ -60,7 +60,7 @@ def rank_destinations(trip):
         -len(result['counts']),
         result['destination'].name,
     ))
-    return results[:SAVED_COUNT]
+    return results[:limit]
 
 
 def is_excluded(trip, destination):
