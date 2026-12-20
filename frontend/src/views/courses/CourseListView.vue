@@ -1,6 +1,7 @@
 <script setup>
 import { allPages, useList, useResource } from '../community/shared'
 import ListResults from '../community/ListResults.vue'
+import { placeText } from '@/views/trips/stays'
 const { data, loading, error, params, change } = useList('/courses/', ['destination'])
 const { data: cities, error: cityError } = useResource(
   () => true,
@@ -44,7 +45,7 @@ const { data: cities, error: cityError } = useResource(
           :to="'/courses/' + course.id"
         >
           <div class="row spread">
-            <span class="tag">{{ course.destination_name || '여행 코스' }}</span
+            <span class="tag">{{ placeText(course) }}</span
             ><span aria-hidden="true">↗</span>
           </div>
           <h2>{{ course.title }}</h2>

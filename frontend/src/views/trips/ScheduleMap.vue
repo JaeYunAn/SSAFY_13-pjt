@@ -11,6 +11,7 @@ import {
   openDuring,
 } from './googleInfo'
 import { MODE_NAMES, chooseMode, formatFare, formatMinutes } from './routeChoice'
+import { dayStays, isMove, staysOf } from './stays'
 
 // 하루 동선을 지도에 그린다. 국내는 네이버 지도, 해외는 구글 지도를 쓴다.
 const props = defineProps({
@@ -44,15 +45,31 @@ const googlePlaces = new Map() // 이 화면을 보는 동안만 기억한다.
 const routeAnswers = new Map()
 
 const dates = computed(() => [...new Set(props.schedules.map((item) => item.date))].sort())
-const lodging = computed(() => {
-  const location = props.trip.lodging_location
+// 숙소를 옮기는 여행은 날마다 그날 아침에 나서는 숙소와 밤에 묵는 숙소가 다르다.
+const stays = computed(() => staysOf(props.trip))
+const today = computed(() => dayStays(stays.value, selectedDate.value || props.trip.start_date))
+const moving = computed(() => today.value.morning !== today.value.night)
+function lodgingStop(stay, key) {
+  const location = stay?.lodging_location
   if (!location) return null
-  const name = props.trip.lodging_name || '숙소'
-  return { key: 'lodging', id: 'lodging', label: '숙', name, kind: 'lodging', ...location }
-})
+  const id = stay.id ? `stay-${stay.id}` : 'lodging'
+  const name = stay.lodging_name || '숙소'
+  const address = stay.lodging_address
+  return { key, id, label: '숙', name, address, kind: 'lodging', ...location }
+}
+const lodging = computed(() => lodgingStop(today.value.morning, 'lodging'))
+const nightLodging = computed(() =>
+  moving.value ? lodgingStop(today.value.night, 'lodging-night') : lodging.value,
+)
+// 숙소 이동 일정은 번호를 붙이지 않고 두 숙소를 잇는 선으로 보여 준다.
+const move = computed(() =>
+  moving.value
+    ? (props.schedules.find((item) => item.date === selectedDate.value && isMove(item)) ?? null)
+    : null,
+)
 const stops = computed(() =>
   props.schedules
-    .filter((item) => item.date === selectedDate.value)
+    .filter((item) => item.date === selectedDate.value && !isMove(item))
     .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id)
     .map((item, index) => ({
       key: String(item.id),
@@ -70,8 +87,12 @@ const stops = computed(() =>
 )
 const located = computed(() => stops.value.filter((stop) => stop.lat !== null))
 const path = computed(() => {
-  if (!lodging.value) return located.value
-  return located.value.length ? [lodging.value, ...located.value, lodging.value] : []
+  const start = lodging.value
+  const end = nightLodging.value
+  const places = located.value
+  if (!places.length) return moving.value ? [start, end].filter(Boolean) : []
+  const head = moving.value ? [start, end] : [start]
+  return [...head, ...places, end].filter(Boolean)
 })
 const segments = computed(() =>
   path.value.slice(1).map((to, index) => ({ key: `line-${index}`, from: path.value[index], to })),
@@ -84,6 +105,7 @@ const selectedSegment = computed(() =>
 const selectedStop = computed(() => {
   if (selected.value?.type !== 'stop') return null
   if (selected.value.key === 'lodging') return lodging.value
+  if (selected.value.key === 'lodging-night') return nightLodging.value
   return stops.value.find((stop) => stop.key === selected.value.key) ?? null
 })
 const best = computed(() =>
@@ -112,9 +134,16 @@ const modeName = (mode) =>
   mode === 'taxi' && props.trip.transport === '렌터카' ? '자동차' : MODE_NAMES[mode]
 const naverSearch = (name) => `https://map.naver.com/p/search/${encodeURIComponent(name)}`
 const segmentTo = (stop) => segments.value.find((segment) => segment.to === stop)
+const moveSegment = computed(() =>
+  moving.value
+    ? (segments.value.find(
+        (segment) => segment.from.key === 'lodging' && segment.to.key === 'lodging-night',
+      ) ?? null)
+    : null,
+)
 const lastSegment = computed(() => {
   const last = segments.value.at(-1)
-  return last?.to.key === 'lodging' ? last : null
+  return last?.to.kind === 'lodging' && last !== moveSegment.value ? last : null
 })
 
 function markerStyle(stop, chosen) {
@@ -330,7 +359,7 @@ async function selectStop(stop) {
 // 위치가 없는 식사 일정은 바로 앞에 들른 곳(없으면 숙소) 근처에서 식당을 찾는다.
 function mealAnchor(stop) {
   const before = located.value.filter((other) => other.item.start_time <= stop.item.start_time)
-  return before.at(-1) ?? lodging.value ?? located.value[0] ?? null
+  return before.at(-1) ?? nightLodging.value ?? lodging.value ?? located.value[0] ?? null
 }
 
 async function findRestaurants(stop) {
@@ -416,7 +445,7 @@ onBeforeUnmount(() => {
       선을 누르면 예산과 일행에 맞춘 이동 방법과 걸리는 시간을, 장소를 누르면 영업시간과 리뷰를 볼
       수 있습니다.
     </p>
-    <p v-if="status === 'ready' && !lodging" class="sub">
+    <p v-if="status === 'ready' && !lodging && !nightLodging" class="sub">
       숙소를 고르면 숙소에서 출발하고 돌아오는 선도 그립니다.
     </p>
 
@@ -479,7 +508,10 @@ onBeforeUnmount(() => {
 
         <section v-else-if="selectedStop" class="map-detail" aria-live="polite">
           <h3>{{ stopName(selectedStop) }}</h3>
-          <p v-if="selectedStop.kind === 'lodging'">하루는 숙소에서 출발해 숙소로 돌아옵니다.</p>
+          <template v-if="selectedStop.kind === 'lodging'">
+            <p>하루는 숙소에서 출발해 숙소로 돌아옵니다.</p>
+            <p v-if="moving" class="sub">이날은 아침에 숙소를 옮깁니다.</p>
+          </template>
           <template v-else>
             <p class="sub">
               {{ selectedStop.item.start_time }}~{{ selectedStop.item.end_time }}
@@ -558,9 +590,35 @@ onBeforeUnmount(() => {
               {{ lodging.name }} 출발
             </button>
             <div v-if="status === 'unavailable'" class="sub">
-              {{ trip.lodging_address?.trim() || '숙소 주소 확인 필요' }}
+              {{ lodging.address?.trim() || '숙소 주소 확인 필요' }}
             </div>
           </li>
+          <template v-if="moving">
+            <li v-if="moveSegment" class="map-move">
+              <button type="button" class="link" @click="selectSegment(moveSegment)">
+                ↓ 이동 방법 보기
+              </button>
+            </li>
+            <li>
+              <button
+                v-if="nightLodging"
+                type="button"
+                class="link"
+                @click="selectStop(nightLodging)"
+              >
+                <span class="badge" :style="{ background: COLORS.lodging }">숙</span>
+                {{ move?.start_time }} {{ move?.title ?? '숙소 이동' }} · {{ nightLodging.name }}
+              </button>
+              <template v-else>
+                <span class="badge" :style="{ background: COLORS.lodging }">숙</span>
+                {{ move?.start_time }} {{ move?.title ?? '숙소 이동' }}
+                <span class="sub">(새 숙소를 고르지 않음)</span>
+              </template>
+              <div v-if="status === 'unavailable' && nightLodging" class="sub">
+                {{ nightLodging.address?.trim() || '숙소 주소 확인 필요' }}
+              </div>
+            </li>
+          </template>
           <template v-for="stop in stops" :key="stop.key">
             <li v-if="segmentTo(stop)" class="map-move">
               <button type="button" class="link" @click="selectSegment(segmentTo(stop))">

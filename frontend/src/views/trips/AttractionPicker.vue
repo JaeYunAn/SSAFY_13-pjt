@@ -5,10 +5,13 @@ import client from '@/api/client'
 const props = defineProps({
   // 여행지를 정했으면 그 도시의 관광지만 찾는다.
   destination: { type: Number, default: null },
+  // 숙소를 옮기며 여러 도시에 묵으면 찾을 도시를 고른다. [{ id, name }]
+  cities: { type: Array, default: () => [] },
   single: Boolean,
 })
 const picked = defineModel({ type: Array, required: true })
 
+const city = ref(props.destination)
 const search = ref('')
 const results = ref(null)
 const next = ref(null)
@@ -33,7 +36,7 @@ async function load(url, params) {
 function findByName() {
   return load('/attractions/', {
     q: search.value.trim(),
-    destination: props.destination ?? '',
+    destination: city.value ?? '',
     page: 1,
   })
 }
@@ -63,6 +66,11 @@ function remove(place) {
       </li>
     </ul>
     <div class="picker-search">
+      <select v-if="cities.length > 1" v-model.number="city" aria-label="찾을 도시">
+        <option v-for="option in cities" :key="option.id" :value="option.id">
+          {{ option.name }}
+        </option>
+      </select>
       <input
         v-model="search"
         type="search"

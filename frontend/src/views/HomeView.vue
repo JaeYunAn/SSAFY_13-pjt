@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import client from '@/api/client'
+import { placeText } from '@/views/trips/stays'
 
 function useHighlights(url, params) {
   const rows = ref([]),
@@ -89,9 +90,7 @@ const {
           :key="course.id"
           :to="'/courses/' + course.id"
         >
-          <span
-            >{{ course.destination_name || '여행 코스' }} · {{ course.nickname || '여행자' }}</span
-          >
+          <span>{{ placeText(course) }} · {{ course.nickname || '여행자' }}</span>
           <strong>{{ course.title }}</strong>
           <span>{{ course.start_date }} ~ {{ course.end_date }}</span>
         </RouterLink>

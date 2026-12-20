@@ -51,4 +51,7 @@ test('근교 당일치기를 고르면 근교 관광지도 세고, 고르지 않
     preferences: { day_trip: '넣기' },
   }
   assert.equal(scheduleCapacity(full, 30, 0, 20).nearby, 8)
+  // 숙소를 옮기며 여러 도시를 다니겠다고 해도 근교 관광지를 센다.
+  const moving = { ...full, preferences: { day_trip: '숙소 옮기기' } }
+  assert.equal(scheduleCapacity(moving, 30, 0, 20).nearby, 8)
 })

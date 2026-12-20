@@ -82,8 +82,12 @@ onMounted(() => load(1))
             </RouterLink>
           </h2>
           <p>
-            {{ trip.destination_name || '여행지 미선택' }} · {{ trip.start_date }} ~
-            {{ trip.end_date }} · 일정 {{ trip.schedule_count }}개
+            {{
+              trip.cities?.length > 1
+                ? trip.cities.join(' · ')
+                : trip.destination_name || '여행지 미선택'
+            }}
+            · {{ trip.start_date }} ~ {{ trip.end_date }} · 일정 {{ trip.schedule_count }}개
           </p>
           <RouterLink
             v-if="!trip.destination"

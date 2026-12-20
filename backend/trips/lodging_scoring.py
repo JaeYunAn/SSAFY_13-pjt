@@ -38,8 +38,9 @@ class Distances:
         self.center = None
         if (city.name, city.country_code) not in NO_CENTER:
             self.center = (city.latitude, city.longitude)
+        # 숙소를 옮기는 여행은 구간의 도시에 있는 가고 싶은 관광지만 본다.
         self.wanted = list(
-            trip.wanted_attractions.values_list('latitude', 'longitude')
+            trip.wanted_attractions.filter(destination=city).values_list('latitude', 'longitude')
         )
         self.spots = self.wanted or list(
             Attraction.objects.filter(destination=city)
