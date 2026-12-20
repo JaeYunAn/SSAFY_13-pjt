@@ -1,4 +1,5 @@
 ﻿<script setup>
+import BerryCat from '@/components/home/BerryCat.vue'
 import { computed, ref, watch } from 'vue'
 import client from '@/api/client'
 import { packingGroups, packingKey, packingProgress, readPacking } from './packing'
@@ -80,9 +81,39 @@ function restore() {
   data.value.hidden = []
   error.value = ''
 }
-function check(name, packed) {
-  if (packed) data.value.checked.push(name)
-  else data.value.checked = data.value.checked.filter((item) => item !== name)
+const bag = ref(null)
+const flights = ref([])
+let sequence = 0
+
+function toss(name, source) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const start = source.getBoundingClientRect()
+  const end = bag.value.getBoundingClientRect()
+  const x = start.left + start.width / 2 - end.left - end.width / 2
+  const y = start.top + start.height / 2 - end.top - end.height / 2
+  const kind = /옷|잠옷/.test(name)
+    ? 'shirt'
+    : /여권|신분증|승차권|면허|예약/.test(name)
+      ? 'pass'
+      : /물병|세면/.test(name)
+        ? 'bottle'
+        : 'parcel'
+  const flight = {
+    id: ++sequence,
+    name,
+    kind,
+    style: { '--x': x + 'px', '--y': y + 'px', '--arc': x / 2 + 46 + 'px' },
+  }
+  flights.value = [...flights.value.slice(-5), flight]
+}
+function check(name, source) {
+  if (source.checked) {
+    data.value.checked.push(name)
+    toss(name, source)
+  } else {
+    flights.value = flights.value.filter((f) => f.name !== name)
+    data.value.checked = data.value.checked.filter((item) => item !== name)
+  }
 }
 function remove(name) {
   if (defaults.value.includes(name)) data.value.hidden.push(name)
@@ -96,28 +127,67 @@ function remove(name) {
   <button type="button" class="pack-open" aria-haspopup="dialog" @click="open">
     여행 준비물 <span v-if="key">{{ score.percent }}%</span>
   </button>
-  <dialog ref="panel" aria-labelledby="packing-title">
-    <header>
-      <div>
-        <small>PACKING QUEST</small>
-        <h2 id="packing-title">베리의 여행 가방</h2>
-      </div>
-      <button type="button" aria-label="준비물 닫기" autofocus @click="panel.close()">닫기</button>
-    </header>
-    <p v-if="loading" role="status">가방을 열고 있어요.</p>
-    <template v-else>
-      <div class="quest" :class="{ ready: score.stars === 3 }" role="status">
-        <svg :key="score.count" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-          <path fill="#c5d4ba" d="M3 29h26v2H3z" />
-          <path fill="#284438" d="M11 2h10v4h3v2h2v7h3v13h-3v2H6v-2H3V15h3V8h2V6h3z" />
-          <path fill="#fff5d6" d="M13 4h6v2h-6z" />
-          <path fill="#e5a443" d="M8 8h16v20H8zM5 17h2v9H5zm20 0h2v9h-2z" />
-          <path fill="#ffda78" d="M8 8h16v6H8zM10 19h12v7H10z" />
-          <path fill="#284438" d="M8 14h16v2H8zM10 20h12v1H10z" />
-          <path fill="#805331" d="M10 12h3v6h-3zm9 0h3v6h-3z" />
-          <path fill="#fff" d="M11 14h1v2h-1zm9 0h1v2h-1z" />
-          <path fill="#315d4b" d="M14 9h4v3h-4z" />
-        </svg>
+  <dialog @close="flights = []" ref="panel" aria-labelledby="packing-title">
+    <div class="hud">
+      <header>
+        <div>
+          <small>PACKING QUEST</small>
+          <h2 id="packing-title">베리의 여행 가방</h2>
+        </div>
+        <button type="button" aria-label="준비물 닫기" autofocus @click="panel.close()">
+          닫기
+        </button>
+      </header>
+      <p v-if="loading" role="status">가방을 열고 있어요.</p>
+      <div v-else class="quest" :class="{ ready: score.stars === 3 }" role="status">
+        <div ref="bag" class="bag" aria-hidden="true">
+          <svg
+            v-for="flight in flights"
+            :key="flight.id"
+            class="flying"
+            :style="flight.style"
+            @animationend="flights = flights.filter((f) => f.id !== flight.id)"
+            viewBox="0 0 16 16"
+            shape-rendering="crispEdges"
+          >
+            <g v-if="flight.kind === 'shirt'">
+              <path fill="#284438" d="M4 1h8v1h2v2h2v4h-3v7H3V8H0V4h2V2h2z" />
+              <path fill="#77bea8" d="M4 3h2v2h4V3h2v2h2v2h-3v6H5V7H2V5h2z" />
+            </g>
+            <g v-else-if="flight.kind === 'pass'">
+              <path fill="#244c3d" d="M2 0h12v16H2z" />
+              <path fill="#ffdb7c" d="M5 3h6v2H5zm1 4h4v4H6z" />
+              <path fill="white" d="M4 13h8v1H4z" />
+            </g>
+            <g v-else-if="flight.kind === 'bottle'">
+              <path fill="#285b70" d="M6 0h4v4h2v12H4V4h2z" />
+              <path fill="#9be4ee" d="M5 6h6v8H5z" />
+              <path fill="white" d="M5 8h6v3H5z" />
+            </g>
+            <g v-else>
+              <path fill="#583c2e" d="M1 2h14v13H1z" />
+              <path fill="#ffba67" d="M2 3h12v11H2z" />
+              <path fill="#fff2ce" d="M7 3h2v11H7zM2 7h12v2H2z" />
+            </g>
+          </svg>
+          <svg
+            class="pack"
+            :style="{ '--full': 0.85 + score.percent * 0.002 }"
+            viewBox="0 0 32 32"
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path fill="#c5d4ba" d="M3 29h26v2H3z" />
+            <path fill="#284438" d="M11 2h10v4h3v2h2v7h3v13h-3v2H6v-2H3V15h3V8h2V6h3z" />
+            <path fill="#fff5d6" d="M13 4h6v2h-6z" />
+            <path fill="#e5a443" d="M8 8h16v20H8zM5 17h2v9H5zm20 0h2v9h-2z" />
+            <path fill="#ffda78" d="M8 8h16v6H8zM10 19h12v7H10z" />
+            <path fill="#284438" d="M8 14h16v2H8zM10 20h12v1H10z" />
+            <path fill="#805331" d="M10 12h3v6h-3zm9 0h3v6h-3z" />
+            <path fill="#fff" d="M11 14h1v2h-1zm9 0h1v2h-1z" />
+            <path fill="#315d4b" d="M14 9h4v3h-4z" />
+          </svg>
+        </div>
         <div class="meter">
           <div class="level">
             <b>{{ score.count }} / {{ items.length }}개</b
@@ -128,7 +198,12 @@ function remove(name) {
           <div class="track"><div :style="{ width: score.percent + '%' }"></div></div>
           <strong>{{ messages[score.stars] }}</strong>
         </div>
+        <div v-if="score.stars === 3" class="seal" aria-hidden="true">
+          <BerryCat curious /><b>출발 준비 완료</b>
+        </div>
       </div>
+    </div>
+    <template v-if="!loading">
       <p class="note" :role="warning ? 'alert' : undefined">
         {{ warning || '이 브라우저에만 자동 저장돼요. 여권 번호 등 개인 정보는 적지 마세요.' }}
       </p>
@@ -156,7 +231,7 @@ function remove(name) {
               ><input
                 type="checkbox"
                 :checked="data.checked.includes(item)"
-                @change="check(item, $event.target.checked)"
+                @change="check(item, $event.target)"
               /><span>{{ item }}</span></label
             >
             <button type="button" :aria-label="item + ' 목록에서 빼기'" @click="remove(item)">
@@ -209,12 +284,15 @@ header,
 .item {
   justify-content: space-between;
 }
-header {
+.hud {
   position: sticky;
   top: 0;
   background: var(--paper);
-  padding: 20px 0 14px;
+  padding: 0 0 8px;
   z-index: 1;
+}
+header {
+  padding: 16px 0 12px;
 }
 header small {
   font: bold 12px monospace;
@@ -235,7 +313,9 @@ header small {
 .ready {
   background: linear-gradient(115deg, #ffe6a3, #fff5d9);
 }
-svg {
+.bag {
+  position: relative;
+  flex: none;
   width: 17%;
   max-width: 88px;
 }
@@ -323,19 +403,133 @@ input:checked + span {
 .restore {
   margin-top: 18px;
 }
+
+.pack {
+  display: block;
+  width: 100%;
+  transform: scale(var(--full));
+  transform-origin: center bottom;
+}
+.flying {
+  display: none;
+}
+.seal {
+  display: grid;
+  justify-items: center;
+  position: relative;
+}
+.seal svg {
+  width: 68px;
+}
+.seal b {
+  font-size: 12px;
+  background: var(--pine);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 6px;
+  transform: rotate(-5deg);
+  margin-top: -6px;
+}
+@media (max-width: 560px) {
+  .seal {
+    display: none;
+  }
+  .quest {
+    padding: 12px;
+    gap: 10px;
+  }
+  .meter {
+    font-size: 13px;
+  }
+  dialog {
+    padding-inline: 14px;
+  }
+}
+@media (max-height: 540px) {
+  .hud {
+    position: static;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .track div {
     transition: width 0.32s;
   }
-  svg {
-    animation: hop 0.38s ease-out;
+  .pack {
+    transition: transform 0.4s;
   }
-  .ready svg {
-    animation: hop 0.45s ease-out 2;
+  .flying {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -15px;
+    width: 30px;
+    height: 30px;
+    z-index: 2;
+    pointer-events: none;
+    animation: toss 0.58s ease-in forwards;
+    filter: drop-shadow(0 3px 2px #223b3226);
   }
-  @keyframes hop {
+  .bag:has(.flying) .pack {
+    animation: catch 0.24s 0.38s ease-out;
+  }
+  .earned {
+    position: relative;
+    animation: pop 0.45s 0.28s backwards;
+  }
+  .earned:after {
+    content: '✦';
+    position: absolute;
+    font-size: 16px;
+    left: 20%;
+    top: 0;
+    color: #c47d13;
+    opacity: 0;
+    animation: shine 0.7s 0.35s;
+  }
+  .seal {
+    animation: pop 0.5s 0.4s backwards;
+  }
+  @keyframes toss {
+    0% {
+      transform: translate(var(--x), var(--y)) scale(0.45);
+    }
     45% {
-      transform: translateY(-7px) rotate(6deg);
+      transform: translate(var(--arc), -22px) rotate(14deg);
+    }
+    80% {
+      transform: translate(0, -28px) rotate(-9deg);
+    }
+    100% {
+      transform: translate(0, 7px) scale(0.12);
+      opacity: 0;
+    }
+  }
+  @keyframes catch {
+    50% {
+      translate: 0 -6px;
+      rotate: 5deg;
+    }
+  }
+  @keyframes pop {
+    0% {
+      scale: 0.5;
+      opacity: 0;
+    }
+    65% {
+      scale: 1.2;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes shine {
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(8px, -24px) rotate(90deg);
+      opacity: 0;
     }
   }
 }

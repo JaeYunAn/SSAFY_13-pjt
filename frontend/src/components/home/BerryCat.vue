@@ -1,4 +1,7 @@
 <script setup>
+import { useId } from 'vue'
+const eye = useId()
+const gingham = useId()
 defineProps({ curious: Boolean, walking: Boolean, sleepy: Boolean })
 </script>
 <template>
@@ -9,12 +12,12 @@ defineProps({ curious: Boolean, walking: Boolean, sleepy: Boolean })
     aria-hidden="true"
   >
     <defs>
-      <pattern id="gingham" width="6" height="6" patternUnits="userSpaceOnUse">
+      <pattern :id="gingham" width="6" height="6" patternUnits="userSpaceOnUse">
         <rect width="6" height="6" fill="#fffce5" />
         <path fill="#f6cf53" d="M0 0h3v6H0zM3 3h3v3H3z" />
         <rect width="3" height="3" y="3" fill="#dfa437" />
       </pattern>
-      <g id="eye">
+      <g :id="eye">
         <path fill="#172234" d="M0 0h8v2h1v6H7v2H1V8h-2V2h1z" />
         <path fill="#b1c98b" d="M0 2h8v5H6v2H2V7H0z" />
         <path fill="#101c2b" d="M2 1h4v6H2z" />
@@ -32,7 +35,7 @@ defineProps({ curious: Boolean, walking: Boolean, sleepy: Boolean })
       <path class="feet" d="M69 60h19v19h-8v-4h-3v4h-8z" />
       <path fill="#96a6b7" stroke="none" d="M72 68h12v5H72z" />
       <path fill="#df8b3c" d="M66 60h5v11h-5zm19 0h5v11h-5z" />
-      <path fill="url(#gingham)" d="M69 59h18v6h-4v3h-3v2h-4v-2h-3v-3h-4z" />
+      <path :fill="'url(#' + gingham + ')'" d="M69 59h18v6h-4v3h-3v2h-4v-2h-3v-3h-4z" />
       <g transform="translate(-4 -4) scale(1.05)">
         <g class="berry">
           <path
@@ -49,8 +52,8 @@ defineProps({ curious: Boolean, walking: Boolean, sleepy: Boolean })
               d="M62 45v2h2v1h6v-1h2v-2m12 0v2h2v1h6v-1h2v-2"
             />
             <g v-else>
-              <use href="#eye" x="63" y="41" />
-              <use href="#eye" x="85" y="41" />
+              <use :href="'#' + eye" x="63" y="41" />
+              <use :href="'#' + eye" x="85" y="41" />
             </g>
             <path fill="#99a8b8" d="M69 53h5v-2h8v2h5v3h-5v2h-8v-2h-5z" />
             <path class="tongue" fill="#f59b9a" d="M76 55h4v3h-1v1h-3z" />
