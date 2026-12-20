@@ -57,6 +57,8 @@ KINDS = {
         'Q839954 Q1081138 Q35112127 Q4989906 Q5003624 Q575759 Q9259 Q210272 '
         'Q10300916 Q162875 Q16190649 Q381885 Q14752696 Q867143 Q109607 '
         'Q488856 Q5952771 Q15243209 Q179700 Q12327290 Q202509 '
+        # 고대 도시, 고대 그리스 유적과 신전, 지하 도시
+        'Q15661340 Q93342462 Q267596 Q1348073 '
         # 공연장, 광장, 전망대와 이름난 건축물
         'Q153562 Q24354 Q1060829 Q1329623 Q174782 Q1440300 Q2319498 '
         'Q570116 Q11166728 Q3397526'
@@ -70,7 +72,7 @@ KINDS = {
         'Q22698 Q22746 Q95977092 Q11559043 Q6553474 Q30326995 Q2073106 '  # 공원
         'Q1107656 Q167346 Q47692 Q15835 Q10926872 Q10296456 Q55177716 '   # 정원
         'Q11433351 Q11420231 Q2026833 '                                   # 정원
-        'Q655311 Q1341387'                                                # 온천
+        'Q655311 Q1341387 Q177380'                                        # 온천
     ),
 }
 CATEGORY_OF = {
@@ -115,6 +117,7 @@ FIXED_CATEGORIES = {
     'Q3113345': '문화',  # 하회마을과 양동마을
     'Q494649': '문화',   # 한국민속촌
     'Q848397': '문화',   # 이스탄불 마이덴 타워
+    'Q105893254': '자연',  # 파묵칼레 석회 계단(온천)
 }
 
 
@@ -212,7 +215,7 @@ def _load_cities(book):
     cities = []
     for name, country_code, wikidata_id, radius in CITIES:
         rows = found.get(wikidata_id)
-        if not rows:
+        if not rows or (book.only and name not in book.only):
             continue
         latitude, longitude = _point(min(row['xy'] for row in rows))
         destination = book.set_destination(

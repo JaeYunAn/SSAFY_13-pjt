@@ -813,3 +813,82 @@ class FixtureTests(TestCase):
     def test_every_destination_has_attractions(self):
         empty = Destination.objects.filter(attractions=None)
         self.assertEqual(list(empty), [])
+
+
+class OnlyTests(BookTestCase):
+    """--only로 새 도시만 모을 때 다른 도시의 값과 기록은 그대로 둔다."""
+
+    def setUp(self):
+        super().setUp()
+        self.busan = self.add_city()['fields']
+        self.taipei = self.add_city('타이베이', 'TW')['fields']
+        self.book.only = {'타이베이'}
+
+    def record(self, name, data):
+        path = self.path.parent / name
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        return path
+
+    def test_targets(self):
+        self.assertEqual([row['fields']['name'] for row in self.book.targets()], ['타이베이'])
+        self.book.only = set()
+        self.assertEqual(len(self.book.targets()), 2)
+
+    def test_wikidata_loads_only_chosen_cities(self):
+        cities = [('부산', 'KR', 'Q16520', 20), ('타이베이', 'TW', 'Q1867', 20)]
+        rows = [
+            {'city': f'http://www.wikidata.org/entity/{number}', 'xy': 'Point(121.5 25.0)'}
+            for _, _, number, _ in cities
+        ]
+        with patch.object(wikidata, 'CITIES', cities), patch.object(
+            wikidata, '_ask', return_value=rows
+        ):
+            found = wikidata._load_cities(self.book)
+        self.assertEqual([city['name'] for city in found], ['타이베이'])
+        # 고르지 않은 부산은 좌표를 바꾸지 않는다.
+        self.assertEqual((self.busan['latitude'], self.taipei['latitude']), (35.18, 25.0))
+
+    def test_climate_keeps_other_records(self):
+        path = self.record('climate.json', {
+            'version': 'old', 'collected_on': '2026-12-11', 'scores': {'부산(KR)': '1 2 3'},
+        })
+        answer = ClimateTests().answer([4, 10])
+        with patch.object(climate, 'fetch_json', return_value=answer):
+            climate.collect(self.book, lambda text: None, path)
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual((saved['version'], saved['collected_on']), ('old', '2026-12-11'))
+        self.assertEqual(saved['scores']['부산(KR)'], '1 2 3')
+        self.assertIn('타이베이(TW)', saved['scores'])
+        self.assertEqual(saved['added'][0]['names'], ['타이베이(TW)'])
+        self.assertEqual((self.busan['best_months'], self.taipei['best_months']), ([], [4, 10]))
+
+    def test_costs_use_recorded_exchange_rate(self):
+        path = self.record('travel_costs.json', {
+            'exchange_rate': {'source': 'World Bank', 'value': 1000, 'year': 2025},
+        })
+        with patch.object(worldbank, 'fetch_json', side_effect=AssertionError('부르지 않음')):
+            travel_costs.collect(self.book, lambda text: None, path)
+        self.assertEqual((self.busan['daily_cost'], self.taipei['daily_cost']), (None, 226_000))
+
+    def test_worldbank_keeps_other_countries(self):
+        path = self.record('indicators.json', {'indicators': {
+            'water': {'countries': {'KR': {'value': 98.6, 'year': 2024}}},
+        }})
+        answer = [{}, [{'country': {'id': 'TW'}, 'date': '2024', 'value': 90}]]
+        with patch.object(worldbank, 'fetch_json', return_value=answer):
+            worldbank.collect(self.book, lambda text: None, path)
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(set(saved['indicators']['water']['countries']), {'KR', 'TW'})
+        self.assertEqual((self.busan['water'], self.taipei['water']), (None, 90))
+
+    def test_lodgings_of_chosen_cities(self):
+        from .collectors.lodgings import LodgingBook
+        book = LodgingBook(self.path.parent / 'lodgings.json', places=self.book)
+        self.assertEqual([city['fields']['name'] for city in book.cities(domestic=False)], ['타이베이'])
+        self.assertEqual(book.cities(domestic=True), [])
+
+    def test_unknown_city(self):
+        for command in ('collect_places', 'collect_lodgings'):
+            with self.assertRaises(CommandError):
+                call_command(command, 'costs' if command == 'collect_places' else 'world',
+                             '--only', '없는도시', stdout=io.StringIO())

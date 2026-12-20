@@ -9,7 +9,7 @@
 """
 import json
 
-from .common import APP_DIR, CollectError
+from .common import APP_DIR, CollectError, load_record
 from .worldbank import load_latest
 
 LAW = '공무원 여비 규정 (대통령령 제36728호, 2026-10-02 시행)'
@@ -51,13 +51,17 @@ RECORD_PATH = APP_DIR / 'data' / 'travel_costs.json'
 
 
 def collect(book, log, record_path=RECORD_PATH):
-    """여행지마다 하루 경비를 넣고, 등급을 모르는 여행지를 알려 준다."""
-    exchange = load_latest(EXCHANGE_CODE).get('KR')
+    """여행지마다 하루 경비를 넣고, 등급을 모르는 여행지를 알려 준다.
+
+    일부 여행지만 모으면 다른 여행지와 같은 환율(기록한 값)로 계산한다.
+    """
+    saved = load_record(record_path).get('exchange_rate') if book.only else None
+    exchange = saved or load_latest(EXCHANGE_CODE).get('KR')
     if not exchange:
         raise CollectError('World Bank 자료에 원화 환율이 없습니다.')
 
     unknown = []
-    for row in book.destinations:
+    for row in book.targets():
         fields = row['fields']
         cost = daily_cost(fields['name'], fields['country_code'], exchange['value'])
         fields['daily_cost'] = cost

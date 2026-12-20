@@ -7,7 +7,7 @@ import json
 import time
 from datetime import date
 
-from .common import APP_DIR, CollectError, fetch_json
+from .common import APP_DIR, CollectError, fetch_json, load_record
 
 URL = 'https://power.larc.nasa.gov/api/temporal/daily/point'
 YEARS = (2001, 2025)  # 25년 평균
@@ -35,10 +35,15 @@ RECORD_PATH = APP_DIR / 'data' / 'climate.json'
 
 
 def collect(book, log, record_path=RECORD_PATH):
-    """여행지마다 여행하기 좋은 달을 넣는다."""
+    """여행지마다 여행하기 좋은 달을 넣는다.
+
+    일부 여행지만 모으면 다른 여행지의 기록은 그대로 두고, 더한 여행지와 날짜를 added에 적는다.
+    """
     version = ''
-    scores = {}
-    for number, row in enumerate(book.destinations):
+    saved = load_record(record_path) if book.only else {}
+    scores = dict(saved.get('scores', {}))
+    added = []
+    for number, row in enumerate(book.targets()):
         if number:
             time.sleep(WAIT_SECONDS)
         fields = row['fields']
@@ -47,19 +52,26 @@ def collect(book, log, record_path=RECORD_PATH):
         fields['best_months'] = best_months(monthly, highs)
         name = f'{fields["name"]}({fields["country_code"]})'
         scores[name] = ' '.join(str(score) for score in monthly)
+        added.append(name)
         log(f'{name}: {", ".join(map(str, fields["best_months"]))}월')
 
+    today = date.today().isoformat()
     record = {
         'source': 'NASA POWER',
         'url': 'https://power.larc.nasa.gov',
-        'version': version,
-        'collected_on': date.today().isoformat(),
+        'version': saved.get('version', version),
+        'collected_on': saved.get('collected_on', today),
         'years': f'{YEARS[0]}~{YEARS[1]}',
         'method': 'HCI:Urban, Scott et al. 2016, https://doi.org/10.3390/atmos7060080',
         'good_score': GOOD_SCORE,
         'hot_limit': HOT_LIMIT,
         'scores': scores,  # 1월부터 12월까지의 점수
     }
+    if saved:
+        record['added'] = [
+            *saved.get('added', []),
+            {'collected_on': today, 'version': version, 'names': added},
+        ]
     record_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(record, ensure_ascii=False, indent=2)
     record_path.write_text(text + '\n', encoding='utf-8', newline='\n')

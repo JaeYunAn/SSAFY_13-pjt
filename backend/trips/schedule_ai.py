@@ -15,7 +15,7 @@ from . import ai
 from .models import ScheduleItem
 from .preferences import ANY
 from .reasons import fill_prompt
-from .routes import estimate_minutes, walk_limit
+from .routes import by_air, estimate_minutes, walk_limit
 from .stays import center, cities, day_stays, is_moving, stays_of
 from .stays import where as lodging_at
 
@@ -429,9 +429,12 @@ def travel_minutes(trip, start, goal):
     walk = estimate_minutes('walk', km)
     if walk <= walk_limit(trip.preferences):
         return walk
-    # 먼 곳(근교 당일치기, 숙소를 옮기는 날)은 고속버스·기차로 가는 시간과 비교한다(routes.INTERCITY).
+    # 먼 곳(근교 당일치기, 숙소를 옮기는 날)은 고속버스·기차·비행기로 가는 시간과 비교한다(routes.INTERCITY, FLIGHT).
     mode = 'taxi' if trip.transport == '렌터카' else 'transit'
-    return estimate_minutes(mode, km)
+    minutes = estimate_minutes(mode, km)
+    if by_air('transit', km):  # 아주 먼 곳은 렌터카로 다녀도 비행기가 빠르면 비행기로 본다.
+        minutes = min(minutes, estimate_minutes('transit', km))
+    return minutes
 
 
 def closed_on(open_hours, day):

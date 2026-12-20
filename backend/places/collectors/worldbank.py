@@ -1,7 +1,7 @@
 """World Bank에서 나라별 물·화장실·인터넷 지표를 모은다. Key가 필요 없다 (CC BY 4.0)."""
 import json
 
-from .common import APP_DIR, CollectError, fetch_json
+from .common import APP_DIR, CollectError, fetch_json, load_record
 
 SOURCE = 'World Bank'
 URL = 'https://api.worldbank.org/v2/country/all/indicator/{code}'
@@ -18,16 +18,24 @@ RECORD_PATH = APP_DIR / 'data' / 'indicators.json'
 
 
 def collect(book, log, record_path=RECORD_PATH):
-    """여행지마다 나라의 지표를 넣고, 지표가 없는 나라를 알려 준다."""
-    codes = sorted({row['fields']['country_code'] for row in book.destinations})
+    """여행지마다 나라의 지표를 넣고, 지표가 없는 나라를 알려 준다.
+
+    일부 여행지만 모으면 다른 나라의 기록은 그대로 둔다.
+    """
+    targets = book.targets()
+    codes = sorted({row['fields']['country_code'] for row in targets})
+    saved = load_record(record_path).get('indicators', {}) if book.only else {}
     record = {'source': SOURCE, 'license': 'CC BY 4.0', 'indicators': {}}
     for field, (code, label) in INDICATORS.items():
         values = load_latest(code)
-        countries = {c: values[c] for c in codes if c in values}
+        countries = {
+            **saved.get(field, {}).get('countries', {}),
+            **{c: values[c] for c in codes if c in values},
+        }
         record['indicators'][field] = {
             'code': code, 'label': label, 'countries': countries,
         }
-        for row in book.destinations:
+        for row in targets:
             found = values.get(row['fields']['country_code'])
             row['fields'][field] = round(found['value']) if found else None
         missing = [c for c in codes if c not in values]
