@@ -11,7 +11,7 @@ from django.core.management import CommandError, call_command
 from django.test import SimpleTestCase, TestCase
 
 from .collectors import (
-    climate, common, photos, public_data, travel_costs, wikidata, worldbank,
+    candidates, climate, common, photos, public_data, travel_costs, wikidata, worldbank,
 )
 from .collectors.cities import CITIES, TOUR_AREAS
 from .models import Attraction, Destination
@@ -892,3 +892,89 @@ class OnlyTests(BookTestCase):
             with self.assertRaises(CommandError):
                 call_command(command, 'costs' if command == 'collect_places' else 'world',
                              '--only', '없는도시', stdout=io.StringIO())
+
+
+class CandidateTests(BookTestCase):
+    """새 여행지 후보 찾기 (find_cities). Wikidata 응답은 가짜다."""
+
+    def city(self, number, name, latitude, links=50):
+        return {'wikidata_id': number, 'name': name, 'links': links,
+                'latitude': latitude, 'longitude': 129.0}
+
+    def test_skips_cities_near_existing_or_better_ones(self):
+        # (위도, 경도, 이 안이면 같은 곳). 섬은 수집 반경이 60km다.
+        existing = [(35.0, 129.0, 20), (33.0, 129.0, 60)]
+        cities = [
+            self.city('Q1', '부산 옆', 35.05),        # 부산에서 약 6km
+            self.city('Q2', '먼 도시', 36.0),          # 약 111km
+            self.city('Q3', '먼 도시 옆', 36.1, 20),   # 먼 도시에서 약 11km
+            self.city('Q4', '더 먼 도시', 37.0),
+            self.city('Q5', '섬 안 도시', 33.4),       # 섬 중심에서 약 44km
+        ]
+        kept = candidates._not_near(cities, existing)
+        self.assertEqual([city['name'] for city in kept], ['먼 도시', '더 먼 도시'])
+
+    def test_travel_cities_are_towns_only(self):
+        entity = WikidataTests.entity
+        answers = [
+            # 1. 위키보이지 문서가 있는 곳
+            [{'city': entity(number), 'name': name, 'links': str(links), 'xy': 'Point(27.3 37.9)'}
+             for number, name, links in (('Q1', '셀추크', 49), ('Q2', '에게해', 66),
+                                         ('Q3', '에페소스', 99), ('Q4', '콘스탄티노플', 130))],
+            # 2. 종류와 없어진 곳
+            [{'item': entity('Q1'), 'kind': entity('Q3957')},
+             {'item': entity('Q2'), 'kind': entity('Q165')},
+             {'item': entity('Q3'), 'kind': entity('Q15661340')},
+             {'item': entity('Q4'), 'kind': entity('Q515'), 'end': '1453'}],
+            # 3. 마을·도시인 종류
+            [{'kind': entity('Q3957')}, {'kind': entity('Q15661340')}, {'kind': entity('Q515')}],
+        ]
+        with patch.object(candidates, '_ask', side_effect=answers), patch.object(
+            candidates, 'WAIT_SECONDS', 0
+        ):
+            found = candidates._travel_cities('TR')
+        # 바다(에게해), 유적(에페소스), 없어진 도시(콘스탄티노플)는 뺀다.
+        self.assertEqual([city['name'] for city in found], ['셀추크'])
+        self.assertEqual((found[0]['latitude'], found[0]['longitude']), (37.9, 27.3))
+
+    def test_sights_nearer_to_existing_city_are_not_counted(self):
+        places = [
+            {'latitude': 36.0, 'longitude': 129.0},
+            {'latitude': 36.05, 'longitude': 129.0},
+            {'latitude': 35.1, 'longitude': 129.0},  # 부산(35.0)에 더 가깝다.
+        ]
+        with patch.object(candidates, '_find_places', return_value=places) as find:
+            count = candidates.count_sights(self.city('Q2', '먼 도시', 36.0), [(35.0, 129.0, 20)])
+        self.assertEqual(count, 2)
+        # 관광지가 적으면 덜 알려진 곳까지 넓혀서 다시 센다(수집과 같음).
+        self.assertEqual([call.args[1] for call in find.call_args_list], [wikidata.MIN_LINKS, 1])
+
+    def test_find_writes_candidates(self):
+        self.add_city('도쿄', 'JP')
+        record = self.path.parent / 'city_candidates.json'
+        cities = [self.city('Q10', '가나자와시', 36.5), self.city('Q11', '작은시', 37.5)]
+        with (
+            patch.object(candidates, '_travel_cities', return_value=cities),
+            patch.object(candidates, 'count_sights', side_effect=[12, 3]),
+            patch.object(candidates, 'WAIT_SECONDS', 0),
+        ):
+            found = candidates.find(self.book, lambda text: None, record_path=record)
+        self.assertEqual([city['name'] for city in found['JP']], ['가나자와'])
+        saved = json.loads(record.read_text(encoding='utf-8'))
+        self.assertEqual(saved['checked']['JP']['cities'], 2)
+        self.assertEqual(saved['countries']['JP'][0]['cities_py'], "('가나자와', 'JP', 'Q10', 20),")
+
+    def test_chosen_countries_keep_other_results(self):
+        record = self.path.parent / 'city_candidates.json'
+        record.write_text(json.dumps({
+            'checked': {'TR': {'cities': 12, 'checked_on': '2026-12-20'}},
+            'countries': {'TR': [{'name': '앙카라'}], 'JP': [{'name': '옛 후보'}]},
+        }, ensure_ascii=False), encoding='utf-8')
+        with (
+            patch.object(candidates, '_travel_cities', return_value=[]),
+            patch.object(candidates, 'WAIT_SECONDS', 0),
+        ):
+            candidates.find(self.book, lambda text: None, ['JP'], record_path=record)
+        saved = json.loads(record.read_text(encoding='utf-8'))
+        self.assertEqual(saved['countries'], {'TR': [{'name': '앙카라'}], 'JP': []})
+        self.assertEqual(set(saved['checked']), {'TR', 'JP'})
