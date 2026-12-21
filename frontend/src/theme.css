@@ -1,4 +1,5 @@
 ﻿:root {
+  --site-font: 'NanumSquare Neo', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --gutter: max(6vw, calc((100vw - 1380px) / 2));
   --paper: #f8f7f2;
   --pine: #244c3d;
@@ -10,13 +11,41 @@
   --control-radius: 12px;
   scroll-padding-top: 100px;
 }
+@font-face {
+  font-family: 'NanumSquare Neo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/NanumSquareNeo-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquare Neo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/NanumSquareNeo-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquare Neo';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('./assets/fonts/NanumSquareNeo-ExtraBold.woff2') format('woff2');
+}
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--site-font);
+  font-weight: 400;
   line-height: 1.6;
   accent-color: var(--pine);
+}
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+:where(button) {
+  font-weight: 700;
 }
 #app :focus-visible {
   outline: 3px solid #a36413;
@@ -62,7 +91,7 @@ body {
   :is(.board, .account-form, .places-screen)
   :is(button:where(:not(.place-map-canvas *)), .primary) {
   padding: 9px 17px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   background: var(--surface);
   color: var(--pine);
@@ -80,7 +109,7 @@ body {
 .page .trip-page > a[href='/trips/new'] {
   padding: 10px 18px;
   border-radius: var(--control-radius);
-  font-weight: 600;
+  font-weight: 700;
 }
 .page
   :is(.board, .account-form, .places-screen)

@@ -78,12 +78,12 @@ function inSection(path) {
 }
 .brand {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.06em;
   white-space: nowrap;
 }
 .brand span {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.08em;
 }
 .site-header a {
@@ -96,7 +96,7 @@ function inSection(path) {
   flex: 1 1 580px;
   flex-wrap: wrap;
   gap: 10px 2vw;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 15px;
 }
 .menu a {

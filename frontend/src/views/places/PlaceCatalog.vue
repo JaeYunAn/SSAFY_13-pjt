@@ -267,7 +267,7 @@ async function remove(place) {
   color: #52675e;
 }
 .collection a {
-  font-weight: 600;
+  font-weight: 700;
   text-underline-offset: 4px;
 }
 .favorites .place-grid {

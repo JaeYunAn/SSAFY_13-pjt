@@ -40,7 +40,7 @@
   min-height: 124px;
 }
 .atlas-label {
-  font: bold 12px monospace;
+  font: 700 12px var(--site-font);
   letter-spacing: 0.15em;
   color: #44654f;
 }

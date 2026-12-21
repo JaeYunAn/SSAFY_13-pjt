@@ -618,7 +618,7 @@ watch(
   left: 64%;
   top: 20%;
   color: #fff5cc;
-  font: bold 18px monospace;
+  font: 700 18px var(--site-font);
   letter-spacing: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {

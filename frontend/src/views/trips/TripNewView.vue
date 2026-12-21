@@ -811,6 +811,7 @@ async function save() {
   max-width: 880px;
   margin: 16px auto 80px;
   color: #203f35;
+  font-family: Galmuri11, 'Noto Sans KR', sans-serif;
   scroll-margin-top: 24px;
   word-break: keep-all;
 }
@@ -968,7 +969,6 @@ form {
   --journey-top-padding: 20px;
   --journey-dialog-padding: 28px;
   --journey-step-distance: clamp(12px, 3dvh, 30px);
-  font-family: Galmuri11, 'Noto Sans KR', sans-serif;
   font-size: 16px;
   line-height: 1.5;
   isolation: isolate;
