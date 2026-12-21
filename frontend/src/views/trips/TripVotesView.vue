@@ -22,6 +22,7 @@ const loadError = ref('')
 const error = ref('')
 const notice = ref('')
 const applied = ref(null) // 반영한 후보 수
+const linkInput = ref(null)
 
 const tripUrl = computed(() => `/trips/${encodeURIComponent(route.params.id)}/`)
 const votesUrl = computed(() => tripUrl.value + 'votes/')
@@ -116,7 +117,12 @@ const refresh = () =>
 async function copyLink() {
   error.value = ''
   try {
-    await navigator.clipboard.writeText(link.value)
+    if (navigator.clipboard) await navigator.clipboard.writeText(link.value)
+    else {
+      // http://192.168… 같은 공유 주소에서는 브라우저가 clipboard를 주지 않아 골라서 복사한다.
+      linkInput.value.select()
+      if (!document.execCommand('copy')) throw new Error('복사하지 못함')
+    }
     notice.value = '초대 링크를 복사했습니다.'
   } catch {
     notice.value = ''
@@ -205,6 +211,7 @@ const finish = () => {
             </p>
             <div class="picker-search">
               <input
+                ref="linkInput"
                 class="link"
                 :value="link"
                 readonly
