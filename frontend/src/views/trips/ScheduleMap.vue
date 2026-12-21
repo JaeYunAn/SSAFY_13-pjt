@@ -17,7 +17,9 @@ import { dayStays, isMove, staysOf } from './stays'
 const props = defineProps({
   trip: { type: Object, required: true },
   schedules: { type: Array, required: true },
+  dates: { type: Array, required: true },
 })
+const selectedDate = defineModel('selectedDate', { type: String, required: true })
 
 const COLORS = { lodging: '#0f172a', place: '#1d4ed8', meal: '#ea580c' }
 const LINE = '#2563eb'
@@ -26,7 +28,6 @@ const LINE_SELECTED = '#dc2626'
 const provider = props.trip.country_code === 'KR' ? 'naver' : 'google'
 const container = ref(null)
 const status = ref(hasMapKey(provider) ? 'loading' : 'unavailable')
-const selectedDate = ref('')
 const selected = ref(null) // { type: 'segment' | 'stop', key }
 const route = ref({})
 const place = ref({})
@@ -44,7 +45,6 @@ const googlePlaces = new Map() // 이 화면을 보는 동안만 기억한다.
 // 서버에 저장하면 안 되어서 이 화면을 보는 동안만 기억한다.
 const routeAnswers = new Map()
 
-const dates = computed(() => [...new Set(props.schedules.map((item) => item.date))].sort())
 // 숙소를 옮기는 여행은 날마다 그날 아침에 나서는 숙소와 밤에 묵는 숙소가 다르다.
 const stays = computed(() => staysOf(props.trip))
 const today = computed(() => dayStays(stays.value, selectedDate.value || props.trip.start_date))
@@ -116,13 +116,6 @@ const usesOdsay = computed(() =>
   Boolean(route.value.options?.some((option) => option.source === 'ODsay')),
 )
 
-watch(
-  dates,
-  (list) => {
-    if (!list.includes(selectedDate.value)) selectedDate.value = list[0] ?? ''
-  },
-  { immediate: true },
-)
 watch([() => props.schedules, selectedDate], () => {
   selected.value = null
   route.value = {}

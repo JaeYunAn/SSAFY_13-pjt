@@ -2,6 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
+import { loadRecommendations } from './loadRecommendations.js'
+import BerryCat from '@/components/home/BerryCat.vue'
+import { stayEstimate } from './stayEstimate.js'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
 import { nightsOf, staysOf } from './stays'
@@ -90,6 +93,9 @@ function facilityText(lodging, value) {
   return names.map(({ label }) => label).join(', ')
 }
 
+function estimate(lodging) {
+  return stayEstimate(activeStay.value.check_in, activeStay.value.check_out, lodging.total_price)
+}
 function priceText(lodging) {
   if (lodging.total_price === null) return '확인 필요'
   return `${lodging.total_price.toLocaleString()}원 (${trip.value.people}명, 객실 ${lodging.rooms}개)`
@@ -136,6 +142,12 @@ async function load() {
   saveError.value = ''
   editing.value = false
   status.value = '숙소를 불러오는 중입니다.'
+  const painted = new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      requestAnimationFrame(() => resolve(performance.now()))
+    })
+  })
   try {
     trip.value = (await client.get(url)).data
     // 여행지가 없거나 숙소가 필요 없는 여행이면 알맞은 화면으로 보낸다.
@@ -149,28 +161,36 @@ async function load() {
       0,
       stays.value.findIndex((stay) => !stay.lodging),
     )
-    await loadLodgings()
+    await loadLodgings(painted)
   } catch (failure) {
     error.value =
       { 403: '내 여행이 아닙니다.', 404: '여행을 찾을 수 없습니다.' }[failure.response?.status] ??
       '숙소를 추천하지 못했습니다.'
   } finally {
-    status.value = ''
+    if (url === `/trips/${route.params.id}/`) status.value = ''
   }
 }
 
 // 지금 고른 구간의 숙소 추천. 없으면 새로 만든다.
-async function loadLodgings() {
+async function loadLodgings(painted = performance.now()) {
   const stay = activeStay.value
   const url = `/trips/${trip.value.id}/lodging-recommendations/`
   const config = stay.id ? { params: { stay: stay.id } } : {}
   lodgings.value = []
-  let { data } = await client.get(url, config)
-  if (!data.length) {
-    status.value = `${stay.destination_name}의 숙소 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.`
-    data = (await client.post(url, null, config)).data
-  }
-  lodgings.value = data
+  const data = await loadRecommendations(
+    client,
+    url,
+    2800,
+    () => {
+      status.value = `${stay.destination_name}의 숙소 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.`
+    },
+    { showIntro: true, painted, config },
+  )
+  if (
+    url === `/trips/${route.params.id}/lodging-recommendations/` &&
+    activeStay.value.id === stay.id
+  )
+    lodgings.value = data
 }
 
 async function selectStay(index) {
@@ -271,13 +291,29 @@ watch(
 </script>
 
 <template>
-  <section class="trip-page">
-    <h1>
-      <template v-if="trip && activeStay?.destination_name"
-        >{{ activeStay.destination_name }}에서 </template
-      >머물 숙소 Top {{ TOP_COUNT }}
-    </h1>
-
+  <section class="trip-page discovery">
+    <header class="intro">
+      <div>
+        <span class="eyebrow">✦　YOUR NEXT STAY</span>
+        <h1>
+          <template v-if="trip && activeStay?.destination_name"
+            >{{ activeStay.destination_name }}에서 </template
+          >머물 숙소 <em v-if="!status && !error && lodgings.length">Top {{ lodgings.length }}</em>
+        </h1>
+        <div v-if="!status && !error && trip" class="summary">
+          <span
+            >{{ activeStay.check_in.replaceAll('-', '.') }} –
+            {{ activeStay.check_out.replaceAll('-', '.') }}</span
+          >
+          <span>{{ trip.people }}명</span>
+          <RouterLink :to="editRoute">조건 수정</RouterLink>
+        </div>
+      </div>
+      <aside v-if="!status && !error">
+        <p>선택한 숙소를 일정의 거점으로 써요.<br />예약은 별도로 진행해 주세요.</p>
+        <BerryCat curious class="berry" />
+      </aside>
+    </header>
     <section v-if="trip && nights >= 2 && !error" class="box stays">
       <h2>숙소 구간</h2>
       <template v-if="!editing">
@@ -360,12 +396,34 @@ watch(
       </form>
     </section>
 
-    <p v-if="status" class="notice" role="status">{{ status }}</p>
+    <div v-if="status" class="waiting" role="status">
+      <div class="night" aria-hidden="true">
+        <svg viewBox="0 0 380 138" shape-rendering="crispEdges">
+          <path
+            fill="#ffdf91"
+            d="M67 23h14v4h-8v6h-5v13h5v5h14v-5h6v8h-6v5H67v-4h-6v-5h-4V32h5v-5h5z"
+          />
+          <path
+            stroke="#ffefbf"
+            stroke-width="2"
+            d="M35 69h10m-5-5v10m65-39h8m-4-4v8m201 18h10m-5-5v10m21-38h6m-3-3v6"
+          />
+          <path
+            fill="#456a77"
+            d="M0 84h28v-9h24v10h20v7h26v11h133v-6h35v-9h23V78h19v9h30V76h22V62h20v76H0z"
+          />
+          <path fill="#214348" d="M0 101h33v-9h22v12h32v8h91v-5h60v-7h45v-6h39v-6h58v50H0z" />
+          <path fill="#658879" d="M0 125h380v13H0z" />
+        </svg>
+        <BerryCat sleepy class="sleeping" />
+        <span>Zzz</span>
+      </div>
+      <p>{{ status }}</p>
+    </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load">다시 시도</button>
     </p>
     <template v-else>
-      <p class="sub">고른 숙소를 일정의 거점으로 씁니다. 예약은 되지 않습니다.</p>
       <p v-if="!lodgings.length" class="notice" role="status">
         이 여행지의 숙소 자료가 아직 없습니다. 숙소 없이 일정을 만들 수 있습니다.
       </p>
@@ -379,9 +437,9 @@ watch(
           v-for="lodging in lodgings"
           :key="lodging.lodging"
           class="result"
-          :class="{ chosen: lodging.lodging === activeStay.lodging }"
+          :class="{ first: lodging.rank === 1, chosen: lodging.lodging === activeStay.lodging }"
         >
-          <span class="rank" :aria-label="lodging.rank + '위'">{{ lodging.rank }}</span>
+          <span class="rank" :aria-label="lodging.rank + '위'">{{ lodging.rank }}위</span>
           <PlacePhoto class="result-photo" :place="lodging" />
           <div class="result-body">
             <h2>
@@ -391,8 +449,32 @@ watch(
                 <template v-if="lodging.lodging === activeStay.lodging"> · 고른 숙소</template>
               </span>
             </h2>
-            <p>{{ lodging.ai_reason }}</p>
-            <p class="sub">1박 참고 요금: {{ priceText(lodging) }}</p>
+            <p class="reason" v-if="lodging.ai_reason">{{ lodging.ai_reason }}</p>
+            <div class="facts">
+              <div>
+                <span>{{ estimate(lodging).nights }}박 예상 총액</span>
+                <b>{{
+                  estimate(lodging).total === null
+                    ? '확인 필요'
+                    : estimate(lodging).total.toLocaleString('ko-KR') + '원'
+                }}</b>
+              </div>
+              <div v-if="'attractions_nearby' in lodging.distances">
+                <span>관광지 평균 직선거리</span
+                ><b>{{ distanceText(lodging, 'attractions_nearby') }}</b>
+              </div>
+            </div>
+            <p class="sub">1박 참고 요금 {{ priceText(lodging) }}</p>
+            <ul class="facilities" v-if="facilityText(lodging, true)">
+              <li
+                v-for="feature in FACILITIES.filter(
+                  (item) => lodging.facilities[item.value] === true,
+                )"
+                :key="feature.value"
+              >
+                {{ feature.label }}
+              </li>
+            </ul>
             <details>
               <summary>점수와 정보 자세히 보기</summary>
               <dl class="scores">
@@ -421,19 +503,28 @@ watch(
             </details>
           </div>
           <div class="result-score">
+            <span>추천 점수</span>
             <p>
               <b>{{ lodging.score }}점</b> / 100점
             </p>
             <div class="bar"><div :style="{ width: lodging.score + '%' }"></div></div>
+            <button
+              type="button"
+              class="primary"
+              :disabled="saving !== null"
+              @click="choose(lodging.lodging)"
+            >
+              {{
+                saving === lodging.lodging
+                  ? '저장하는 중'
+                  : lodging.lodging === activeStay.lodging
+                    ? stays.some((row, index) => index > activeIndex && !row.lodging)
+                      ? '다음 구간 →'
+                      : '일정 작성 →'
+                    : '숙소 선택 →'
+              }}
+            </button>
           </div>
-          <button
-            type="button"
-            class="primary"
-            :disabled="saving !== null"
-            @click="choose(lodging.lodging)"
-          >
-            {{ saving === lodging.lodging ? '저장하는 중' : '선택' }}
-          </button>
         </li>
       </ol>
 
@@ -465,8 +556,9 @@ watch(
           </div>
         </section>
         <p class="sub">
-          점수는 자료가 있는 항목만 100점 만점으로 바꾼 값입니다. 참고 요금은 가장 싼 객실의 비수기
-          주중 요금이라 실제와 다를 수 있습니다. 예약하기 전에 숙소에 확인해 주세요.
+          점수는 자료가 있는 항목만 100점 만점으로 바꾼 값입니다. 예상 총액은 일행 전체의 1박 참고
+          요금에 숙박일을 곱한 값입니다. 참고 요금은 가장 싼 객실의 비수기 주중 요금이라 실제와 다를
+          수 있습니다. 예약하기 전에 숙소에 확인해 주세요.
         </p>
         <p class="sub">
           자료 출처:
@@ -480,8 +572,72 @@ watch(
     </template>
   </section>
 </template>
-
+<style scoped src="./recommendation.css"></style>
 <style scoped>
+.discovery .result.chosen {
+  outline: 2px solid #34755c;
+}
+.facilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+  margin: 12px 0;
+}
+.facilities li {
+  padding: 4px 10px;
+  background: #edf4ec;
+  color: #345440;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.result-body details {
+  margin-top: 12px;
+}
+.night {
+  position: relative;
+  width: min(380px, 100%);
+  background: linear-gradient(#182e47, #42637a);
+  margin: 0 auto 24px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.night svg {
+  display: block;
+  width: 100%;
+}
+.night .sleeping {
+  position: absolute;
+  left: 37%;
+  bottom: 8%;
+  width: 26%;
+}
+.night span {
+  position: absolute;
+  left: 64%;
+  top: 20%;
+  color: #fff5cc;
+  font: bold 18px monospace;
+  letter-spacing: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night span {
+    animation: dream 2.5s ease-in-out infinite;
+  }
+}
+@keyframes dream {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-7px);
+  }
+}
+
 .stay-tabs {
   display: flex;
   flex-wrap: wrap;

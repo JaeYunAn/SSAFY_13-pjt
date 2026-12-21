@@ -1,9 +1,11 @@
-﻿<script setup>
+<script setup>
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
+import BerryCat from '@/components/home/BerryCat.vue'
 import AttractionPicker from './AttractionPicker.vue'
+import PackingQuest from './PackingQuest.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
 import { staysOf, stayText } from './stays'
@@ -12,12 +14,21 @@ import './trips.css'
 const route = useRoute()
 const trip = ref(null)
 const schedules = ref([])
+const selectedDate = ref('')
 const loading = ref(true)
 const error = ref('')
 const notice = ref('')
 const formError = ref('')
 const deleteError = ref('')
 const busy = ref(false)
+const planning = ref(null)
+const editor = ref(null)
+const timeline = ref(null)
+const planner = ref(null)
+function reveal(panel) {
+  panel?.focus({ preventScroll: true })
+  panel?.scrollIntoView({ block: 'start' })
+}
 const reload = ref(0)
 const editingId = ref(null)
 const picked = ref([])
@@ -41,20 +52,24 @@ const cities = computed(() => {
   return [...found].map(([id, name]) => ({ id, name }))
 })
 
-const days = computed(() => {
-  const grouped = new Map()
-  const ordered = [...schedules.value].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time) || a.id - b.id,
-  )
-  for (const item of ordered) {
-    if (!grouped.has(item.date)) grouped.set(item.date, [])
-    grouped.get(item.date).push(item)
-  }
-  return grouped
-})
+const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
+const selectedSchedules = computed(() =>
+  schedules.value
+    .filter((item) => item.date === selectedDate.value)
+    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id),
+)
+watch(
+  scheduleDates,
+  (dates) => {
+    if (!dates.includes(selectedDate.value)) selectedDate.value = dates[0] ?? ''
+  },
+  { immediate: true },
+)
 const added = computed(() => redoPreview.value?.schedules.filter((item) => item.id === null) ?? [])
 const plannedCost = computed(() => schedules.value.reduce((total, item) => total + item.cost, 0))
+const selectedCost = computed(() =>
+  selectedSchedules.value.reduce((total, item) => total + item.cost, 0),
+)
 const formatCost = (cost) => new Intl.NumberFormat('ko-KR').format(cost) + '원'
 
 // 여행 중이면 지금 시각을, 아니면 첫날 아침을 기준 시각으로 넣어 둔다.
@@ -86,6 +101,7 @@ watch(
     loading.value = true
     trip.value = null
     schedules.value = []
+    selectedDate.value = ''
     error.value = ''
     deleteError.value = ''
     notice.value = ''
@@ -114,6 +130,7 @@ watch(
 )
 
 function edit(item) {
+  reveal(editor.value)
   editingId.value = item.id
   form.value = {
     date: item.date,
@@ -163,6 +180,7 @@ async function save() {
     schedules.value = currentId
       ? schedules.value.map((item) => (item.id === currentId ? data : item))
       : [...schedules.value, data]
+    selectedDate.value = data.date
     resetForm(data.date)
     notice.value = currentId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'
   } catch (err) {
@@ -203,6 +221,7 @@ async function makeWithAi() {
   deleteError.value = ''
   notice.value = ''
   try {
+    planning.value = 'ai-schedules'
     const { data } = await client.post(tripUrl.value + 'ai-schedules/', {
       must_visit: mustVisit.value.map((place) => place.id),
       keep_fixed: keepFixed.value,
@@ -216,6 +235,7 @@ async function makeWithAi() {
       aiError.value = accountError(err, 'AI가 일정을 만들지 못했습니다. 다시 시도해 주세요.')
     }
   } finally {
+    planning.value = null
     busy.value = false
   }
 }
@@ -228,6 +248,7 @@ async function previewRedo() {
   redoPreview.value = null
   notice.value = ''
   try {
+    planning.value = 'reschedules'
     const { data } = await client.post(tripUrl.value + 'reschedules/', {
       from: redoFrom.value,
       reason: redoReason.value,
@@ -241,6 +262,7 @@ async function previewRedo() {
       )
     }
   } finally {
+    planning.value = null
     busy.value = false
   }
 }
@@ -300,35 +322,59 @@ async function remove(item) {
 </script>
 
 <template>
-  <section class="trip-page">
+  <section class="trip-page itinerary">
     <RouterLink :to="{ name: 'trips' }">← 내 여행</RouterLink>
-    <h1>일정 작성</h1>
+    <h1 v-if="loading || error">일정 작성</h1>
     <p v-if="loading" role="status">여행과 일정을 불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
     </p>
     <template v-else-if="trip">
-      <p>
-        <strong>{{ trip.title }}</strong> · {{ trip.start_date }} ~ {{ trip.end_date }}
-      </p>
-      <p>
-        <template v-if="trip.stays.length">{{ stayText(trip.stays) }}</template>
-        <template v-else>
-          {{ trip.destination_name || '여행지 미선택' }}
-          <template v-if="trip.lodging_name"> · {{ trip.lodging_name }}</template>
-        </template>
-        <RouterLink
-          v-if="!trip.destination"
-          :to="{ name: 'trip-recommend', params: { id: trip.id } }"
-        >
-          여행지 선택
-        </RouterLink>
-      </p>
-      <section v-if="trip.destination" class="box">
-        <h2>AI로 일정 짜기</h2>
-        <p class="sub">
-          숙소에서 출발해 가까운 곳끼리 묶고, 쉬는 날과 영업시간을 피해 시간을 정합니다. 식사 시간과
-          이동 시간도 넣습니다.
+      <header class="journey">
+        <div>
+          <span class="eyebrow">✦　YOUR ITINERARY</span>
+          <h1>{{ trip.title || trip.destination_name || '여행 일정' }}</h1>
+          <p>{{ trip.start_date }} – {{ trip.end_date }}　·　{{ trip.people }}명</p>
+          <p>
+            <template v-if="trip.stays.length">{{ stayText(trip.stays) }}</template>
+            <template v-else>
+              {{ trip.destination_name || '여행지 미선택' }}
+              <template v-if="trip.lodging_name"> · {{ trip.lodging_name }}</template>
+            </template>
+            <RouterLink
+              v-if="!trip.destination"
+              :to="{ name: 'trip-recommend', params: { id: trip.id } }"
+              >여행지 선택</RouterLink
+            >
+          </p>
+        </div>
+        <div class="expense">
+          <span>입력한 일정 비용</span><strong>{{ formatCost(plannedCost) }}</strong
+          ><span v-if="trip.budget !== null">예산 {{ formatCost(trip.budget) }}</span>
+        </div>
+      </header>
+      <nav aria-label="일정 바로가기" class="shortcuts">
+        <button v-if="trip.destination" type="button" @click="reveal(planner)">
+          AI 일정 만들기
+        </button>
+        <button type="button" @click="reveal(editor)">
+          {{ editingId ? '수정 중인 일정' : '직접 일정 추가' }}
+        </button>
+        <button type="button" @click="reveal(timeline)">
+          날짜별 일정 · {{ selectedSchedules.length }}개
+        </button>
+        <PackingQuest :key="trip.id" :trip="trip" />
+      </nav>
+      <section v-if="trip.destination" ref="planner" tabindex="-1" class="box planner">
+        <div class="plan-title">
+          <BerryCat curious class="guide" />
+          <div>
+            <h2>AI로 일정 짜기</h2>
+            <p class="sub">가까운 장소끼리 묶고 영업시간과 휴무일, 식사와 이동 시간을 고려해요.</p>
+          </div>
+        </div>
+        <p v-if="planning === 'ai-schedules'" role="status" class="working">
+          베리가 방문 순서와 시간을 정리하고 있어요.
         </p>
         <p v-if="missingLodging" class="sub">
           <template v-if="trip.stays.length">숙소를 고르지 않은 구간이 있습니다. </template>
@@ -367,8 +413,11 @@ async function remove(item) {
           @generate="makeWithAi"
         />
       </section>
-      <section v-if="trip.destination && schedules.length" class="box">
-        <h2>남은 일정 다시 짜기</h2>
+      <details v-if="trip.destination && schedules.length" class="box redo">
+        <summary>남은 일정 다시 짜기</summary>
+        <p v-if="planning === 'reschedules'" role="status" class="working">
+          고정 일정은 남겨 두고 새 동선을 찾고 있어요.
+        </p>
         <p class="sub">
           비가 오거나 일정이 늦어졌을 때 쓰세요. 기준 시각 전에 시작한 일정과 고정한 일정은 그대로
           두고, 그 뒤의 일정만 AI가 다시 짭니다. 바꾸기 전에 먼저 보여 드립니다.
@@ -426,14 +475,16 @@ async function remove(item) {
             <button type="button" :disabled="busy" @click="redoPreview = null">그대로 두기</button>
           </div>
         </div>
-      </section>
+      </details>
       <ScheduleMap
         v-if="trip.destination && schedules.length"
+        v-model:selected-date="selectedDate"
         :trip="trip"
         :schedules="schedules"
+        :dates="scheduleDates"
       />
       <div class="schedule-layout">
-        <form class="box" @submit.prevent="save">
+        <form class="box editor" ref="editor" tabindex="-1" @submit.prevent="save">
           <h2>{{ editingId ? '일정 수정' : '일정 추가' }}</h2>
           <p v-if="formError" role="alert">{{ formError }}</p>
           <fieldset :disabled="busy" class="schedule-fields">
@@ -490,24 +541,32 @@ async function remove(item) {
           </div>
         </form>
 
-        <section class="box">
+        <section class="box timeline" ref="timeline" tabindex="-1">
           <h2>날짜별 일정</h2>
           <p v-if="deleteError" role="alert">{{ deleteError }}</p>
           <p v-if="notice" role="status">{{ notice }}</p>
           <p v-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
-          <p v-else>입력한 일정 비용 합계 {{ formatCost(plannedCost) }}</p>
+          <label v-if="!trip.destination && scheduleDates.length > 1" class="field">
+            <b>날짜 선택</b>
+            <select v-model="selectedDate">
+              <option v-for="date in scheduleDates" :key="date" :value="date">{{ date }}</option>
+            </select>
+          </label>
+          <p v-if="selectedDate">선택한 날짜의 일정 비용 {{ formatCost(selectedCost) }}</p>
           <p v-if="trip.budget !== null && plannedCost > trip.budget" role="status">
-            입력한 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
+            전체 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
           </p>
-          <section v-for="[date, items] in days" :key="date" class="schedule-day">
-            <h3>{{ date }}</h3>
+          <section v-if="selectedDate" class="schedule-day">
+            <h3>
+              {{ selectedDate }} <span>{{ selectedSchedules.length }}개 일정</span>
+            </h3>
             <ul class="schedule-list">
-              <li v-for="item in items" :key="item.id">
+              <li v-for="item in selectedSchedules" :key="item.id">
                 <p class="sub">
                   {{ item.start_time }}~{{ item.end_time }} · {{ formatCost(item.cost) }}
                 </p>
                 <strong>{{ item.title }}</strong>
-                <span v-if="item.is_fixed" class="sub"> · 고정</span>
+                <span v-if="item.is_fixed" class="fixed">고정</span>
                 <p v-if="item.open_hours" class="schedule-hours">
                   영업시간 · {{ item.open_hours }}
                 </p>
@@ -572,5 +631,176 @@ async function remove(item) {
 }
 .redo-preview h4 {
   margin: 1rem 0 0.5rem;
+}
+:global(body:has(.itinerary)) {
+  background: #f8f7f2;
+}
+.itinerary {
+  --trip-blue: #244c3d;
+  --trip-line: #c3d4c9;
+  color: #203f35;
+  padding: 10px 0 60px;
+  word-break: keep-all;
+}
+.itinerary a {
+  color: #255c49;
+  text-underline-offset: 4px;
+}
+.journey,
+.plan-title,
+.shortcuts,
+.schedule-day h3 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.journey,
+.schedule-day h3 {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.journey {
+  margin: 26px 0;
+}
+.eyebrow {
+  font: bold 13px monospace;
+  letter-spacing: 0.12em;
+  color: #447660;
+}
+.journey h1 {
+  font-size: clamp(28px, 3vw, 44px);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.journey p {
+  margin: 4px 0;
+  color: #53685e;
+}
+.expense {
+  display: grid;
+  gap: 2px;
+  border-left: 3px solid #efc462;
+  padding: 0 24px;
+  color: #51695e;
+  font-size: 14px;
+}
+.expense strong {
+  font-size: 26px;
+  color: #244c3d;
+}
+.shortcuts {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.itinerary :deep(button) {
+  background: #e9f0e8;
+  border-radius: 10px;
+  color: #244c3d;
+  font-weight: 600;
+}
+.itinerary :deep(button.primary),
+.shortcuts button:first-child {
+  color: white;
+  background: #244c3d;
+}
+.itinerary :deep(button:enabled:hover) {
+  background: #f4c65d;
+  color: #203f35;
+}
+.itinerary .box {
+  background: white;
+  border: 1px solid #e1e8df;
+  border-radius: 20px;
+  padding: 24px;
+  scroll-margin-top: 24px;
+}
+.itinerary .planner {
+  background: linear-gradient(110deg, #edf6ea, #f3f9fb);
+}
+.guide {
+  width: 80px;
+  flex: none;
+}
+.plan-title p {
+  margin: 0;
+}
+.plan-title h2,
+.itinerary .box h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.planner details,
+.editor details {
+  margin: 14px 0;
+}
+.working {
+  padding: 14px;
+  background: white;
+  border-radius: 12px;
+  border-left: 4px solid #e9bb50;
+}
+.redo summary {
+  font-size: 17px;
+}
+.itinerary :deep(input) {
+  accent-color: #244c3d;
+}
+.schedule-day h3 {
+  background: #eef4ec;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.schedule-day h3 span {
+  font-weight: 400;
+  font-size: 14px;
+}
+.schedule-day .schedule-list {
+  border-left: 2px solid #c0d6c8;
+  margin-left: 10px;
+  padding-left: 22px;
+}
+.schedule-day .schedule-list > li {
+  position: relative;
+  border: 0;
+  margin: 0;
+  padding: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+.schedule-day .schedule-list > li:before {
+  content: '';
+  position: absolute;
+  left: -30px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34755c;
+  border: 2px solid white;
+}
+.schedule-day .schedule-list strong {
+  font-size: 18px;
+}
+.fixed {
+  background: #ffedba;
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-left: 8px;
+  font-size: 13px;
+}
+.schedule-day .schedule-actions button {
+  font-size: 14px;
+  min-height: 34px;
+  padding: 5px 14px;
+}
+.schedule-day .schedule-actions button:last-child {
+  background: #fbefea;
+  color: #923c28;
+}
+.itinerary :focus-visible {
+  outline: 3px solid #b87d14;
+  outline-offset: 3px;
 }
 </style>

@@ -1,0 +1,177 @@
+﻿.board.posts .journal {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 0 0 26px;
+  padding: 18px 4%;
+  border-radius: 22px;
+  background: linear-gradient(105deg, #fff0d2, #f7edd9);
+}
+.journal small {
+  font: bold 13px monospace;
+  letter-spacing: 0.15em;
+  color: #79572e;
+}
+.page .posts .journal h1 {
+  margin: 2px 0;
+}
+.journal-art {
+  display: flex;
+  align-items: flex-start;
+  margin-left: auto;
+}
+.journal-art svg:first-child {
+  width: 70px;
+  margin: 4px -6px 0 0;
+}
+.journal-art svg:last-child {
+  width: 82px;
+}
+.posts .filters form {
+  max-width: 100%;
+}
+.page .posts .filters button {
+  border-radius: 24px;
+  min-width: 68px;
+}
+.page .posts .filters form button {
+  border-radius: 12px;
+}
+.posts .entry.post-link {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  background: white;
+  padding: 20px 26px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  margin: 10px 0;
+}
+.posts .post-link:hover {
+  background: #edf3eb;
+}
+.posts .summary strong {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.posts .summary .muted {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.page .posts .tag {
+  border-radius: 10px;
+  padding: 6px 13px;
+}
+.page .posts .tag[data-category='후기'] {
+  background: #fff0cf;
+  color: #855308;
+}
+.page .posts .tag[data-category='코스'] {
+  background: #e2eff9;
+  color: #245276;
+}
+.posts .stars {
+  background: #fff7df;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.stats,
+.stats span {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: #53675c;
+  font-size: 14px;
+}
+.stats span {
+  gap: 6px;
+}
+.stats svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.stats span:first-child svg {
+  color: #b74444;
+}
+.posts .sheet {
+  padding: clamp(20px, 4vw, 40px);
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  margin-top: 20px;
+}
+.posts .sheet header,
+.posts .replies h2 {
+  margin: 0 0 16px;
+}
+.page .posts article h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  word-break: keep-all;
+  margin-bottom: 10px;
+}
+.posts article .prose {
+  font-size: 17px;
+  line-height: 1.95;
+  padding-top: 24px;
+  border-top: 1px dashed var(--edge);
+}
+.posts .comment .prose {
+  margin: 6px 0 12px;
+}
+.page .posts button.heart {
+  border-radius: 24px;
+  color: #a93b42;
+  border-color: #e8babc;
+}
+.page .posts button.heart[aria-pressed='true'] {
+  background: #ffe8e5;
+  color: #972d37;
+}
+.posts .sheet.stack {
+  gap: 22px;
+}
+.posts .stack small {
+  font-weight: 400;
+  color: #52675e;
+}
+.posts .stack :is(textarea, input, select) {
+  padding: 12px 16px;
+  background: #fcfcf9;
+}
+.posts .stack textarea {
+  line-height: 1.85;
+}
+.posts .stack > .row {
+  justify-content: flex-end;
+  gap: 22px;
+}
+.posts .stack .primary {
+  min-width: 116px;
+}
+@media (max-width: 720px) {
+  .posts .entry.post-link {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px;
+  }
+  .stats {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+  .journal-art {
+    display: none;
+  }
+  .posts .journal {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .page .posts .filters button {
+    min-width: 0;
+    padding: 8px 12px;
+  }
+}

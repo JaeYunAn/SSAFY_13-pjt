@@ -1,4 +1,5 @@
 <script setup>
+import './posts.css'
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -73,14 +74,14 @@ function remove(comment) {
 }
 </script>
 <template>
-  <section class="board narrow">
+  <section class="board posts narrow">
     <RouterLink to="/community">← 커뮤니티</RouterLink>
     <p v-if="loading">불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <template v-else-if="post">
-      <article>
+      <article class="sheet">
         <header class="row spread">
-          <span class="tag">{{ post.category }}</span>
+          <span class="tag" :data-category="post.category">{{ post.category }}</span>
           <div v-if="post.is_author" class="row">
             <RouterLink :to="'/community/' + post.id + '/edit'">글 수정</RouterLink
             ><button :disabled="pending" @click="removePost">글 삭제</button>
@@ -93,7 +94,7 @@ function remove(comment) {
         <span class="stars" v-if="post.rating"> ★ {{ post.rating }} / 5</span>
         <p class="prose">{{ post.content }}</p>
         <div class="row spread">
-          <button :aria-pressed="post.liked" :disabled="pending" @click="like">
+          <button class="heart" :aria-pressed="post.liked" :disabled="pending" @click="like">
             {{ post.liked ? '♥' : '♡' }} 좋아요 {{ post.like_count }}
           </button>
           <RouterLink v-if="post.category === '코스' && post.trip" :to="'/courses/' + post.trip"
@@ -102,39 +103,41 @@ function remove(comment) {
         </div>
       </article>
       <p v-if="message" role="alert">{{ message }}</p>
-      <h2>댓글 {{ post.comments.length }}</h2>
-      <form v-if="auth.isLoggedIn" class="row" @submit.prevent="add">
-        <textarea
-          aria-label="새 댓글"
-          rows="2"
-          v-model="draft"
-          required
-          :disabled="pending"
-          placeholder="댓글을 남겨 보세요."
-        />
-        <button class="primary" :disabled="pending || !draft.trim()">댓글 등록</button>
-      </form>
-      <p v-else><RouterLink :to="login">로그인</RouterLink> 후 댓글과 좋아요를 남길 수 있어요.</p>
-      <div class="comment" v-for="c in post.comments" :key="c.id">
-        <div class="row spread">
-          <strong>{{ c.nickname || '여행자' }}</strong
-          ><span class="muted">{{ koreanDate(c.created_at) }}</span>
-        </div>
-        <form v-if="editing === c.id" class="row" @submit.prevent="update(c)">
-          <textarea aria-label="댓글 수정" v-model="updated" required /><button
-            :disabled="pending || !updated.trim()"
-          >
-            저장</button
-          ><button type="button" @click="editing = null">취소</button>
+      <section class="sheet replies">
+        <h2>댓글 {{ post.comments.length }}</h2>
+        <form v-if="auth.isLoggedIn" class="row" @submit.prevent="add">
+          <textarea
+            aria-label="새 댓글"
+            rows="2"
+            v-model="draft"
+            required
+            :disabled="pending"
+            placeholder="댓글을 남겨 보세요."
+          />
+          <button class="primary" :disabled="pending || !draft.trim()">댓글 등록</button>
         </form>
-        <template v-else>
-          <p class="prose">{{ c.content }}</p>
-          <div v-if="c.is_author" class="row">
-            <button :disabled="pending" @click="beginEdit(c)">수정</button
-            ><button :disabled="pending" @click="remove(c)">삭제</button>
+        <p v-else><RouterLink :to="login">로그인</RouterLink> 후 댓글과 좋아요를 남길 수 있어요.</p>
+        <div class="comment" v-for="c in post.comments" :key="c.id">
+          <div class="row spread">
+            <strong>{{ c.nickname || '여행자' }}</strong
+            ><span class="muted">{{ koreanDate(c.created_at) }}</span>
           </div>
-        </template>
-      </div>
-    </template>
+          <form v-if="editing === c.id" class="row" @submit.prevent="update(c)">
+            <textarea aria-label="댓글 수정" v-model="updated" required /><button
+              :disabled="pending || !updated.trim()"
+            >
+              저장</button
+            ><button type="button" @click="editing = null">취소</button>
+          </form>
+          <template v-else>
+            <p class="prose">{{ c.content }}</p>
+            <div v-if="c.is_author" class="row">
+              <button :disabled="pending" @click="beginEdit(c)">수정</button
+              ><button :disabled="pending" @click="remove(c)">삭제</button>
+            </div>
+          </template>
+        </div>
+      </section></template
+    >
   </section>
 </template>

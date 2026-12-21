@@ -1,8 +1,21 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import HomeHero from '@/components/home/HomeHero.vue'
+import AdventureJourney from '@/components/home/AdventureJourney.vue'
 import client from '@/api/client'
 import { placeText } from '@/views/trips/stays'
 
+const popular = ref(true)
+const adventureOpen = ref(false)
+const adventureSource = ref(null)
+function startAdventure(source = document.querySelector('.home .hero')) {
+  adventureSource.value = source
+  adventureOpen.value = true
+}
+function closeAdventure() {
+  adventureOpen.value = false
+  adventureSource.value = null
+}
 function useHighlights(url, params) {
   const rows = ref([]),
     loading = ref(false),
@@ -11,7 +24,13 @@ function useHighlights(url, params) {
     loading.value = true
     failed.value = false
     try {
-      const { data } = await client.get(url, { params })
+      let { data } = await client.get(url, { params })
+      if (params?.order === 'popular') {
+        popular.value = data.results.length > 0
+        if (!popular.value) {
+          data = (await client.get(url)).data
+        }
+      }
       rows.value = data.results.slice(0, 3)
     } catch {
       failed.value = true
@@ -37,168 +56,233 @@ const {
 </script>
 <template>
   <div class="home">
-    <header class="intro">
-      <p>품자 · 맞춤 여행 설계</p>
-      <h1>어디로 떠나고 싶으세요?</h1>
-      <p>정해 둔 날짜와 여행 취향을 알려 주세요. 여행지부터 하루 일정까지 함께 계획해요.</p>
-      <RouterLink class="start" to="/trips/new">여행 시작하기 →</RouterLink>
-    </header>
-    <section>
-      <header>
-        <h2>인기 여행지</h2>
-        <RouterLink to="/places">관광지 찾기 →</RouterLink>
-      </header>
-      <p v-if="cityLoading" role="status">인기 여행지를 불러오는 중입니다.</p>
-      <p v-else-if="cityError" role="alert">
-        여행지를 불러오지 못했어요. <button @click="reloadCities">다시 시도</button>
-      </p>
-      <p v-else-if="!cities.length">
-        아직 관심 등록된 관광지가 없어요. 마음에 드는 관광지를 저장해 보세요.
-      </p>
-      <template v-else>
-        <p class="hint">도시별 관광지 관심 등록 수를 합산한 순서예요.</p>
-        <div class="grid">
+    <HomeHero @start-adventure="startAdventure" />
+    <AdventureJourney v-if="adventureOpen" :source="adventureSource" @close="closeAdventure" />
+    <div class="content">
+      <section>
+        <header>
+          <h2>{{ popular ? '인기 여행지' : '여행지 둘러보기' }}</h2>
+          <RouterLink to="/places">관광지 찾기 →</RouterLink>
+        </header>
+        <p v-if="cityLoading" role="status">인기 여행지를 불러오는 중입니다.</p>
+        <p v-else-if="cityError" role="alert">
+          여행지를 불러오지 못했어요. <button @click="reloadCities">다시 시도</button>
+        </p>
+        <p v-else-if="!cities.length">아직 등록된 여행지가 없어요.</p>
+        <template v-else>
+          <p v-if="popular" class="hint">도시별 관광지 관심 등록 수를 합산한 순서예요.</p>
+          <div class="grid">
+            <RouterLink
+              class="card city"
+              v-for="(city, index) in cities"
+              :key="city.id"
+              :to="{ name: 'places', query: { destination: city.id } }"
+            >
+              <svg
+                class="postcard"
+                viewBox="0 0 160 90"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                shape-rendering="crispEdges"
+              >
+                <circle :cx="105 - index * 24" cy="30" r="14" fill="#ffe5a4" />
+                <path fill="#ffffffaa" d="M12 23h8v-4h8v-3h8v4h6v3h5v2H12z" />
+                <path
+                  fill="#528779"
+                  d="M0 40h15v5h12v4h12v7h16v-4h10v-6h10v-6h10v6h10v5h16v-7h10v-5h10v-4h15v5h14v50H0z"
+                />
+                <path fill="#346556" d="M0 52h20v7h18v6h47v-4h17v-4h20v-5h18v-5h20v43H0z" /></svg
+              ><img
+                v-if="city.image_url"
+                :src="city.image_url"
+                alt=""
+                loading="lazy"
+                @error="$event.target.hidden = true"
+              /><span v-if="popular" class="rank">0{{ index + 1 }}</span
+              ><strong>{{ city.name }}</strong
+              ><span>{{ city.country_code }}</span>
+            </RouterLink>
+          </div>
+        </template>
+      </section>
+      <section>
+        <header>
+          <h2>새로 올라온 공개 코스</h2>
+          <RouterLink to="/courses">전체 보기 →</RouterLink>
+        </header>
+        <p v-if="courseLoading" role="status">코스를 불러오는 중입니다.</p>
+        <p v-else-if="courseError" role="alert">
+          코스를 불러오지 못했어요. <button @click="reloadCourses">다시 시도</button>
+        </p>
+        <p v-else-if="!courses.length">
+          아직 공개한 코스가 없어요. <RouterLink to="/trips">내 여행 보기</RouterLink>
+        </p>
+        <div class="grid" v-else>
           <RouterLink
-            class="card city"
-            v-for="(city, index) in cities"
-            :key="city.id"
-            :to="{ name: 'places', query: { destination: city.id } }"
+            class="card course"
+            v-for="course in courses"
+            :key="course.id"
+            :to="'/courses/' + course.id"
           >
-            <span class="rank">0{{ index + 1 }}</span
-            ><strong>{{ city.name }}</strong
-            ><span>{{ city.country_code }}</span>
+            <span>{{ placeText(course) }} · {{ course.nickname || '여행자' }}</span>
+            <strong>{{ course.title }}</strong>
+            <span>{{ course.start_date }} ~ {{ course.end_date }}</span>
           </RouterLink>
         </div>
-      </template>
-    </section>
-    <section>
-      <header>
-        <h2>새로 올라온 공개 코스</h2>
-        <RouterLink to="/courses">전체 보기 →</RouterLink>
-      </header>
-      <p v-if="courseLoading" role="status">코스를 불러오는 중입니다.</p>
-      <p v-else-if="courseError" role="alert">
-        코스를 불러오지 못했어요. <button @click="reloadCourses">다시 시도</button>
-      </p>
-      <p v-else-if="!courses.length">
-        아직 공개한 코스가 없어요. <RouterLink to="/trips">내 여행 보기</RouterLink>
-      </p>
-      <div class="grid" v-else>
-        <RouterLink
-          class="card course"
-          v-for="course in courses"
-          :key="course.id"
-          :to="'/courses/' + course.id"
-        >
-          <span>{{ placeText(course) }} · {{ course.nickname || '여행자' }}</span>
-          <strong>{{ course.title }}</strong>
-          <span>{{ course.start_date }} ~ {{ course.end_date }}</span>
-        </RouterLink>
-      </div>
-    </section>
+      </section>
+    </div>
+    <footer>
+      <h2>당신의 다음 모험은 어디인가요?</h2>
+      <button type="button" @click="startAdventure()">여행 시작하기 →</button>
+    </footer>
   </div>
 </template>
 <style scoped>
 .home {
-  color: #192d29;
-  padding-bottom: 3rem;
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
-a {
-  color: #155e52;
-  text-underline-offset: 4px;
-}
-.intro {
-  background: linear-gradient(115deg, #e2f3ed, #f3f8ed);
-  border-radius: 1.25rem;
-  padding: clamp(1.25rem, 5vw, 3.5rem);
-}
-.intro p {
-  margin: 0;
-  color: #365e56;
-}
-.intro p:first-child {
-  font-weight: 700;
-}
-h1 {
-  line-height: 1.25;
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  margin: 0.7rem 0;
-}
-.start {
-  display: inline-block;
-  margin-top: 1.45rem;
-  padding: 0.78rem 1.2rem;
-  border-radius: 0.6rem;
-  background: #155e52;
-  color: white;
+.home a {
   text-decoration: none;
+  color: #244c3d;
   font-weight: bold;
 }
-section {
-  margin-top: 2.4rem;
+.home :deep(:focus-visible) {
+  outline: 3px solid #b35815;
+  outline-offset: 4px;
 }
-section header {
+.content {
+  margin: 0 var(--gutter);
+}
+section {
+  margin: 65px 0 90px;
+}
+section header,
+footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 14px;
 }
 h2 {
+  font-size: clamp(24px, 2vw, 38px);
+  letter-spacing: -0.055em;
   margin: 0;
-  font-size: 1.35rem;
-}
-.hint,
-.card span {
-  font-size: 0.9rem;
-  color: #4d655f;
+  color: #1e4237;
 }
 .hint {
-  margin: 0.35rem 0;
+  color: #50665c;
+  margin: 4px 0;
 }
 .grid {
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
 }
 .card {
+  border-radius: 20px;
   display: flex;
-  gap: 0.6rem;
-  border: 1px solid #cfdfda;
-  border-radius: 0.85rem;
-  padding: 1.15rem;
-  text-decoration: none;
-  color: inherit;
+  position: relative;
+  overflow: hidden;
+  padding: 28px;
+  gap: 12px;
+  transition: transform 0.25s;
+  background: white;
 }
-.card:hover,
-.card:focus-visible {
-  border-color: #155e52;
-  background: #f4faf7;
+.card:hover {
+  transform: translateY(-5px);
 }
 .card strong {
-  font-size: 1.12rem;
+  font-size: 22px;
+  letter-spacing: -0.04em;
 }
-.city {
-  align-items: center;
+.home .city {
+  background: #346556;
+  color: white;
+  align-items: end;
+  min-height: 170px;
+  isolation: isolate;
 }
-.city .rank {
-  font-weight: bold;
-  color: #155e52;
-  background: #e2f3ed;
-  border-radius: 50%;
-  padding: 0.55rem;
+.city:nth-child(2) .postcard {
+  background: #edb995;
+  transform: scaleX(-1);
+}
+.city:nth-child(3) .postcard {
+  background: #b9c6e0;
+}
+.postcard {
+  background: #a8d6df;
+}
+.postcard,
+.city img,
+.city:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.4s;
+}
+.city:hover img {
+  transform: scale(1.06);
+}
+.city:before {
+  content: '';
+  background: linear-gradient(transparent 20%, #0a2c28dd);
+  z-index: -1;
+}
+.city strong {
+  font-size: 28px;
+  line-height: 1;
+}
+.rank {
+  position: absolute;
+  top: 20px;
+  background: #ffe298;
+  color: #244c3d;
+  padding: 4px 12px;
+  border-radius: 6px;
 }
 .course {
   flex-direction: column;
+  border: 1px solid #e2e6da;
+}
+.course span {
+  font-size: 14px;
+  color: #52665e;
 }
 .course span:last-child {
   margin-top: auto;
+  border-top: 2px dashed #dae4dd;
+  padding-top: 16px;
+  font-family: monospace;
 }
-@media (max-width: 800px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+.course:before {
+  content: '✦';
+  color: #b87d14;
+  font-size: 24px;
+  position: absolute;
+  right: 22px;
+  top: 18px;
+}
+footer {
+  background: #244c3d;
+  padding: 5% var(--gutter);
+}
+footer h2 {
+  color: white;
+}
+.home footer button {
+  padding: 15px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #f4c65d;
+  color: #244c3d;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
 }
 </style>

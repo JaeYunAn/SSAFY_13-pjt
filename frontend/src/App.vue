@@ -1,19 +1,50 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import RewardNotice from '@/components/RewardNotice.vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const route = useRoute()
+
+// 상세 화면과 작성 화면에서도 소속 메뉴를 표시한다.
+function inSection(path) {
+  return route.path.startsWith(path + '/')
+}
 </script>
 
 <template>
   <header class="site-header">
-    <RouterLink class="brand" :to="{ name: 'home' }">품자</RouterLink>
+    <RouterLink class="brand" :to="{ name: 'home' }">품자 <span>PUMJA</span></RouterLink>
     <nav class="menu" aria-label="주요 메뉴">
-      <RouterLink :to="{ name: 'places' }">관광지</RouterLink>
-      <RouterLink :to="{ name: 'courses' }">여행 코스</RouterLink>
-      <RouterLink :to="{ name: 'community' }">커뮤니티</RouterLink>
+      <RouterLink
+        :aria-current="
+          inSection('/places') ? 'location' : route.path === '/places' ? 'page' : undefined
+        "
+        :to="{ name: 'places' }"
+        >관광지</RouterLink
+      >
+      <RouterLink
+        :aria-current="
+          inSection('/courses') ? 'location' : route.path === '/courses' ? 'page' : undefined
+        "
+        :to="{ name: 'courses' }"
+        >여행 코스</RouterLink
+      >
+      <RouterLink
+        :aria-current="
+          inSection('/community') ? 'location' : route.path === '/community' ? 'page' : undefined
+        "
+        :to="{ name: 'community' }"
+        >커뮤니티</RouterLink
+      >
       <template v-if="auth.isLoggedIn">
-        <RouterLink :to="{ name: 'trips' }">내 여행</RouterLink>
+        <RouterLink
+          :aria-current="
+            inSection('/trips') ? 'location' : route.path === '/trips' ? 'page' : undefined
+          "
+          :to="{ name: 'trips' }"
+          >내 여행</RouterLink
+        >
         <RouterLink :to="{ name: 'likes' }">관심 관광지</RouterLink>
         <RouterLink :to="{ name: 'profile' }">프로필</RouterLink>
       </template>
@@ -24,54 +55,110 @@ const auth = useAuthStore()
     </nav>
   </header>
 
-  <main class="page">
+  <main class="page" :class="{ wide: route.name === 'home', 'trip-list': route.name === 'trips' }">
     <RouterView />
   </main>
+  <RewardNotice />
 </template>
 
-<style>
-body {
-  margin: 0;
-  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-  color: #222;
-  line-height: 1.6;
-}
-</style>
-
+<style src="./theme.css"></style>
 <style scoped>
 .site-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 32px;
-  padding: 16px 24px;
-  border-bottom: 1px solid #ddd;
-}
-
-.brand {
-  font-size: 1.5rem;
-  font-weight: bold;
-}
-
-.menu {
-  display: flex;
+  gap: 12px 5vw;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fffef8;
+  padding: 16px var(--gutter);
+  box-shadow: 0 2px 12px #204d3810;
+  color: var(--pine);
 }
-
+.brand {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.brand span {
+  font: bold 13px monospace;
+  letter-spacing: 0.08em;
+}
 .site-header a {
   color: inherit;
   text-decoration: none;
 }
-
-.site-header a:hover,
-.menu .router-link-active {
-  text-decoration: underline;
+.menu {
+  display: flex;
+  align-items: center;
+  flex: 1 1 580px;
+  flex-wrap: wrap;
+  gap: 10px 2vw;
+  font-weight: 600;
+  font-size: 15px;
 }
-
+.menu a {
+  position: relative;
+  padding: 8px 0;
+  white-space: nowrap;
+}
+.menu a:nth-child(4) {
+  margin-left: auto;
+}
+.menu a:last-child {
+  padding: 8px 18px;
+  background: var(--pine);
+  color: white;
+  border-radius: 30px;
+}
+.menu a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--gold);
+  transform: scaleX(0);
+}
+.menu a:last-child::after {
+  left: 18px;
+  right: 18px;
+  bottom: 4px;
+}
+.menu a:is(:hover, :focus-visible, [aria-current])::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu a::after {
+    transition: transform 0.18s;
+  }
+}
 .page {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 32px 24px 64px;
+}
+.page.wide {
+  max-width: none;
+  padding: 0;
+}
+@media (max-width: 850px) {
+  .site-header {
+    position: static;
+    padding: 12px 20px;
+  }
+  .menu {
+    gap: 4px 16px;
+  }
+  .menu a:nth-child(4) {
+    margin-left: 0;
+  }
+  .page:not(.wide) {
+    padding: 20px 16px 48px;
+  }
 }
 </style>
