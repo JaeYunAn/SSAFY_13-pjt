@@ -2741,6 +2741,535 @@
     }
   },
   {
+    "model": "places.destination",
+    "pk": 91,
+    "fields": {
+      "name": "창원",
+      "country_code": "KR",
+      "latitude": 35.228056,
+      "longitude": 128.681111,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Changwon-View%20from%20Daeamsan.jpg?width=800",
+      "alert_level": 0,
+      "daily_cost": 120000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tags": [
+        "휴식",
+        "맛집",
+        "자연",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 98
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 92,
+    "fields": {
+      "name": "화성",
+      "country_code": "KR",
+      "latitude": 37.2,
+      "longitude": 126.766667,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%99%94%EC%84%B1%EC%8B%9C%EC%B2%AD%20%EB%8F%99%EB%B6%80%EC%B6%9C%EC%9E%A5%EC%86%8C%20001.jpg?width=800",
+      "alert_level": 0,
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "맛집",
+        "자연",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 98
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 93,
+    "fields": {
+      "name": "청주",
+      "country_code": "KR",
+      "latitude": 36.637222,
+      "longitude": 127.489722,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cheongju%20Sangdangsangseong.jpg?width=800",
+      "alert_level": 0,
+      "daily_cost": 120000,
+      "best_months": [
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "맛집",
+        "자연",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 98
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 94,
+    "fields": {
+      "name": "요코하마",
+      "country_code": "JP",
+      "latitude": 35.450333,
+      "longitude": 139.634222,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Minato-mirai%20from%20Yamashita%20Park%20at%20night.jpg?width=800",
+      "alert_level": null,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tags": [
+        "휴식",
+        "자연",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 86
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 95,
+    "fields": {
+      "name": "지바",
+      "country_code": "JP",
+      "latitude": 35.607278,
+      "longitude": 140.106361,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chiba%20City%20montage.jpg?width=800",
+      "alert_level": null,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "문화",
+        "쇼핑"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 86
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 96,
+    "fields": {
+      "name": "기타큐슈",
+      "country_code": "JP",
+      "latitude": 33.85181,
+      "longitude": 130.84659,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kitakyushu%20montage2.jpg?width=800",
+      "alert_level": null,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "tags": [
+        "자연",
+        "문화",
+        "쇼핑"
+      ],
+      "water": 99,
+      "toilet": 99,
+      "internet": 86
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 97,
+    "fields": {
+      "name": "난징",
+      "country_code": "CN",
+      "latitude": 32.060833,
+      "longitude": 118.778889,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nanjing%20CBD%20from%20City%20Wall.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 256000,
+      "best_months": [
+        4,
+        5,
+        9,
+        10,
+        11
+      ],
+      "tags": [
+        "문화"
+      ],
+      "water": null,
+      "toilet": 69,
+      "internet": 92
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 98,
+    "fields": {
+      "name": "자카르타",
+      "country_code": "ID",
+      "latitude": -6.175278,
+      "longitude": 106.826944,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jakarta.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 256000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": [
+        "자연",
+        "문화",
+        "활동"
+      ],
+      "water": 30,
+      "toilet": null,
+      "internet": 73
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 99,
+    "fields": {
+      "name": "앙카라",
+      "country_code": "TR",
+      "latitude": 39.93576,
+      "longitude": 32.83869,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20%2816290014657%29.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 256000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "문화",
+        "쇼핑"
+      ],
+      "water": null,
+      "toilet": 79,
+      "internet": 90
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 100,
+    "fields": {
+      "name": "밀라노",
+      "country_code": "IT",
+      "latitude": 45.466944,
+      "longitude": 9.19,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Milano%2C%20Duomo%20with%20Milan%20Cathedral%20and%20Galleria%20Vittorio%20Emanuele%20II%2C%202016.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "문화"
+      ],
+      "water": 97,
+      "toilet": 78,
+      "internet": 89
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 101,
+    "fields": {
+      "name": "나폴리",
+      "country_code": "IT",
+      "latitude": 40.835833,
+      "longitude": 14.248611,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naples%20from%20the%20Castello%20Sant%20Elmo%20with%20Abbazia%20San%20Martino%20the%20port%20and%20the%20Vesuv.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "자연",
+        "문화"
+      ],
+      "water": 97,
+      "toilet": 78,
+      "internet": 89
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 102,
+    "fields": {
+      "name": "프랑크푸르트",
+      "country_code": "DE",
+      "latitude": 50.110556,
+      "longitude": 8.682222,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Blick%20vom%20Kaiserdom%20%C3%BCber%20Frankfurt%20zur%20Skyline.jpg?width=800",
+      "alert_level": null,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": [
+        "휴식",
+        "문화"
+      ],
+      "water": 100,
+      "toilet": 97,
+      "internet": 93
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 103,
+    "fields": {
+      "name": "드레스덴",
+      "country_code": "DE",
+      "latitude": 51.049329,
+      "longitude": 13.738144,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/DD-canaletto-blick.jpg?width=800",
+      "alert_level": null,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": [
+        "휴식",
+        "문화"
+      ],
+      "water": 100,
+      "toilet": 97,
+      "internet": 93
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 104,
+    "fields": {
+      "name": "시카고",
+      "country_code": "US",
+      "latitude": 41.881944,
+      "longitude": -87.627778,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2010-02-19%203000x2000%20chicago%20skyline.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": [
+        "휴식",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 98,
+      "toilet": 97,
+      "internet": 95
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 105,
+    "fields": {
+      "name": "필라델피아",
+      "country_code": "US",
+      "latitude": 39.952778,
+      "longitude": -75.163611,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Philadelphia%20skyline%2020240528%20%28cropped%29.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "문화"
+      ],
+      "water": 98,
+      "toilet": 97,
+      "internet": 95
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 106,
+    "fields": {
+      "name": "시애틀",
+      "country_code": "US",
+      "latitude": 47.605,
+      "longitude": -122.33,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%20aerial%202%2C%20May%202023.png?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": [
+        "휴식",
+        "자연",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 98,
+      "toilet": 97,
+      "internet": 95
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 107,
+    "fields": {
+      "name": "워싱턴 D.C.",
+      "country_code": "US",
+      "latitude": 38.895,
+      "longitude": -77.036667,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20view%20of%20White%20House%20and%20downtown%2C%20Washington%2C%20D.C%20LCCN2010630891.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 408000,
+      "best_months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "맛집",
+        "문화",
+        "활동"
+      ],
+      "water": 98,
+      "toilet": 97,
+      "internet": 95
+    }
+  },
+  {
+    "model": "places.destination",
+    "pk": 108,
+    "fields": {
+      "name": "보스턴",
+      "country_code": "US",
+      "latitude": 42.360278,
+      "longitude": -71.057778,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boston%20from%20the%20Harbour%2C%20Massachusetts%20%28493360%29%20%2810772382303%29.jpg?width=800",
+      "alert_level": 1,
+      "daily_cost": 321000,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tags": [
+        "휴식",
+        "문화",
+        "쇼핑",
+        "활동"
+      ],
+      "water": 98,
+      "toilet": 97,
+      "internet": 95
+    }
+  },
+  {
     "model": "places.attraction",
     "pk": 1,
     "fields": {
@@ -33074,6 +33603,4758 @@
       "longitude": 29.125833,
       "source": "Wikidata",
       "source_id": "Q7428276"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1901,
+    "fields": {
+      "destination": 91,
+      "address": "김해시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gimhae%20national%20museum.JPG?width=800",
+      "name": "국립김해박물관",
+      "category": "문화",
+      "latitude": 35.2428,
+      "longitude": 128.8734,
+      "source": "Wikidata",
+      "source_id": "Q5562690"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1902,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/00/3576700_image2_1.jpg",
+      "name": "무학산",
+      "category": "자연",
+      "latitude": 35.211063,
+      "longitude": 128.535774,
+      "source": "Wikidata",
+      "source_id": "Q624473"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1903,
+    "fields": {
+      "destination": 91,
+      "address": "창원시",
+      "open_hours": "",
+      "image_url": "",
+      "name": "마금산온천",
+      "category": "휴식",
+      "latitude": 35.354516,
+      "longitude": 128.609714,
+      "source": "Wikidata",
+      "source_id": "Q28700918"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1904,
+    "fields": {
+      "destination": 91,
+      "address": "마산회원구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Changnyeong%20Cathedral2.jpg?width=800",
+      "name": "양덕성당",
+      "category": "문화",
+      "latitude": 35.23294,
+      "longitude": 128.58006,
+      "source": "Wikidata",
+      "source_id": "Q16172542"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1905,
+    "fields": {
+      "destination": 91,
+      "address": "창원",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naknamjeongmaek.jpg?width=800",
+      "name": "불모산",
+      "category": "자연",
+      "latitude": 35.166667,
+      "longitude": 128.733333,
+      "source": "Wikidata",
+      "source_id": "Q12599232"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1906,
+    "fields": {
+      "destination": 91,
+      "address": "창원시",
+      "open_hours": "10:00~18:00 (마지막 입장 시간 17:30)\n쉬는 날: 매주 월요일(월요일이 공휴일인 경우, 그 다음 첫 번째 평일) / 1월 1일 / 설·추석",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/81/3050281_image2_1.JPG",
+      "name": "경남도립미술관",
+      "category": "문화",
+      "latitude": 35.2395,
+      "longitude": 128.6908,
+      "source": "Wikidata",
+      "source_id": "Q12583577"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1907,
+    "fields": {
+      "destination": 91,
+      "address": "창원",
+      "open_hours": "",
+      "image_url": "",
+      "name": "광여산",
+      "category": "자연",
+      "latitude": 35.18779,
+      "longitude": 128.47897,
+      "source": "Wikidata",
+      "source_id": "Q27290053"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1908,
+    "fields": {
+      "destination": 91,
+      "address": "경상북도",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Historic%20Sites%20in%20Bonghwang-dong%2C%20Gimhae.jpg?width=800",
+      "name": "김해 봉황동 유적",
+      "category": "문화",
+      "latitude": 35.229772,
+      "longitude": 128.878469,
+      "source": "Wikidata",
+      "source_id": "Q12589165"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1909,
+    "fields": {
+      "destination": 91,
+      "address": "대한민국",
+      "open_hours": "",
+      "image_url": "",
+      "name": "보배산",
+      "category": "자연",
+      "latitude": 35.12917,
+      "longitude": 128.82667,
+      "source": "Wikidata",
+      "source_id": "Q27290082"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1910,
+    "fields": {
+      "destination": 91,
+      "address": "김해시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B9%80%ED%95%B4%20%EB%8C%80%EC%84%B1%EB%8F%99%20%EA%B3%A0%EB%B6%84%EA%B5%B0Ancient%20Tombs%20in%20Daeseong-dong%2C%20Gimhae%2001.JPG?width=800",
+      "name": "김해 대성동 고분군",
+      "category": "문화",
+      "latitude": 35.237444,
+      "longitude": 128.872389,
+      "source": "Wikidata",
+      "source_id": "Q20445148"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1911,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "봉동산",
+      "category": "자연",
+      "latitude": 35.14,
+      "longitude": 128.75361,
+      "source": "Wikidata",
+      "source_id": "Q27295309"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1912,
+    "fields": {
+      "destination": 91,
+      "address": "창원",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B9%80%ED%95%B4_%EA%B5%AC%EC%82%B0%EB%8F%99_%EA%B3%A0%EB%B6%84%EA%B5%B0.jpg?width=800",
+      "name": "김해 구산동 고분군",
+      "category": "문화",
+      "latitude": 35.243889,
+      "longitude": 128.877222,
+      "source": "Wikidata",
+      "source_id": "Q16092507"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1913,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "대암산",
+      "category": "자연",
+      "latitude": 35.20694,
+      "longitude": 128.72944,
+      "source": "Wikidata",
+      "source_id": "Q27295780"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1914,
+    "fields": {
+      "destination": 91,
+      "address": "20 Wanwolnam-ro, Masanhappo-gu, Changwon-si, Gyeongsangnam - do ( Wanwol-dong )",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%A7%88%EC%82%B0%20%EC%84%B1%EC%9A%94%EC%85%89%20%EC%84%B1%EB%8B%B9.jpg?width=800",
+      "name": "마산 성요셉 성당",
+      "category": "문화",
+      "latitude": 35.197917,
+      "longitude": 128.559667,
+      "source": "Wikidata",
+      "source_id": "Q19794650"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1915,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "시루봉",
+      "category": "자연",
+      "latitude": 35.154722,
+      "longitude": 128.4925,
+      "source": "Wikidata",
+      "source_id": "Q27325278"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1916,
+    "fields": {
+      "destination": 92,
+      "address": "656 Choji-dong, Danwon-gu, Ansan-si, Gyeonggi-do",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Byeolmangseong%20Fortress%2008.JPG?width=800",
+      "name": "별망성지",
+      "category": "문화",
+      "latitude": 37.299722,
+      "longitude": 126.797778,
+      "source": "Wikidata",
+      "source_id": "Q14947137"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1917,
+    "fields": {
+      "destination": 92,
+      "address": "화성시",
+      "open_hours": "[하절기]- 09:00~17:00\n[동절기]- 10:00~17:00\n- 입장 마감 16:30\n쉬는 날: 매주 월요일 / 1월1일 / 설·추석 연휴",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fossils%20of%20dinosaur%27s%20eggs%20in%20exhibition%20at%20Gojeongri%2C%20Korea.jpg?width=800",
+      "name": "화성 고정리 공룡알화석 산지",
+      "category": "자연",
+      "latitude": 37.2625,
+      "longitude": 126.746944,
+      "source": "Wikidata",
+      "source_id": "Q16096192"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1918,
+    "fields": {
+      "destination": 92,
+      "address": "단원구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyeonggi%20Museum%20of%20Modern%20Art.jpg?width=800",
+      "name": "경기도미술관",
+      "category": "문화",
+      "latitude": 37.325768,
+      "longitude": 126.813874,
+      "source": "Wikidata",
+      "source_id": "Q25104239"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1919,
+    "fields": {
+      "destination": 92,
+      "address": "경기도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "제부해수욕장",
+      "category": "자연",
+      "latitude": 37.166944,
+      "longitude": 126.617778,
+      "source": "Wikidata",
+      "source_id": "Q27299412"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1920,
+    "fields": {
+      "destination": 92,
+      "address": "경기도",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%99%94%EC%84%B1%20%EB%B4%89%EB%A6%BC%EC%82%AC%20%EB%AA%A9%EC%A1%B0%EC%95%84%EB%AF%B8%ED%83%80%EC%97%AC%EB%9E%98%EC%A2%8C%EC%83%81%2002.jpg?width=800",
+      "name": "화성 봉림사 목조아미타여래좌상",
+      "category": "문화",
+      "latitude": 37.206111,
+      "longitude": 126.845278,
+      "source": "Wikidata",
+      "source_id": "Q16096197"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1922,
+    "fields": {
+      "destination": 92,
+      "address": "화성",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/35/3393235_image2_1.JPG",
+      "name": "화성 당성",
+      "category": "문화",
+      "latitude": 37.193056,
+      "longitude": 126.714167,
+      "source": "Wikidata",
+      "source_id": "Q16096194"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1923,
+    "fields": {
+      "destination": 92,
+      "address": "149-2, Jeongok - ri, Seosin- myeon, Hwaseong-si, Gyeonggi-do",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%99%94%EC%84%B1%20%EC%A0%84%EA%B3%A1%EB%A6%AC%20%EB%AC%BC%ED%91%B8%EB%A0%88%EB%82%98%EB%AC%B4%20%EC%A4%84%EA%B8%B0%EC%99%80%20%EC%98%B9%EC%9D%B4%20%28%EC%B4%AC%EC%98%81%EB%85%84%EB%8F%84%202015%EB%85%84%29.jpg?width=800",
+      "name": "화성 전곡리 물푸레나무",
+      "category": "문화",
+      "latitude": 37.194444,
+      "longitude": 126.697778,
+      "source": "Wikidata",
+      "source_id": "Q16096214"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1924,
+    "fields": {
+      "destination": 92,
+      "address": "화성",
+      "open_hours": "10:00~18:00 (입장 마감 : 마감 1시간 전)\n쉬는 날: 매주 월요일(공휴일인 경우 그 다음날) / 1월 1일 / 설·추석 당일/그 밖에 시장이 필요하다고 인정하는 날",
+      "image_url": "",
+      "name": "화성시 역사박물관",
+      "category": "문화",
+      "latitude": 37.132469,
+      "longitude": 126.927933,
+      "source": "Wikidata",
+      "source_id": "Q18648657"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1925,
+    "fields": {
+      "destination": 92,
+      "address": "322-4, Jeam-ri, Hyangnam-eup, Hwaseong-si, Gyeonggi-do",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%99%94%EC%84%B1%20%EC%A0%9C%EC%95%94%EB%A6%AC%203%C2%B71%EC%9A%B4%EB%8F%99%20%EC%88%9C%EA%B5%AD%20%EC%9C%A0%EC%A0%81.jpg?width=800",
+      "name": "화성 제암리 3·1운동 순국 유적",
+      "category": "문화",
+      "latitude": 37.126111,
+      "longitude": 126.893611,
+      "source": "Wikidata",
+      "source_id": "Q27953759"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1926,
+    "fields": {
+      "destination": 92,
+      "address": "1390-1 Namyang-ri, Namyang-eup, Hwaseong-si, Gyeonggi-do",
+      "open_hours": "",
+      "image_url": "",
+      "name": "윤계 선생 순절비",
+      "category": "문화",
+      "latitude": 37.213611,
+      "longitude": 126.827778,
+      "source": "Wikidata",
+      "source_id": "Q55732899"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1927,
+    "fields": {
+      "destination": 92,
+      "address": "화성시",
+      "open_hours": "",
+      "image_url": "",
+      "name": "화성 금산사",
+      "category": "문화",
+      "latitude": 37.190278,
+      "longitude": 126.888333,
+      "source": "Wikidata",
+      "source_id": "Q55736136"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1928,
+    "fields": {
+      "destination": 92,
+      "address": "화성",
+      "open_hours": "",
+      "image_url": "",
+      "name": "화성 화량진성",
+      "category": "문화",
+      "latitude": 37.202222,
+      "longitude": 126.674722,
+      "source": "Wikidata",
+      "source_id": "Q55736146"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1929,
+    "fields": {
+      "destination": 93,
+      "address": "청주시",
+      "open_hours": "09:00~18:00\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 평일) / 1월 1일 / 설·추석 당일",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cheongju%20National%20Museum.jpg?width=800",
+      "name": "국립청주박물관",
+      "category": "문화",
+      "latitude": 36.6493,
+      "longitude": 127.5122,
+      "source": "Wikidata",
+      "source_id": "Q4896366"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1930,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/57/3491257_image2_1.jpg",
+      "name": "우암산",
+      "category": "자연",
+      "latitude": 36.650549,
+      "longitude": 127.50515,
+      "source": "Wikidata",
+      "source_id": "Q12608934"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1931,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "봉화공원",
+      "category": "휴식",
+      "latitude": 36.664444,
+      "longitude": 127.522778,
+      "source": "Wikidata",
+      "source_id": "Q27340611"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1932,
+    "fields": {
+      "destination": 93,
+      "address": "청주시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cheongju%20Naedeokdong%20Church.jpg?width=800",
+      "name": "내덕동성당",
+      "category": "문화",
+      "latitude": 36.65894,
+      "longitude": 127.48944,
+      "source": "Wikidata",
+      "source_id": "Q18444609"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1933,
+    "fields": {
+      "destination": 93,
+      "address": "대한민국",
+      "open_hours": "",
+      "image_url": "",
+      "name": "동림산",
+      "category": "자연",
+      "latitude": 36.685,
+      "longitude": 127.30556,
+      "source": "Wikidata",
+      "source_id": "Q27266862"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1934,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "우암산공원",
+      "category": "휴식",
+      "latitude": 36.649444,
+      "longitude": 127.503333,
+      "source": "Wikidata",
+      "source_id": "Q27340613"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1935,
+    "fields": {
+      "destination": 93,
+      "address": "청주",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Heungdeoksa%2001.JPG?width=800",
+      "name": "흥덕사지",
+      "category": "문화",
+      "latitude": 36.643889,
+      "longitude": 127.471944,
+      "source": "Wikidata",
+      "source_id": "Q12485627"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1936,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "선도산",
+      "category": "자연",
+      "latitude": 36.63028,
+      "longitude": 127.55667,
+      "source": "Wikidata",
+      "source_id": "Q27267389"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1937,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/56/4001956_image2_1.jpg",
+      "name": "삼일공원",
+      "category": "휴식",
+      "latitude": 36.642778,
+      "longitude": 127.497778,
+      "source": "Wikidata",
+      "source_id": "Q27340614"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1938,
+    "fields": {
+      "destination": 93,
+      "address": "647 Yeonje-ri, Osong-eup, Heungdeok-gu, Cheongju-si, Chungcheongbuk-do",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%B2%AD%EC%A3%BC%20%EC%97%B0%EC%A0%9C%EB%A6%AC%20%EB%AA%A8%EA%B3%BC%EB%82%98%EB%AC%B4%20%281%29.jpg?width=800",
+      "name": "청원 연제리 모과나무",
+      "category": "문화",
+      "latitude": 36.638092,
+      "longitude": 127.31702,
+      "source": "Wikidata",
+      "source_id": "Q22975068"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1939,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "미동산",
+      "category": "자연",
+      "latitude": 36.63583,
+      "longitude": 127.68722,
+      "source": "Wikidata",
+      "source_id": "Q27275585"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1940,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "",
+      "image_url": "",
+      "name": "새적굴공원",
+      "category": "휴식",
+      "latitude": 36.661667,
+      "longitude": 127.497778,
+      "source": "Wikidata",
+      "source_id": "Q27340615"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1941,
+    "fields": {
+      "destination": 93,
+      "address": "721 Daecheonghoban-ro, Sangdang-gu, Cheongju-si, Chungcheongbuk-do",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%AC%B8%EC%9D%98%20%EB%AC%B8%EC%82%B0%EA%B4%80.jpg?width=800",
+      "name": "문산관",
+      "category": "문화",
+      "latitude": 36.507222,
+      "longitude": 127.493611,
+      "source": "Wikidata",
+      "source_id": "Q12595720"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1942,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/66/3341566_image2_1.JPG",
+      "name": "구녀산",
+      "category": "자연",
+      "latitude": 36.7008,
+      "longitude": 127.6133,
+      "source": "Wikidata",
+      "source_id": "Q27278260"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1943,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/56/3504156_image2_1.jpg",
+      "name": "송대공원",
+      "category": "휴식",
+      "latitude": 36.725278,
+      "longitude": 127.440556,
+      "source": "Wikidata",
+      "source_id": "Q27340618"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1945,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sankeien%20Rinshukaku%20and%20Teisha%20Bridge.jpg?width=800",
+      "name": "산케이엔",
+      "category": "휴식",
+      "latitude": 35.41695,
+      "longitude": 139.660042,
+      "source": "Wikidata",
+      "source_id": "Q4249885"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1946,
+    "fields": {
+      "destination": 94,
+      "address": "가마쿠라시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Inamuragasaki%20-%2001.jpg?width=800",
+      "name": "이나무라가사키",
+      "category": "자연",
+      "latitude": 35.302222,
+      "longitude": 139.525556,
+      "source": "Wikidata",
+      "source_id": "Q11596647"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1947,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/CosmoClock21%202006-05-21.JPG?width=800",
+      "name": "코스모 클락 21",
+      "category": "활동",
+      "latitude": 35.4554,
+      "longitude": 139.637,
+      "source": "Wikidata",
+      "source_id": "Q843426"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1948,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokohama%20Red%20Brick%20Warehouse%202012.JPG?width=800",
+      "name": "요코하마 아카렌가 창고",
+      "category": "쇼핑",
+      "latitude": 35.4522,
+      "longitude": 139.643,
+      "source": "Wikidata",
+      "source_id": "Q5363823"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1949,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/230128%20Kamakura%20Daibutsu%20Japan01s3.jpg?width=800",
+      "name": "고토쿠인",
+      "category": "문화",
+      "latitude": 35.316861,
+      "longitude": 139.535722,
+      "source": "Wikidata",
+      "source_id": "Q672056"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1950,
+    "fields": {
+      "destination": 94,
+      "address": "미나토미라이",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rinkai%20Park%20Bridge%20-%20panoramio.jpg?width=800",
+      "name": "린코 파크",
+      "category": "휴식",
+      "latitude": 35.46146,
+      "longitude": 139.63707,
+      "source": "Wikidata",
+      "source_id": "Q11612564"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1951,
+    "fields": {
+      "destination": 94,
+      "address": "가마쿠라시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/230128%20At%20Shichirigahama%20Kamakura%20Kanagawa%20pref%20Japan02s3.jpg?width=800",
+      "name": "시치리가하마",
+      "category": "자연",
+      "latitude": 35.306364,
+      "longitude": 139.509456,
+      "source": "Wikidata",
+      "source_id": "Q7496115"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1952,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nogeyama%20Zoo.JPG?width=800",
+      "name": "노게야마 동물원",
+      "category": "활동",
+      "latitude": 35.446556,
+      "longitude": 139.622873,
+      "source": "Wikidata",
+      "source_id": "Q861318"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1953,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokohama%20World%20Porters.JPG?width=800",
+      "name": "요코하마 월드포터즈",
+      "category": "쇼핑",
+      "latitude": 35.45425,
+      "longitude": 139.638556,
+      "source": "Wikidata",
+      "source_id": "Q11262869"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1954,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokosuka-mikasa-08-2010.png?width=800",
+      "name": "미카사",
+      "category": "문화",
+      "latitude": 35.285,
+      "longitude": 139.674167,
+      "source": "Wikidata",
+      "source_id": "Q696891"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1955,
+    "fields": {
+      "destination": 94,
+      "address": "미나토미라이",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokohama%20Nipponmaru%203.jpg?width=800",
+      "name": "닛폰마루 메모리얼 파크",
+      "category": "휴식",
+      "latitude": 35.453667,
+      "longitude": 139.633,
+      "source": "Wikidata",
+      "source_id": "Q10856301"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1956,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokohama-Japon112.JPG?width=800",
+      "name": "요코하마 코스모월드",
+      "category": "활동",
+      "latitude": 35.455203,
+      "longitude": 139.636681,
+      "source": "Wikidata",
+      "source_id": "Q11262875"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1957,
+    "fields": {
+      "destination": 94,
+      "address": "미나토미라이",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yokohama%20Anpanman%20Children%27s%20Museum%202019%20-%2003.jpg?width=800",
+      "name": "요코하마 호빵맨 어린이 박물관",
+      "category": "쇼핑",
+      "latitude": 35.463056,
+      "longitude": 139.628722,
+      "source": "Wikidata",
+      "source_id": "Q2496472"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1958,
+    "fields": {
+      "destination": 95,
+      "address": "지바",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Museum%20of%20Japanese%20History%202008.jpg?width=800",
+      "name": "국립역사민속박물관",
+      "category": "문화",
+      "latitude": 35.724497,
+      "longitude": 140.219081,
+      "source": "Wikidata",
+      "source_id": "Q3330690"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1959,
+    "fields": {
+      "destination": 95,
+      "address": "쓰다누마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aeon%20mall%20Tsudanuma%20North%2020260812.jpg?width=800",
+      "name": "이온몰 쓰다누마",
+      "category": "쇼핑",
+      "latitude": 35.690361,
+      "longitude": 140.024833,
+      "source": "Wikidata",
+      "source_id": "Q11286154"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1960,
+    "fields": {
+      "destination": 95,
+      "address": "미도리구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hoki%20museum%20outside%20front%20001.jpg?width=800",
+      "name": "호키 미술관",
+      "category": "문화",
+      "latitude": 35.522083,
+      "longitude": 140.279861,
+      "source": "Wikidata",
+      "source_id": "Q5878014"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1961,
+    "fields": {
+      "destination": 95,
+      "address": "사라시나",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E3%82%A2%E3%83%AA%E3%82%AA%E5%B8%82%E5%8E%9F%E5%BA%97.jpg?width=800",
+      "name": "아리오 이치하라",
+      "category": "쇼핑",
+      "latitude": 35.508167,
+      "longitude": 140.102,
+      "source": "Wikidata",
+      "source_id": "Q84792071"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1962,
+    "fields": {
+      "destination": 95,
+      "address": "지바",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sakura%20Castle%202.JPG?width=800",
+      "name": "사쿠라성",
+      "category": "문화",
+      "latitude": 35.721989,
+      "longitude": 140.216717,
+      "source": "Wikidata",
+      "source_id": "Q8014937"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1963,
+    "fields": {
+      "destination": 95,
+      "address": "이치카와시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hira%20Masjid.JPG?width=800",
+      "name": "히라 머스지드",
+      "category": "문화",
+      "latitude": 35.681506,
+      "longitude": 139.916287,
+      "source": "Wikidata",
+      "source_id": "Q20410089"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1964,
+    "fields": {
+      "destination": 95,
+      "address": "후나바시시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Toko-ji%20funabashi%20-%20main%20building%20-%20july%2011%202016.jpg?width=800",
+      "name": "도코지 절",
+      "category": "문화",
+      "latitude": 35.747417,
+      "longitude": 140.061056,
+      "source": "Wikidata",
+      "source_id": "Q11526031"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1965,
+    "fields": {
+      "destination": 95,
+      "address": "후나바시시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Katsushika%20Jinja%20Shrine%20Funabashi%20Chiba.JPG?width=800",
+      "name": "가쓰시카 신사",
+      "category": "문화",
+      "latitude": 35.710833,
+      "longitude": 139.956944,
+      "source": "Wikidata",
+      "source_id": "Q11621087"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1966,
+    "fields": {
+      "destination": 95,
+      "address": "후나바시시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Joraku-ji%20%28Funabashi%29.JPG?width=800",
+      "name": "조라쿠지 절",
+      "category": "문화",
+      "latitude": 35.717479,
+      "longitude": 139.958425,
+      "source": "Wikidata",
+      "source_id": "Q11481424"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1967,
+    "fields": {
+      "destination": 95,
+      "address": "후나바시시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Shoen-ji%20%28Funabashi%29.JPG?width=800",
+      "name": "쇼엔지 절",
+      "category": "문화",
+      "latitude": 35.711331,
+      "longitude": 139.960716,
+      "source": "Wikidata",
+      "source_id": "Q11545451"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1968,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kokura%20castle%20from%20the%20Japanese%20garden.jpg?width=800",
+      "name": "고쿠라성",
+      "category": "문화",
+      "latitude": 33.884444,
+      "longitude": 130.874256,
+      "source": "Wikidata",
+      "source_id": "Q581644"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1969,
+    "fields": {
+      "destination": 96,
+      "address": "야하타히가시구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sarakurayama03.jpg?width=800",
+      "name": "사라쿠라산",
+      "category": "자연",
+      "latitude": 33.846667,
+      "longitude": 130.796389,
+      "source": "Wikidata",
+      "source_id": "Q11581132"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1970,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Riverwalk%20Kitakyushu%2020130721.jpg?width=800",
+      "name": "리버워크 기타큐슈",
+      "category": "쇼핑",
+      "latitude": 33.885806,
+      "longitude": 130.875472,
+      "source": "Wikidata",
+      "source_id": "Q869784"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1971,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/140721%20Matsumoto%20Seicho%20Memorial%20Museum%20Kitakyushu%20Japan01bs3.jpg?width=800",
+      "name": "기타큐슈 시립 마쓰모토 세이초 기념관",
+      "category": "문화",
+      "latitude": 33.883889,
+      "longitude": 130.8725,
+      "source": "Wikidata",
+      "source_id": "Q17210881"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1972,
+    "fields": {
+      "destination": 96,
+      "address": "시모노세키시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/141122%20Karato%20Fish%20Market%20Shimonoseki%20Yamaguchi%20pref%20Japan01s3.jpg?width=800",
+      "name": "가라토 시장",
+      "category": "쇼핑",
+      "latitude": 33.956694,
+      "longitude": 130.945833,
+      "source": "Wikidata",
+      "source_id": "Q11418545"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1973,
+    "fields": {
+      "destination": 96,
+      "address": "도바타구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kitakyushu%20Municipal%20Museum%20of%20Art%2020090728.JPG?width=800",
+      "name": "기타큐슈 시립 미술관",
+      "category": "문화",
+      "latitude": 33.869861,
+      "longitude": 130.826528,
+      "source": "Wikidata",
+      "source_id": "Q3297769"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1974,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Akama%20jingu%20maingate.JPG?width=800",
+      "name": "아카마 신궁",
+      "category": "문화",
+      "latitude": 33.959722,
+      "longitude": 130.948472,
+      "source": "Wikidata",
+      "source_id": "Q712617"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1975,
+    "fields": {
+      "destination": 96,
+      "address": "모지구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyushu%20Railway%20History%20Museum%2001.JPG?width=800",
+      "name": "규슈 철도 기념관",
+      "category": "문화",
+      "latitude": 33.943139,
+      "longitude": 130.961806,
+      "source": "Wikidata",
+      "source_id": "Q11370354"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1976,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kitakyusyu%20museum%20of%20natural%20history%20and%20human%20history.JPG?width=800",
+      "name": "기타큐슈시립 자연사·역사 박물관",
+      "category": "문화",
+      "latitude": 33.869172,
+      "longitude": 130.808547,
+      "source": "Wikidata",
+      "source_id": "Q11400953"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1977,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Katsuyama-goten_Castle.jpg?width=800",
+      "name": "가쓰야마성",
+      "category": "문화",
+      "latitude": 34.032639,
+      "longitude": 130.970167,
+      "source": "Wikidata",
+      "source_id": "Q10855029"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1978,
+    "fields": {
+      "destination": 96,
+      "address": "기타큐슈시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Awashima.tif?width=800",
+      "name": "아와시마 신사",
+      "category": "문화",
+      "latitude": 33.915222,
+      "longitude": 130.962583,
+      "source": "Wikidata",
+      "source_id": "Q11559768"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1979,
+    "fields": {
+      "destination": 97,
+      "address": "쉬안우구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nanjing%20Ming%20Xiaoling%202017.11.11%2008-10-27.jpg?width=800",
+      "name": "효릉",
+      "category": "문화",
+      "latitude": 32.060306,
+      "longitude": 118.834569,
+      "source": "Wikidata",
+      "source_id": "Q28769"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1980,
+    "fields": {
+      "destination": 97,
+      "address": "쉬안우구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hall%20of%20Sun%20Yat-sen%20Mausoleum.jpg?width=800",
+      "name": "중산릉",
+      "category": "문화",
+      "latitude": 32.064417,
+      "longitude": 118.848269,
+      "source": "Wikidata",
+      "source_id": "Q1338405"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1981,
+    "fields": {
+      "destination": 97,
+      "address": "난징시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nanjing%20Museum1.jpg?width=800",
+      "name": "난징박물원",
+      "category": "문화",
+      "latitude": 32.0425,
+      "longitude": 118.819444,
+      "source": "Wikidata",
+      "source_id": "Q1815891"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1982,
+    "fields": {
+      "destination": 97,
+      "address": "쉬안우구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20to%20the%20Former%20ROC%20Presidents%20Residence%285616558734%29.jpg?width=800",
+      "name": "난징 총통부",
+      "category": "문화",
+      "latitude": 32.045278,
+      "longitude": 118.792222,
+      "source": "Wikidata",
+      "source_id": "Q1065016"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1984,
+    "fields": {
+      "destination": 97,
+      "address": "젠예구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20monument%20in%20the%20front%20of%20Nanjing%20Massacre%20Memorial%20Hall%20%2820090614%209921%29.jpg?width=800",
+      "name": "난징 대학살 희생자 기념관",
+      "category": "문화",
+      "latitude": 32.03759,
+      "longitude": 118.73659,
+      "source": "Wikidata",
+      "source_id": "Q32391"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1985,
+    "fields": {
+      "destination": 97,
+      "address": "쉬안우구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nanjing%20WuchaoGate1.jpg?width=800",
+      "name": "난징 고궁",
+      "category": "문화",
+      "latitude": 32.03957,
+      "longitude": 118.812385,
+      "source": "Wikidata",
+      "source_id": "Q838028"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1986,
+    "fields": {
+      "destination": 97,
+      "address": "친화이구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2024Apr%20-%20Nanjing%20City%20Wall%20%28south%20section%29%20-%20img%2001.jpg?width=800",
+      "name": "중화문",
+      "category": "문화",
+      "latitude": 32.014686,
+      "longitude": 118.776486,
+      "source": "Wikidata",
+      "source_id": "Q3274892"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1987,
+    "fields": {
+      "destination": 97,
+      "address": "친화이구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9C%9D%E5%A4%A9%E5%AE%AB%C2%B7%E5%8D%97%E4%BA%AC%C2%B7%E8%88%AA%E6%8B%8D.jpg?width=800",
+      "name": "조천궁",
+      "category": "문화",
+      "latitude": 32.035234,
+      "longitude": 118.769121,
+      "source": "Wikidata",
+      "source_id": "Q5072829"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1988,
+    "fields": {
+      "destination": 97,
+      "address": "쉬안우구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Nanjing%20Great%20Hall%20of%20the%20People%20front.JPG?width=800",
+      "name": "국민대회당",
+      "category": "문화",
+      "latitude": 32.0458,
+      "longitude": 118.788,
+      "source": "Wikidata",
+      "source_id": "Q6963660"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1989,
+    "fields": {
+      "destination": 98,
+      "address": "자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/View%20to%20the%20northeast%20from%20Monas.jpg?width=800",
+      "name": "이스티클랄 모스크",
+      "category": "문화",
+      "latitude": -6.169722,
+      "longitude": 106.830833,
+      "source": "Wikidata",
+      "source_id": "Q475379"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1990,
+    "fields": {
+      "destination": 98,
+      "address": "자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tongkonan%20-%20South%20Sulawesi%20Pavilion%20TMII%20%282025%29%20-%20img%2001.jpg?width=800",
+      "name": "타만 미니 인도네시아 인다",
+      "category": "활동",
+      "latitude": -6.301667,
+      "longitude": 106.896667,
+      "source": "Wikidata",
+      "source_id": "Q685790"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1991,
+    "fields": {
+      "destination": 98,
+      "address": "자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Situ%20Gintung%202014.jpg?width=800",
+      "name": "시투긴퉁댐",
+      "category": "자연",
+      "latitude": -6.3053,
+      "longitude": 106.7622,
+      "source": "Wikidata",
+      "source_id": "Q578708"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1992,
+    "fields": {
+      "destination": 98,
+      "address": "중부 자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arca%20Pancuran.jpg?width=800",
+      "name": "인도네시아 국립박물관",
+      "category": "문화",
+      "latitude": -6.176111,
+      "longitude": 106.821667,
+      "source": "Wikidata",
+      "source_id": "Q1467125"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1993,
+    "fields": {
+      "destination": 98,
+      "address": "중부 자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Around%20Monas%20Jakarta%20%282025%29%20%28cropped%29.jpg?width=800",
+      "name": "모나스",
+      "category": "문화",
+      "latitude": -6.175389,
+      "longitude": 106.827139,
+      "source": "Wikidata",
+      "source_id": "Q145151"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1995,
+    "fields": {
+      "destination": 98,
+      "address": "자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monumen%20Nasional%2C%20Jakarta%2C%20Indonesia.jpg?width=800",
+      "name": "므르데카 광장",
+      "category": "문화",
+      "latitude": -6.175278,
+      "longitude": 106.827222,
+      "source": "Wikidata",
+      "source_id": "Q2638276"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1996,
+    "fields": {
+      "destination": 98,
+      "address": "자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cathedral%20of%20Jakarta%20-%20exterior%20%282025%29%20-%20img%2001.jpg?width=800",
+      "name": "자카르타 대성당",
+      "category": "문화",
+      "latitude": -6.169253,
+      "longitude": 106.833119,
+      "source": "Wikidata",
+      "source_id": "Q55519"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1997,
+    "fields": {
+      "destination": 98,
+      "address": "중부 자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Gallery%20of%20Indonesia.JPG?width=800",
+      "name": "인도네시아 국립미술관",
+      "category": "문화",
+      "latitude": -6.178526,
+      "longitude": 106.832776,
+      "source": "Wikidata",
+      "source_id": "Q6972830"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1998,
+    "fields": {
+      "destination": 98,
+      "address": "동쪽 자카르타",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Indonesia%20Hakka%20Museum.JPG?width=800",
+      "name": "인도네시아 하카 박물관",
+      "category": "문화",
+      "latitude": -6.305389,
+      "longitude": 106.904,
+      "source": "Wikidata",
+      "source_id": "Q28129003"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 1999,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20asv2021-10%20img04%20An%C4%B1tkabir.jpg?width=800",
+      "name": "아느트카비르",
+      "category": "문화",
+      "latitude": 39.925,
+      "longitude": 32.836944,
+      "source": "Wikidata",
+      "source_id": "Q615404"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2000,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20asv2021-10%20img57%20Gen%C3%A7lik%20Park.jpg?width=800",
+      "name": "겐츨릭 공원",
+      "category": "휴식",
+      "latitude": 39.93742,
+      "longitude": 32.84998,
+      "source": "Wikidata",
+      "source_id": "Q5533865"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2001,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/AnkaMall%202024.jpg?width=800",
+      "name": "앙카몰",
+      "category": "쇼핑",
+      "latitude": 39.951111,
+      "longitude": 32.831667,
+      "source": "Wikidata",
+      "source_id": "Q2586706"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2002,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Museum%20of%20Anatolian%20Civilizations%20Phrygian%20Small%20table%20fom%20tomb%20of%20Midas%20in%202014%2004.jpg?width=800",
+      "name": "아나톨리아 문명 박물관",
+      "category": "문화",
+      "latitude": 39.938333,
+      "longitude": 32.861944,
+      "source": "Wikidata",
+      "source_id": "Q754322"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2003,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20asv2021-10%20img40%20Kocatepe%20Mosque.jpg?width=800",
+      "name": "코자테페 모스크",
+      "category": "문화",
+      "latitude": 39.916667,
+      "longitude": 32.860556,
+      "source": "Wikidata",
+      "source_id": "Q853935"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2004,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20Castle.jpg?width=800",
+      "name": "앙카라 성",
+      "category": "문화",
+      "latitude": 39.941667,
+      "longitude": 32.865,
+      "source": "Wikidata",
+      "source_id": "Q206225"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2005,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ba%C3%B1os%20romanos%2C%20Ankara%2C%20Turqu%C3%ADa%2C%202024-10-03%2C%20DD%2040-44%20PAN.jpg?width=800",
+      "name": "앙카라의 로마 목욕탕",
+      "category": "문화",
+      "latitude": 39.9465,
+      "longitude": 32.853,
+      "source": "Wikidata",
+      "source_id": "Q7361597"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2006,
+    "fields": {
+      "destination": 99,
+      "address": "찬카야",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C4%B1z%C4%B1lay%20and%20G%C3%BCven%20Parks%2C%20Cemil%20Uybad%C4%B1n%20Villa%2C%201940s%20%2816666318099%29.jpg?width=800",
+      "name": "크즐라이 광장",
+      "category": "문화",
+      "latitude": 39.920556,
+      "longitude": 32.853611,
+      "source": "Wikidata",
+      "source_id": "Q6046415"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2007,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20asv2021-10%20img47%20Melike%20Hatun%20Mosque.jpg?width=800",
+      "name": "멜리케 하툰 모스크",
+      "category": "문화",
+      "latitude": 39.936389,
+      "longitude": 32.855556,
+      "source": "Wikidata",
+      "source_id": "Q46999764"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2008,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ankara%20asv2021-10%20img38%20Victory%20Monument.jpg?width=800",
+      "name": "울루스 광장",
+      "category": "문화",
+      "latitude": 39.941667,
+      "longitude": 32.854444,
+      "source": "Wikidata",
+      "source_id": "Q16958844"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2009,
+    "fields": {
+      "destination": 99,
+      "address": "앙카라",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kore%20Sava%C5%9F%C4%B1%20An%C4%B1t%C4%B1%2C%20Ankara.jpg?width=800",
+      "name": "터키군 한국전쟁 참전 기념비",
+      "category": "문화",
+      "latitude": 39.939011,
+      "longitude": 32.841617,
+      "source": "Wikidata",
+      "source_id": "Q12621097"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2010,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20110724%20Milan%20Cathedral%205260.jpg?width=800",
+      "name": "밀라노 대성당",
+      "category": "문화",
+      "latitude": 45.463968,
+      "longitude": 9.190578,
+      "source": "Wikidata",
+      "source_id": "Q18068"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2011,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Brera%20Botanical%20Garden%20-%204.jpg?width=800",
+      "name": "브레라 식물원",
+      "category": "휴식",
+      "latitude": 45.471024,
+      "longitude": 9.189243,
+      "source": "Wikidata",
+      "source_id": "Q2882456"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2012,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20110725%20Milano%20La%20Scala%205507.jpg?width=800",
+      "name": "라 스칼라 극장",
+      "category": "문화",
+      "latitude": 45.467336,
+      "longitude": 9.1888,
+      "source": "Wikidata",
+      "source_id": "Q5471"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2013,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/3048%20-%20Milano%20-%20S.%20Maria%20delle%20Grazie%20-%20Facciata%20-%20Foto%20Giovanni%20Dall%27Orto%20-%206-Mar-2008.jpg?width=800",
+      "name": "산타 마리아 델레 그라치에 성당",
+      "category": "문화",
+      "latitude": 45.465833,
+      "longitude": 9.171111,
+      "source": "Wikidata",
+      "source_id": "Q244952"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2014,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20110725%20Castello%20Sforzesco%20Milan%205557.jpg?width=800",
+      "name": "스포르체스코성",
+      "category": "문화",
+      "latitude": 45.471005,
+      "longitude": 9.179693,
+      "source": "Wikidata",
+      "source_id": "Q23354"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2015,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Milan%20-%20Pinacoth%C3%A8que%20de%20Brera%20-%20Cour%20int%C3%A9rieure.jpg?width=800",
+      "name": "피나코테카 디 브레라",
+      "category": "문화",
+      "latitude": 45.471955,
+      "longitude": 9.187815,
+      "source": "Wikidata",
+      "source_id": "Q150066"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2016,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Milano%20-%20piazzale%20Loreto.jpg?width=800",
+      "name": "로레토 광장",
+      "category": "문화",
+      "latitude": 45.486231,
+      "longitude": 9.216767,
+      "source": "Wikidata",
+      "source_id": "Q525297"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2017,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Veduta%20di%20tre%20quarti%20del%20Palazzo%20Reale%20di%20Milano.jpg?width=800",
+      "name": "밀라노 왕궁",
+      "category": "문화",
+      "latitude": 45.463054,
+      "longitude": 9.191153,
+      "source": "Wikidata",
+      "source_id": "Q51105"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2018,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arengario%20da%20Piazzetta%20Reale.jpg?width=800",
+      "name": "노베첸토 박물관",
+      "category": "문화",
+      "latitude": 45.463414,
+      "longitude": 9.190261,
+      "source": "Wikidata",
+      "source_id": "Q261233"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2019,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parco%20Sempione%20%28Milan%29%2C%20Wikimania%202016%2C%20MP%20003.jpg?width=800",
+      "name": "트리엔날레 디 밀라노",
+      "category": "문화",
+      "latitude": 45.471813,
+      "longitude": 9.173708,
+      "source": "Wikidata",
+      "source_id": "Q2705493"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2020,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Veduta%20laterale%20del%20Palazzo%20di%20Brera%2C%20Milano.jpg?width=800",
+      "name": "브레라궁",
+      "category": "문화",
+      "latitude": 45.463577,
+      "longitude": 9.182081,
+      "source": "Wikidata",
+      "source_id": "Q21748501"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2021,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Civico%20museo%20archeologico%20di%20Milano%20a01.jpg?width=800",
+      "name": "밀라노 고고학 박물관",
+      "category": "문화",
+      "latitude": 45.465619,
+      "longitude": 9.178722,
+      "source": "Wikidata",
+      "source_id": "Q604908"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2022,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Milano%20chiesa%20San%20Carlo%20al%20Corso.JPG?width=800",
+      "name": "산 카를로 알 코르소 교회",
+      "category": "문화",
+      "latitude": 45.466207,
+      "longitude": 9.196286,
+      "source": "Wikidata",
+      "source_id": "Q731479"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2023,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Villa%20Reale%20di%20Milano%2C%20vista%20generale.jpg?width=800",
+      "name": "밀라노 근대미술관",
+      "category": "문화",
+      "latitude": 45.4725,
+      "longitude": 9.199722,
+      "source": "Wikidata",
+      "source_id": "Q3757721"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2024,
+    "fields": {
+      "destination": 100,
+      "address": "밀라노",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Castello%20Sforzesco%20%28Milan%29%20-%20Portico%20di%20Galeazzo%20Maria.jpg?width=800",
+      "name": "스포르체스코성 미술관",
+      "category": "문화",
+      "latitude": 45.469722,
+      "longitude": 9.180278,
+      "source": "Wikidata",
+      "source_id": "Q3905124"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2025,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리 광역시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Il%20cratere%20del%20Vulcano%20-%20panoramio.jpg?width=800",
+      "name": "베수비오산",
+      "category": "자연",
+      "latitude": 40.82261,
+      "longitude": 14.42919,
+      "source": "Wikidata",
+      "source_id": "Q524"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2026,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Teatro%20de%20San%20Carlos%2C%20N%C3%A1poles%2C%20Italia%2C%202023-03-25%2C%20DD%20184-186%20HDR.jpg?width=800",
+      "name": "산카를로 극장",
+      "category": "문화",
+      "latitude": 40.837388,
+      "longitude": 14.249687,
+      "source": "Wikidata",
+      "source_id": "Q628491"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2028,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Museo%20Archeologico%20Nazionale%20di%20Napoli%20-%20panoramio%20%281%29.jpg?width=800",
+      "name": "나폴리 국립 고고학 박물관",
+      "category": "문화",
+      "latitude": 40.853611,
+      "longitude": 14.250556,
+      "source": "Wikidata",
+      "source_id": "Q637248"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2029,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리 광역시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Vesuvio%20-%20Atrio%20del%20cavallo.jpg?width=800",
+      "name": "베수비오 국립공원",
+      "category": "자연",
+      "latitude": 40.817,
+      "longitude": 14.427,
+      "source": "Wikidata",
+      "source_id": "Q635414"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2030,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Reggia%20di%20Capodimonte%201.JPG?width=800",
+      "name": "카포디몬테 미술관",
+      "category": "문화",
+      "latitude": 40.86699,
+      "longitude": 14.250346,
+      "source": "Wikidata",
+      "source_id": "Q290549"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2031,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naples-Castel%20Nuovo.jpg?width=800",
+      "name": "누오보성",
+      "category": "문화",
+      "latitude": 40.838376,
+      "longitude": 14.253807,
+      "source": "Wikidata",
+      "source_id": "Q781219"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2032,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naples%20duomo%20facade.jpg?width=800",
+      "name": "나폴리 대성당",
+      "category": "문화",
+      "latitude": 40.852606,
+      "longitude": 14.259528,
+      "source": "Wikidata",
+      "source_id": "Q256486"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2033,
+    "fields": {
+      "destination": 101,
+      "address": "바콜리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Baia%20crater%20edge.jpg?width=800",
+      "name": "바이아이",
+      "category": "문화",
+      "latitude": 40.816667,
+      "longitude": 14.069722,
+      "source": "Wikidata",
+      "source_id": "Q290097"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2034,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palazzo%20Reale%20di%20Napoli.jpg?width=800",
+      "name": "나폴리 왕궁",
+      "category": "문화",
+      "latitude": 40.836136,
+      "longitude": 14.249283,
+      "source": "Wikidata",
+      "source_id": "Q426339"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2035,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Certosa%20di%20San%20Martino%20from%20Sant%27Elmo.jpg?width=800",
+      "name": "산 마르티노 수도원",
+      "category": "문화",
+      "latitude": 40.84341,
+      "longitude": 14.241129,
+      "source": "Wikidata",
+      "source_id": "Q859732"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2036,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monastero%20di%20SantaChiaraNaples.jpg?width=800",
+      "name": "산타 키아라 성당",
+      "category": "문화",
+      "latitude": 40.84688,
+      "longitude": 14.25287,
+      "source": "Wikidata",
+      "source_id": "Q810104"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2037,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilica%20reale%20pontificia%20di%20San%20Francesco%20di%20Paola%20Piazza%20del%20Plebiscito%20Napoli%20Neapel%20Italy%20Foto%20Wolfgang%20Pehlemann%20P1070687.jpg?width=800",
+      "name": "플레비시토 광장",
+      "category": "문화",
+      "latitude": 40.8359,
+      "longitude": 14.2488,
+      "source": "Wikidata",
+      "source_id": "Q1047594"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2038,
+    "fields": {
+      "destination": 101,
+      "address": "나폴리",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Napoli%20s%20Martino%20QDP%201050019.JPG?width=800",
+      "name": "산 마르티노 국립박물관",
+      "category": "문화",
+      "latitude": 40.8431,
+      "longitude": 14.2407,
+      "source": "Wikidata",
+      "source_id": "Q3329345"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2039,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Staedel-Frankfurt-2013-Ffm-862-867.jpg?width=800",
+      "name": "슈테델 미술관",
+      "category": "문화",
+      "latitude": 50.10322,
+      "longitude": 8.67388,
+      "source": "Wikidata",
+      "source_id": "Q163804"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2040,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Palmengartenfrankfurt.jpg?width=800",
+      "name": "팔멘가르텐",
+      "category": "휴식",
+      "latitude": 50.123611,
+      "longitude": 8.655556,
+      "source": "Wikidata",
+      "source_id": "Q663149"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2041,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Paulskirche%20%28Dom%29.jpg?width=800",
+      "name": "프랑크푸르트 파울 교회",
+      "category": "문화",
+      "latitude": 50.111111,
+      "longitude": 8.680833,
+      "source": "Wikidata",
+      "source_id": "Q198106"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2042,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Frankfurter%20Dom%20Eiserner%20Steg.jpg?width=800",
+      "name": "프랑크푸르트 대성당",
+      "category": "문화",
+      "latitude": 50.110556,
+      "longitude": 8.685,
+      "source": "Wikidata",
+      "source_id": "Q57341"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2043,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Frankfurt%20Am%20Main-Senckenberg%20Naturmuseum%20von%20Osten-20120325.jpg?width=800",
+      "name": "젱켄베르크 자연사박물관",
+      "category": "문화",
+      "latitude": 50.1175,
+      "longitude": 8.651667,
+      "source": "Wikidata",
+      "source_id": "Q706441"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2044,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Europaturm%20Abend.jpg?width=800",
+      "name": "유로파투름",
+      "category": "문화",
+      "latitude": 50.135278,
+      "longitude": 8.654722,
+      "source": "Wikidata",
+      "source_id": "Q701496"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2045,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mk%20Frankfurt%20Gallusanlage.jpg?width=800",
+      "name": "오퍼 프랑크푸르트",
+      "category": "문화",
+      "latitude": 50.1081,
+      "longitude": 8.67417,
+      "source": "Wikidata",
+      "source_id": "Q568931"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2046,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Frankfurt%20Am%20Main-Katharinenkirche-Ansicht%20von%20der%20Grossen%20Eschenheimer%20Strasse-20100808.jpg?width=800",
+      "name": "성 카탈리나 교회",
+      "category": "문화",
+      "latitude": 50.1132,
+      "longitude": 8.679503,
+      "source": "Wikidata",
+      "source_id": "Q195176"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2047,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Schirn1.jpg?width=800",
+      "name": "쉬른 쿤스트할레 프랑크푸르트",
+      "category": "문화",
+      "latitude": 50.110278,
+      "longitude": 8.683611,
+      "source": "Wikidata",
+      "source_id": "Q176293"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2048,
+    "fields": {
+      "destination": 102,
+      "address": "프랑크푸르트암마인",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Frankfurt%20Am%20Main-Saalhof-Ansicht%20vom%20Eisernen%20Steg.jpg?width=800",
+      "name": "프랑크푸르트 역사박물관",
+      "category": "문화",
+      "latitude": 50.1097,
+      "longitude": 8.6825,
+      "source": "Wikidata",
+      "source_id": "Q198347"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2049,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zwinger%20Dresden%20Innenhof.jpg?width=800",
+      "name": "츠빙거",
+      "category": "문화",
+      "latitude": 51.053056,
+      "longitude": 13.733889,
+      "source": "Wikidata",
+      "source_id": "Q155107"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2050,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dresden%20Elbterrasse.jpg?width=800",
+      "name": "브륄의 테라스",
+      "category": "휴식",
+      "latitude": 51.053427,
+      "longitude": 13.740206,
+      "source": "Wikidata",
+      "source_id": "Q25711"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2051,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dresden-Zwinger-Courtyard.11.JPG?width=800",
+      "name": "알테 마이스터 회화관",
+      "category": "문화",
+      "latitude": 51.05338,
+      "longitude": 13.73466,
+      "source": "Wikidata",
+      "source_id": "Q4890"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2052,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dresden%20Hoki.JPG?width=800",
+      "name": "드레스덴 대성당",
+      "category": "문화",
+      "latitude": 51.05349,
+      "longitude": 13.73735,
+      "source": "Wikidata",
+      "source_id": "Q666935"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2053,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/DD-Schloss-gp.jpg?width=800",
+      "name": "드레스덴성",
+      "category": "문화",
+      "latitude": 51.052781,
+      "longitude": 13.736939,
+      "source": "Wikidata",
+      "source_id": "Q167314"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2054,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20080711030DR%20Dresden%20Residenzschlo%C3%9F%20Gr%C3%BCnes%20Gew%C3%B6lbe.jpg?width=800",
+      "name": "그뤼네스 게뵐베",
+      "category": "문화",
+      "latitude": 51.0528,
+      "longitude": 13.7364,
+      "source": "Wikidata",
+      "source_id": "Q707407"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2055,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Albertinum.jpg?width=800",
+      "name": "알베르티눔",
+      "category": "문화",
+      "latitude": 51.0519,
+      "longitude": 13.7444,
+      "source": "Wikidata",
+      "source_id": "Q699780"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2056,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/AlbertinumDresden.jpg?width=800",
+      "name": "드레스덴 노이에 마이스터 회화관",
+      "category": "문화",
+      "latitude": 51.051944,
+      "longitude": 13.744444,
+      "source": "Wikidata",
+      "source_id": "Q472706"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2057,
+    "fields": {
+      "destination": 103,
+      "address": "드레스덴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Blaues%20Wunder.jpg?width=800",
+      "name": "로슈비츠교",
+      "category": "문화",
+      "latitude": 51.053611,
+      "longitude": 13.810833,
+      "source": "Wikidata",
+      "source_id": "Q567518"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2058,
+    "fields": {
+      "destination": 104,
+      "address": "111 South Michigan Avenue, Chicago, IL 60603",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Art%20Institute%20of%20Chicago%20%2851575570710%29.jpg?width=800",
+      "name": "시카고 미술관",
+      "category": "문화",
+      "latitude": 41.879444,
+      "longitude": -87.623889,
+      "source": "Wikidata",
+      "source_id": "Q239303"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2059,
+    "fields": {
+      "destination": 104,
+      "address": "201 E. Randolph Street",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2005-10-13%202880x1920%20chicago%20above%20millennium%20park.jpg?width=800",
+      "name": "밀레니엄 파크",
+      "category": "휴식",
+      "latitude": 41.8825,
+      "longitude": -87.6225,
+      "source": "Wikidata",
+      "source_id": "Q1130516"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2060,
+    "fields": {
+      "destination": 104,
+      "address": "니어 사우스 사이드",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Shedd%20Aquarium%20-%207714039518.jpg?width=800",
+      "name": "셰드 수족관",
+      "category": "활동",
+      "latitude": 41.867778,
+      "longitude": -87.613889,
+      "source": "Wikidata",
+      "source_id": "Q2166515"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2061,
+    "fields": {
+      "destination": 104,
+      "address": "시카고",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2010-03-03%201888x2832%20chicago%20sullivan%20center%20with%20heyworth%20building.jpg?width=800",
+      "name": "설리번 센터",
+      "category": "쇼핑",
+      "latitude": 41.881711,
+      "longitude": -87.62755,
+      "source": "Wikidata",
+      "source_id": "Q1324863"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2062,
+    "fields": {
+      "destination": 104,
+      "address": "1400 S Lake Shore Dr, Chicago, IL 60605-2827",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Field%20Museum%20N.jpg?width=800",
+      "name": "필드 자연사 박물관",
+      "category": "문화",
+      "latitude": 41.866278,
+      "longitude": -87.617039,
+      "source": "Wikidata",
+      "source_id": "Q1122595"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2063,
+    "fields": {
+      "destination": 104,
+      "address": "시카고",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Buckingham%20Fountain%20Chicago.jpg?width=800",
+      "name": "그랜트 파크",
+      "category": "휴식",
+      "latitude": 41.876111,
+      "longitude": -87.618889,
+      "source": "Wikidata",
+      "source_id": "Q159085"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2064,
+    "fields": {
+      "destination": 104,
+      "address": "시카고",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Brookfield%20zoo%200235.jpg?width=800",
+      "name": "브룩필드 동물원",
+      "category": "활동",
+      "latitude": 41.8327,
+      "longitude": -87.8335,
+      "source": "Wikidata",
+      "source_id": "Q929075"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2065,
+    "fields": {
+      "destination": 104,
+      "address": "5700 S Lake Shore Drive Chicago, IL 60637",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Museum%20of%20Science%20and%20Industry%20%28Chicago%29.jpg?width=800",
+      "name": "과학산업박물관",
+      "category": "문화",
+      "latitude": 41.790556,
+      "longitude": -87.582778,
+      "source": "Wikidata",
+      "source_id": "Q1414079"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2066,
+    "fields": {
+      "destination": 104,
+      "address": "시카고",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lincoln%20Park%20kz01.jpg?width=800",
+      "name": "링컨 공원",
+      "category": "휴식",
+      "latitude": 41.94,
+      "longitude": -87.635,
+      "source": "Wikidata",
+      "source_id": "Q2123262"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2067,
+    "fields": {
+      "destination": 104,
+      "address": "일리노이주",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lincoln%20Park%20Zoo%27s%20Visitor%20Center.jpg?width=800",
+      "name": "링컨파크동물원",
+      "category": "활동",
+      "latitude": 41.921389,
+      "longitude": -87.633889,
+      "source": "Wikidata",
+      "source_id": "Q3241309"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2068,
+    "fields": {
+      "destination": 104,
+      "address": "800 S Halsted St, Chicago, IL 60607-7017",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/UIC%20Hull%20House.JPG?width=800",
+      "name": "헐 하우스",
+      "category": "문화",
+      "latitude": 41.872028,
+      "longitude": -87.64725,
+      "source": "Wikidata",
+      "source_id": "Q1582905"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2069,
+    "fields": {
+      "destination": 104,
+      "address": "쿡군",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20070919%20Pritzker%20Pavilion%20bandshell.JPG?width=800",
+      "name": "제이 프리츠커 파빌리온",
+      "category": "휴식",
+      "latitude": 41.883056,
+      "longitude": -87.621944,
+      "source": "Wikidata",
+      "source_id": "Q3180096"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2070,
+    "fields": {
+      "destination": 104,
+      "address": "175 N. State Street, Chicago, IL 60601",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chicago%20Theatre%20blend.jpg?width=800",
+      "name": "시카고 극장",
+      "category": "문화",
+      "latitude": 41.885278,
+      "longitude": -87.627778,
+      "source": "Wikidata",
+      "source_id": "Q642866"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2071,
+    "fields": {
+      "destination": 104,
+      "address": "시카고",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Adler%20fg01.jpg?width=800",
+      "name": "뮤지엄 캠퍼스",
+      "category": "휴식",
+      "latitude": 41.8665,
+      "longitude": -87.6141,
+      "source": "Wikidata",
+      "source_id": "Q1954441"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2072,
+    "fields": {
+      "destination": 104,
+      "address": "일리노이주",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Moody%20Church%2C%20Lincoln%20Park%2C%20Chicago%20%2810369019946%29.jpg?width=800",
+      "name": "무디 교회",
+      "category": "문화",
+      "latitude": 41.9117,
+      "longitude": -87.6325,
+      "source": "Wikidata",
+      "source_id": "Q13650483"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2073,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Exterior%20of%20the%20Independence%20Hall%2C%20Aug%202019.jpg?width=800",
+      "name": "독립기념관",
+      "category": "문화",
+      "latitude": 39.948889,
+      "longitude": -75.15,
+      "source": "Wikidata",
+      "source_id": "Q390028"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2074,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/LOVE%20Park%20Philly.JPG?width=800",
+      "name": "러브 파크",
+      "category": "휴식",
+      "latitude": 39.954276,
+      "longitude": -75.165651,
+      "source": "Wikidata",
+      "source_id": "Q2144598"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2075,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Philadelphia%20Museum%20of%20Art%2C%20main%20building.jpg?width=800",
+      "name": "필라델피아 미술관",
+      "category": "문화",
+      "latitude": 39.965833,
+      "longitude": -75.181389,
+      "source": "Wikidata",
+      "source_id": "Q510324"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2076,
+    "fields": {
+      "destination": 105,
+      "address": "캠던",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/New%20Jersey%20Sails.jpg?width=800",
+      "name": "USS 뉴저지",
+      "category": "문화",
+      "latitude": 39.939167,
+      "longitude": -75.132778,
+      "source": "Wikidata",
+      "source_id": "Q507603"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2077,
+    "fields": {
+      "destination": 105,
+      "address": "118-128 North Broad Street, Philadelphia, PA 19102",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pennsylvania%20Academy%20of%20the%20Fine%20Arts%20in%20Philadelphia.jpg?width=800",
+      "name": "펜실베이니아 미술아카데미",
+      "category": "문화",
+      "latitude": 39.955237,
+      "longitude": -75.163669,
+      "source": "Wikidata",
+      "source_id": "Q1952033"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2078,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Philadelphia%20October%202017%2010%20%28The%20Franklin%20Institute%29.jpg?width=800",
+      "name": "프랭클린 과학박물관",
+      "category": "문화",
+      "latitude": 39.958056,
+      "longitude": -75.173611,
+      "source": "Wikidata",
+      "source_id": "Q339484"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2079,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Barnes-foundation.png?width=800",
+      "name": "반스 재단",
+      "category": "문화",
+      "latitude": 39.960643,
+      "longitude": -75.172808,
+      "source": "Wikidata",
+      "source_id": "Q808462"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2080,
+    "fields": {
+      "destination": 105,
+      "address": "3260 South St., Philadelphia, PA 19104",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/University%20of%20Pennsylvania%20Museum%20of%20Archaeology%20and%20Anthropology.JPG?width=800",
+      "name": "펜실베이니아 대학교 인류고고학 박물관",
+      "category": "문화",
+      "latitude": 39.949,
+      "longitude": -75.1911,
+      "source": "Wikidata",
+      "source_id": "Q1285902"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2081,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Philly042107-009-RodinMuseum.jpg?width=800",
+      "name": "로댕 미술관",
+      "category": "문화",
+      "latitude": 39.961911,
+      "longitude": -75.173947,
+      "source": "Wikidata",
+      "source_id": "Q1321619"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2082,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Liberty%20Bell%2C%20Independence%20Hall.jpg?width=800",
+      "name": "독립역사공원",
+      "category": "문화",
+      "latitude": 39.9478,
+      "longitude": -75.1481,
+      "source": "Wikidata",
+      "source_id": "Q1190282"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2083,
+    "fields": {
+      "destination": 105,
+      "address": "19 S 22nd St, Philadelphia, PA 19103",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/College%20of%20Physicians%201.JPG?width=800",
+      "name": "무터 박물관",
+      "category": "문화",
+      "latitude": 39.953263,
+      "longitude": -75.176389,
+      "source": "Wikidata",
+      "source_id": "Q1569444"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2084,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Christ%20Church%2C%20Philadelphia%2012.2021%20%28edited%29.jpg?width=800",
+      "name": "크라이스트 교회",
+      "category": "문화",
+      "latitude": 39.950722,
+      "longitude": -75.143861,
+      "source": "Wikidata",
+      "source_id": "Q979481"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2085,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Elfreth%27s%20Alley.JPG?width=800",
+      "name": "엘프레스 앨리",
+      "category": "문화",
+      "latitude": 39.95277,
+      "longitude": -75.142368,
+      "source": "Wikidata",
+      "source_id": "Q3050836"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2086,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tomb%20of%20the%20Unknown%20Revolutionary%20War%20Soldier-27527.jpg?width=800",
+      "name": "무명 독립 전쟁 군인의 무덤",
+      "category": "문화",
+      "latitude": 39.9471,
+      "longitude": -75.1527,
+      "source": "Wikidata",
+      "source_id": "Q7818658"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2087,
+    "fields": {
+      "destination": 105,
+      "address": "필라델피아",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tenth%20pres%2017-spruce.jpg?width=800",
+      "name": "십장로교회",
+      "category": "문화",
+      "latitude": 39.947,
+      "longitude": -75.1699,
+      "source": "Wikidata",
+      "source_id": "Q7700879"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2088,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%2C%20October%206%2C%202023%20-%2060.jpg?width=800",
+      "name": "스페이스 니들",
+      "category": "문화",
+      "latitude": 47.6204,
+      "longitude": -122.3491,
+      "source": "Wikidata",
+      "source_id": "Q5317"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2089,
+    "fields": {
+      "destination": 106,
+      "address": "킹군",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lake%20Washington.JPG?width=800",
+      "name": "워싱턴호",
+      "category": "자연",
+      "latitude": 47.63,
+      "longitude": -122.26,
+      "source": "Wikidata",
+      "source_id": "Q1323525"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2090,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pike-place-market.jpg?width=800",
+      "name": "파이크 플레이스 마켓",
+      "category": "쇼핑",
+      "latitude": 47.609444,
+      "longitude": -122.341667,
+      "source": "Wikidata",
+      "source_id": "Q1373418"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2091,
+    "fields": {
+      "destination": 106,
+      "address": "Seattle Aquarium, 1483 Alaskan Way, Pier 59, Seattle, WA 98101",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%20-%20Pier%2059%20-%2001.jpg?width=800",
+      "name": "시애틀 수족관",
+      "category": "활동",
+      "latitude": 47.6077,
+      "longitude": -122.343,
+      "source": "Wikidata",
+      "source_id": "Q4849544"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2092,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%204.jpg?width=800",
+      "name": "케리 파크",
+      "category": "휴식",
+      "latitude": 47.629611,
+      "longitude": -122.359417,
+      "source": "Wikidata",
+      "source_id": "Q6394618"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2093,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20view%20of%20EMPSFM.jpg?width=800",
+      "name": "EMP 박물관",
+      "category": "문화",
+      "latitude": 47.6215,
+      "longitude": -122.3486,
+      "source": "Wikidata",
+      "source_id": "Q1384356"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2094,
+    "fields": {
+      "destination": 106,
+      "address": "400 Pine Street, Seattle, WA 98101",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%20Westlake%2003.jpg?width=800",
+      "name": "웨스트레이크 센터",
+      "category": "쇼핑",
+      "latitude": 47.6117,
+      "longitude": -122.337,
+      "source": "Wikidata",
+      "source_id": "Q7988968"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2095,
+    "fields": {
+      "destination": 106,
+      "address": "킹군",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/St%20Edward%20Seminary%20pano%2002.jpg?width=800",
+      "name": "세인트 에드워드 주립공원",
+      "category": "휴식",
+      "latitude": 47.7303,
+      "longitude": -122.256,
+      "source": "Wikidata",
+      "source_id": "Q7401195"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2096,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/SAM%20Art%20Ladder%2002.jpg?width=800",
+      "name": "시애틀 미술관",
+      "category": "문화",
+      "latitude": 47.607309,
+      "longitude": -122.338133,
+      "source": "Wikidata",
+      "source_id": "Q1816301"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2097,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%20-%20International%20Fountain%20%26%20Space%20Needle.jpg?width=800",
+      "name": "시애틀 센터",
+      "category": "문화",
+      "latitude": 47.6225,
+      "longitude": -122.3525,
+      "source": "Wikidata",
+      "source_id": "Q3044487"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2098,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pacific%20Science%20Center%20at%20night%2004.jpg?width=800",
+      "name": "퍼시픽 사이언스 센터",
+      "category": "문화",
+      "latitude": 47.6192,
+      "longitude": -122.351,
+      "source": "Wikidata",
+      "source_id": "Q3848341"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2099,
+    "fields": {
+      "destination": 106,
+      "address": "시애틀",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle%20-%20Occidental%20Park%2002.jpg?width=800",
+      "name": "옥시덴탈 공원",
+      "category": "문화",
+      "latitude": 47.600028,
+      "longitude": -122.332903,
+      "source": "Wikidata",
+      "source_id": "Q7075692"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2100,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Smithsonian%20Castle%20Aerial%20highsmith.jpg?width=800",
+      "name": "스미스소니언 협회",
+      "category": "문화",
+      "latitude": 38.888889,
+      "longitude": -77.026,
+      "source": "Wikidata",
+      "source_id": "Q131626"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2101,
+    "fields": {
+      "destination": 107,
+      "address": "3001 Connecticut Ave NW, Washington, DC 20008",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Washington%20Zoo%20entrance.jpg?width=800",
+      "name": "미국 국립동물원",
+      "category": "활동",
+      "latitude": 38.929444,
+      "longitude": -77.049722,
+      "source": "Wikidata",
+      "source_id": "Q1043283"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2102,
+    "fields": {
+      "destination": 107,
+      "address": "100 Maryland Ave SW, Washington, DC 20001",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Botanischer%20Garten%20in%20Washington%2C%20D.C.%2001.jpg?width=800",
+      "name": "미국 식물원",
+      "category": "휴식",
+      "latitude": 38.888,
+      "longitude": -77.013,
+      "source": "Wikidata",
+      "source_id": "Q1848855"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2103,
+    "fields": {
+      "destination": 107,
+      "address": "1213 U Street NW, Washington, DC 20009",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ben%27s%20Chili%20Bowl.jpg?width=800",
+      "name": "벤스 칠리 볼",
+      "category": "맛집",
+      "latitude": 38.91716,
+      "longitude": -77.02877,
+      "source": "Wikidata",
+      "source_id": "Q2895279"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2104,
+    "fields": {
+      "destination": 107,
+      "address": "1 Memorial Avenue, Arlington, Virginia 22211",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arlington%20House.jpg?width=800",
+      "name": "알링턴 국립묘지",
+      "category": "문화",
+      "latitude": 38.878087,
+      "longitude": -77.068769,
+      "source": "Wikidata",
+      "source_id": "Q216344"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2105,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rosengarten%20des%20Wei%C3%9Fen%20Hauses.jpg?width=800",
+      "name": "백악관 로즈 가든",
+      "category": "휴식",
+      "latitude": 38.8975,
+      "longitude": -77.0371,
+      "source": "Wikidata",
+      "source_id": "Q672618"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2107,
+    "fields": {
+      "destination": 107,
+      "address": "2 Lincoln Memorial Cir NW, Washington, DC 20037",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20view%20of%20Lincoln%20Memorial%20-%20east%20side%20EDIT.jpeg?width=800",
+      "name": "링컨 기념관",
+      "category": "문화",
+      "latitude": 38.889278,
+      "longitude": -77.050139,
+      "source": "Wikidata",
+      "source_id": "Q213559"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2108,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rock-Creek-Park.jpg?width=800",
+      "name": "록 크릭 공원",
+      "category": "휴식",
+      "latitude": 38.951389,
+      "longitude": -77.05,
+      "source": "Wikidata",
+      "source_id": "Q2172035"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2109,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20of%20the%20U.S.%20Capitol%20under%20restoration%2C%20Washington%2C%20D.C%20LCCN2010630859.jpg?width=800",
+      "name": "내셔널 몰",
+      "category": "문화",
+      "latitude": 38.889444,
+      "longitude": -77.023056,
+      "source": "Wikidata",
+      "source_id": "Q465811"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2110,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Stead%20Park%20from%201616%20P%20Street%20building.jpg?width=800",
+      "name": "스테드 파크",
+      "category": "휴식",
+      "latitude": 38.91,
+      "longitude": -77.0376,
+      "source": "Wikidata",
+      "source_id": "Q7605181"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2111,
+    "fields": {
+      "destination": 107,
+      "address": "10th St & Constitution Ave NW, Washington, DC 20560",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Museum%20of%20Natural%20History.jpg?width=800",
+      "name": "국립 자연사 박물관",
+      "category": "문화",
+      "latitude": 38.8913,
+      "longitude": -77.0259,
+      "source": "Wikidata",
+      "source_id": "Q148554"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2112,
+    "fields": {
+      "destination": 107,
+      "address": "100 Raoul Wallenberg Place, SW, Washington, DC 20024-2126",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/United%20States%20Holocaust%20Memorial%20Museum.jpeg?width=800",
+      "name": "미국 홀로코스트 기념박물관",
+      "category": "문화",
+      "latitude": 38.886667,
+      "longitude": -77.0325,
+      "source": "Wikidata",
+      "source_id": "Q238990"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2113,
+    "fields": {
+      "destination": 107,
+      "address": "5 Henry Bacon Dr NW, Washington, DC 20002",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Vietnam%20Memorial%20Wall%20with%20Washington%20Monument.jpg?width=800",
+      "name": "베트남 전쟁 전몰자 위령비",
+      "category": "문화",
+      "latitude": 38.891111,
+      "longitude": -77.047778,
+      "source": "Wikidata",
+      "source_id": "Q713628"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2114,
+    "fields": {
+      "destination": 107,
+      "address": "워싱턴 D.C.",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Museum%20of%20Women%20in%20the%20Arts.jpg?width=800",
+      "name": "국립 여성 예술가 미술관",
+      "category": "문화",
+      "latitude": 38.900051,
+      "longitude": -77.029315,
+      "source": "Wikidata",
+      "source_id": "Q861608"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2115,
+    "fields": {
+      "destination": 108,
+      "address": "Huntington Avenue 465",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/MFABoston1.jpg?width=800",
+      "name": "보스턴 미술관",
+      "category": "문화",
+      "latitude": 42.339444,
+      "longitude": -71.094167,
+      "source": "Wikidata",
+      "source_id": "Q49133"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2116,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/1987%20BostonCommon%203731954494.jpg?width=800",
+      "name": "보스턴 코먼",
+      "category": "휴식",
+      "latitude": 42.355,
+      "longitude": -71.065556,
+      "source": "Wikidata",
+      "source_id": "Q49132"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2117,
+    "fields": {
+      "destination": 108,
+      "address": "Dock Square, Boston",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Faneuil%20Hall%20Boston%20Massachusetts.JPG?width=800",
+      "name": "패늘 홀",
+      "category": "쇼핑",
+      "latitude": 42.359987,
+      "longitude": -71.056315,
+      "source": "Wikidata",
+      "source_id": "Q49137"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2118,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/2010%20Aquarium%20Boston%204571605898.jpg?width=800",
+      "name": "뉴잉글랜드 수족관",
+      "category": "활동",
+      "latitude": 42.359017,
+      "longitude": -71.050683,
+      "source": "Wikidata",
+      "source_id": "Q2859185"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2119,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Courtyard%2C%20Isabella%20Stewart%20Gardner%20Museum%2C%20Boston.jpg?width=800",
+      "name": "이저벨라 스튜어트 가드너 박물관",
+      "category": "문화",
+      "latitude": 42.33818,
+      "longitude": -71.099121,
+      "source": "Wikidata",
+      "source_id": "Q49135"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2120,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boston%20Public%20Garden%20lagoon%20and%20200%20Clarendon%2C%20Boston%2C%20Massachusetts.jpg?width=800",
+      "name": "보스턴 퍼블릭 가든",
+      "category": "휴식",
+      "latitude": 42.3541,
+      "longitude": -71.0699,
+      "source": "Wikidata",
+      "source_id": "Q894579"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2121,
+    "fields": {
+      "destination": 108,
+      "address": "206 S Market St, Boston, MA 02109",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Quincy%20Market%20panoramic.jpg?width=800",
+      "name": "퀸시 마켓",
+      "category": "쇼핑",
+      "latitude": 42.36,
+      "longitude": -71.055,
+      "source": "Wikidata",
+      "source_id": "Q901885"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2122,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/JFK%20library%20Stitch%20Crop.jpg?width=800",
+      "name": "존 F. 케네디 도서관 및 박물관",
+      "category": "문화",
+      "latitude": 42.316393,
+      "longitude": -71.034236,
+      "source": "Wikidata",
+      "source_id": "Q2007919"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2123,
+    "fields": {
+      "destination": 108,
+      "address": "Dorchester Brewing Company, 1250 Massachusetts Avenue, Boston, MA 02125",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/MOBAfacade1.JPG?width=800",
+      "name": "배드 미술관",
+      "category": "문화",
+      "latitude": 42.321944,
+      "longitude": -71.0625,
+      "source": "Wikidata",
+      "source_id": "Q11643"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2124,
+    "fields": {
+      "destination": 108,
+      "address": "32 Quincy Street",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fogg%20Art%20Museum%2C%20Harvard%20University.jpg?width=800",
+      "name": "하버드 미술관",
+      "category": "문화",
+      "latitude": 42.374167,
+      "longitude": -71.114722,
+      "source": "Wikidata",
+      "source_id": "Q3783572"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2125,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Old%20North%20Church%20%286001949500%29.jpg?width=800",
+      "name": "올드 노스 교회",
+      "category": "문화",
+      "latitude": 42.366389,
+      "longitude": -71.054444,
+      "source": "Wikidata",
+      "source_id": "Q1321240"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2126,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/CopleySquare.jpg?width=800",
+      "name": "코플리 광장",
+      "category": "문화",
+      "latitude": 42.35,
+      "longitude": -71.076,
+      "source": "Wikidata",
+      "source_id": "Q901479"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2127,
+    "fields": {
+      "destination": 108,
+      "address": "보스턴",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monumento%20de%20Bunker%20Hill%2C%20Boston%2C%20EE.UU.%2C%202007-08-01%20DD%20280.jpg?width=800",
+      "name": "벙커 힐 기념탑",
+      "category": "문화",
+      "latitude": 42.376361,
+      "longitude": -71.060778,
+      "source": "Wikidata",
+      "source_id": "Q1009561"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2128,
+    "fields": {
+      "destination": 108,
+      "address": "206 Washington Street, Boston, MA 02109",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/USA%20Old%20State%20House%201%20MA.jpg?width=800",
+      "name": "올드 스테이트 하우스",
+      "category": "문화",
+      "latitude": 42.35875,
+      "longitude": -71.057472,
+      "source": "Wikidata",
+      "source_id": "Q1320533"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2129,
+    "fields": {
+      "destination": 108,
+      "address": "301 Massachusetts Ave, Boston, MA 02115",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Symphony%20Hall%20front%20view.jpg?width=800",
+      "name": "심포니 홀",
+      "category": "문화",
+      "latitude": 42.342594,
+      "longitude": -71.085806,
+      "source": "Wikidata",
+      "source_id": "Q3045309"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2130,
+    "fields": {
+      "destination": 94,
+      "address": "요코하마",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tsurugaoka%20Hachiman-Shrine%2009.jpg?width=800",
+      "name": "쓰루가오카하치만구",
+      "category": "문화",
+      "latitude": 35.326081,
+      "longitude": 139.556417,
+      "source": "Wikidata",
+      "source_id": "Q701403"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2131,
+    "fields": {
+      "destination": 107,
+      "address": "1300 Constitution Ave., NW, Washington, DC",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/National%20Museum%20of%20American%20History%201.jpg?width=800",
+      "name": "국립 미국사 박물관",
+      "category": "문화",
+      "latitude": 38.891111,
+      "longitude": -77.03,
+      "source": "Wikidata",
+      "source_id": "Q148584"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2132,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 진해대로1137번길 89",
+      "open_hours": "10:00~22:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/77/3565377_image2_1.jpg",
+      "name": "진해보타닉뮤지엄",
+      "category": "휴식",
+      "latitude": 35.1304597123,
+      "longitude": 128.717323457,
+      "source": "TourAPI",
+      "source_id": "2606220"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2133,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 천자로 507 (풍호동) 목재문화체험장",
+      "open_hours": "- 09:00~18:00\n- 준비시간 12:00~13:00\n쉬는 날: 매주 월요일 / 1월 1일 / 설·추석 연휴 / 근로자의 날",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/09/3465109_image2_1.JPG",
+      "name": "진해드림파크",
+      "category": "휴식",
+      "latitude": 35.1353649775,
+      "longitude": 128.7180942643,
+      "source": "TourAPI",
+      "source_id": "2764137"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2134,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 구산면 유산군령로 250",
+      "open_hours": "시설별로 상이함\n※ 자세한 사항은 홈페이지 참조\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/89/3385789_image2_1.JPG",
+      "name": "스파더스페이스",
+      "category": "휴식",
+      "latitude": 35.1308486767,
+      "longitude": 128.5614111087,
+      "source": "TourAPI",
+      "source_id": "3397899"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2135,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 용마산길 142 (산호동)",
+      "open_hours": "상시 개방\n쉬는 날: 연중 무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/70/3071870_image2_1.jpg",
+      "name": "산호공원",
+      "category": "휴식",
+      "latitude": 35.2138461811,
+      "longitude": 128.5829886868,
+      "source": "TourAPI",
+      "source_id": "127623"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2136,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 성산구 상남로 240 (신월동)",
+      "open_hours": "11:30~20:00 (준비시간 15:00~17:00)\n※ 재료 소진 시 조기마감\n쉬는 날: 매주 일요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/84/1023184_image2_1.jpg",
+      "name": "원조판문점",
+      "category": "맛집",
+      "latitude": 35.2325999225,
+      "longitude": 128.6908105365,
+      "source": "TourAPI",
+      "source_id": "133046"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2137,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 동서북10길 68",
+      "open_hours": "09:00~24:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/90/3461790_image2_1.JPG",
+      "name": "고려당",
+      "category": "맛집",
+      "latitude": 35.2059981944,
+      "longitude": 128.5754013374,
+      "source": "TourAPI",
+      "source_id": "2019802"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2138,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 중원로43번길 4 (광화동)",
+      "open_hours": "08:30~22:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/65/2609265_image2_1.jpg",
+      "name": "진해제과",
+      "category": "맛집",
+      "latitude": 35.1482,
+      "longitude": 128.6593,
+      "source": "TourAPI",
+      "source_id": "2609117"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2139,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 3·15대로 383-4",
+      "open_hours": "11:00~21:00 (마지막 주문 20:30)\n쉬는 날: 설·추석 연휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/59/817259_image2_1.jpg",
+      "name": "백제령삼계탕",
+      "category": "맛집",
+      "latitude": 35.2091089067606,
+      "longitude": 128.573679191718,
+      "source": "TourAPI",
+      "source_id": "816504"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2140,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 진동면 요장리",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/78/3565278_image2_1.jpg",
+      "name": "광암해수욕장",
+      "category": "자연",
+      "latitude": 35.1021479941,
+      "longitude": 128.5021193443,
+      "source": "TourAPI",
+      "source_id": "2723589"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2141,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 의창구 동읍 단계리",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/75/3576875_image2_1.jpg",
+      "name": "정병산",
+      "category": "자연",
+      "latitude": 35.2633824888,
+      "longitude": 128.6938220173,
+      "source": "TourAPI",
+      "source_id": "126770"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2142,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/65/3564865_image2_1.jpg",
+      "name": "수치해안",
+      "category": "자연",
+      "latitude": 35.106,
+      "longitude": 128.7035,
+      "source": "TourAPI",
+      "source_id": "128674"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2143,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 마천로103번길 2 (마천동)",
+      "open_hours": "쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/70/4124570_image2_1.jpg",
+      "name": "용추폭포",
+      "category": "자연",
+      "latitude": 35.1333019991,
+      "longitude": 128.7838227407,
+      "source": "TourAPI",
+      "source_id": "2788075"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2144,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 소사동",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/18/3568518_image2_1.jpg",
+      "name": "소사동마을",
+      "category": "문화",
+      "latitude": 35.1283,
+      "longitude": 128.7777,
+      "source": "TourAPI",
+      "source_id": "2784188"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2145,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 문신길 105 창원시립마산박물관",
+      "open_hours": "09:00~18:00 (입장 마감 17:30)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날) / 1월 1일 / 설·추석 당일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/74/4151774_image2_1.jpg",
+      "name": "창원시립마산박물관",
+      "category": "문화",
+      "latitude": 35.2055314512,
+      "longitude": 128.5682242442,
+      "source": "TourAPI",
+      "source_id": "130421"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2146,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 성산구 대암로 55 (대방동)",
+      "open_hours": "04:00~17:30\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/33/3070233_image2_1.JPG",
+      "name": "불곡사",
+      "category": "문화",
+      "latitude": 35.2153875142,
+      "longitude": 128.7017835473,
+      "source": "TourAPI",
+      "source_id": "126171"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2147,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 남문동",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/07/3050407_image2_1.JPG",
+      "name": "웅천왜성",
+      "category": "문화",
+      "latitude": 35.0962034543,
+      "longitude": 128.7616563625,
+      "source": "TourAPI",
+      "source_id": "127226"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2148,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 복요리로 7 (동성동)",
+      "open_hours": "10:00~22:00 (점포별 상이함)\n쉬는 날: 점포별 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/22/4124522_image2_1.jpg",
+      "name": "마산어시장",
+      "category": "쇼핑",
+      "latitude": 35.2037617209,
+      "longitude": 128.5789559859,
+      "source": "TourAPI",
+      "source_id": "1622326"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2149,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 경화시장로 35 (경화동)",
+      "open_hours": "09:00~18:00 (일몰 시까지)\n쉬는 날: 연중 무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/46/3050146_image2_1.JPG",
+      "name": "경화장",
+      "category": "쇼핑",
+      "latitude": 35.1567608623,
+      "longitude": 128.6904052825,
+      "source": "TourAPI",
+      "source_id": "132384"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2150,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 성산구 원이대로 730 (상남동)",
+      "open_hours": "[월요일~목요일]- 10:30~20:00\n[금요일~일요일]- 10:30~20:30\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/20/4002420_image2_1.jpg",
+      "name": "대동백화점",
+      "category": "쇼핑",
+      "latitude": 35.2203132863,
+      "longitude": 128.6907446077,
+      "source": "TourAPI",
+      "source_id": "132377"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2151,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 성산구 마디미로 28",
+      "open_hours": "※ 점포 별로 상이함\n쉬는 날: ※ 점포 별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/41/4124541_image2_1.jpg",
+      "name": "상남시장",
+      "category": "쇼핑",
+      "latitude": 35.2221871584,
+      "longitude": 128.6833796791,
+      "source": "TourAPI",
+      "source_id": "1758000"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2152,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 진해구 중원동로 54 (중앙동)",
+      "open_hours": "- 09:00~18:00\n- 군항제기간 09:00~22:00\n쉬는 날: 매주 월요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/56/3070356_image2_1.JPG",
+      "name": "제황산공원 모노레일카",
+      "category": "활동",
+      "latitude": 35.1494034248,
+      "longitude": 128.6616126483,
+      "source": "TourAPI",
+      "source_id": "3070388"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2153,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 의창구 동읍 동읍로359번길 27",
+      "open_hours": "[하절기(3월~9월)]- 09:30~18:00\n[동절기(10월~2월)]- 10:00~17:00\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일일 경우 익일 휴무)",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/81/3370281_image2_1.jpg",
+      "name": "창원단감테마공원",
+      "category": "활동",
+      "latitude": 35.2991527005,
+      "longitude": 128.6632461206,
+      "source": "TourAPI",
+      "source_id": "2606218"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2154,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 진전면 미천2길 148",
+      "open_hours": "입실 13:00퇴실 12:00\n쉬는 날: ※ 전화문의 요망",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/44/3377244_image2_1.JPG",
+      "name": "부재산방",
+      "category": "활동",
+      "latitude": 35.1519625946,
+      "longitude": 128.4063103017,
+      "source": "TourAPI",
+      "source_id": "128995"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2155,
+    "fields": {
+      "destination": 91,
+      "address": "경상남도 창원시 마산합포구 구산면 구복리 산157-1",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/28/3578228_image2_1.jpg",
+      "name": "저도비치로드",
+      "category": "활동",
+      "latitude": 35.0591,
+      "longitude": 128.5639,
+      "source": "TourAPI",
+      "source_id": "2763866"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2156,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 팔탄면 3.1만세로 777-17",
+      "open_hours": "- 하절기(3~10월) 09:00~18:00 (매표 마감 17:00)\n- 동절기(11~2월) 09:00~17:00 (매표 마감 16:00)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 다음날 휴원) / 1월 1일 / 설·추석",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/38/4006438_image2_1.jpg",
+      "name": "화성시 우리꽃식물원",
+      "category": "휴식",
+      "latitude": 37.1159765655,
+      "longitude": 126.8816766885,
+      "source": "TourAPI",
+      "source_id": "2514563"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2157,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 양감면 사창리 810-9",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/37/3540037_image2_1.jpg",
+      "name": "초록산산림욕장",
+      "category": "휴식",
+      "latitude": 37.0915433028,
+      "longitude": 126.9560001512,
+      "source": "TourAPI",
+      "source_id": "2737272"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2158,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 팔탄면 시청로 888",
+      "open_hours": "05:00~22:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/85/3577785_image2_1.jpg",
+      "name": "하피랜드",
+      "category": "휴식",
+      "latitude": 37.1685724067,
+      "longitude": 126.8885181311,
+      "source": "TourAPI",
+      "source_id": "613310"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2159,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 동탄구 노작로 226-26 (석우동)",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/96/3538696_image2_1.jpg",
+      "name": "노작호수공원",
+      "category": "휴식",
+      "latitude": 37.2066512265,
+      "longitude": 127.0789251242,
+      "source": "TourAPI",
+      "source_id": "2736682"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2160,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 송산면 사강로 177",
+      "open_hours": "11:00~21:00 (마지막 주문 20:00)\n쉬는 날: 격주 화요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/94/1857394_image2_1.jpg",
+      "name": "청미횟집",
+      "category": "맛집",
+      "latitude": 37.2132107139,
+      "longitude": 126.7356547871,
+      "source": "TourAPI",
+      "source_id": "134366"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2161,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 향남읍 서봉로38번길 61",
+      "open_hours": "평일 16:00~20:00주말 11:00~20:00\n[호텔, 일일케어]- 평일 08:00~20:00/ 주말 10:00~20:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/99/2679999_image2_1.jpg",
+      "name": "슈룹독",
+      "category": "맛집",
+      "latitude": 37.0993488657,
+      "longitude": 126.9118156835,
+      "source": "TourAPI",
+      "source_id": "2679997"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2162,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 우정읍 매화길 2",
+      "open_hours": "10:00~20:00\n쉬는 날: 매달 첫째, 셋째 월요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/85/2629785_image2_1.jpg",
+      "name": "이화횟집",
+      "category": "맛집",
+      "latitude": 37.0272336071,
+      "longitude": 126.7953402293,
+      "source": "TourAPI",
+      "source_id": "2629644"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2163,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 향남읍 두렁바위길 49-13",
+      "open_hours": "- 10:00~21:00\n- 마지막 주문 20:30\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/15/4039615_image2_1.jpg",
+      "name": "더포레",
+      "category": "맛집",
+      "latitude": 37.1281221784,
+      "longitude": 126.8950748572,
+      "source": "TourAPI",
+      "source_id": "2714228"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2164,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 수문개길 97",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/30/3031630_image2_1.JPG",
+      "name": "궁평리 해수욕장",
+      "category": "자연",
+      "latitude": 37.1208,
+      "longitude": 126.685,
+      "source": "TourAPI",
+      "source_id": "1932009"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2165,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 우정읍 국화길 8",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/02/4114002_image2_1.jpg",
+      "name": "국화도",
+      "category": "자연",
+      "latitude": 37.0610734258,
+      "longitude": 126.5589932138,
+      "source": "TourAPI",
+      "source_id": "127134"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2166,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 장안면 장안리 2569",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/39/3031639_image2_1.JPG",
+      "name": "남양호",
+      "category": "자연",
+      "latitude": 37.0211732401,
+      "longitude": 126.8538753039,
+      "source": "TourAPI",
+      "source_id": "126707"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2167,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 궁평리 511-4",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/83/3537383_image2_1.jpg",
+      "name": "궁평해송군락지",
+      "category": "자연",
+      "latitude": 37.1291220777,
+      "longitude": 126.6823692936,
+      "source": "TourAPI",
+      "source_id": "2733830"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2168,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 제부리 52",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/65/4122465_image2_1.jpg",
+      "name": "제부도 모세거리",
+      "category": "문화",
+      "latitude": 37.1765714505,
+      "longitude": 126.6442453253,
+      "source": "TourAPI",
+      "source_id": "611549"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2170,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 병점구 용주로 136 (송산동)",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/93/4080993_image2_1.jpg",
+      "name": "용주사",
+      "category": "문화",
+      "latitude": 37.2117795844,
+      "longitude": 127.0056149891,
+      "source": "TourAPI",
+      "source_id": "125531"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2171,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 송산면 고정리 산 1-38",
+      "open_hours": "10:00~17:00\n쉬는 날: 매주 주말 / 공휴일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/83/4088983_image2_1.jpg",
+      "name": "송산그린시티전망대",
+      "category": "문화",
+      "latitude": 37.2873452912,
+      "longitude": 126.7392802703,
+      "source": "TourAPI",
+      "source_id": "2757448"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2172,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 향남읍 평1길 12-8",
+      "open_hours": "점포별로 상이함\n쉬는 날: 점포별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/21/4090621_image2_1.jpg",
+      "name": "발안만세시장",
+      "category": "쇼핑",
+      "latitude": 37.1329573086,
+      "longitude": 126.9100191448,
+      "source": "TourAPI",
+      "source_id": "2733834"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2173,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 송산면 사강로 189",
+      "open_hours": "점포별로 상이함\n쉬는 날: 점포별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/25/4113925_image2_1.jpg",
+      "name": "사강시장",
+      "category": "쇼핑",
+      "latitude": 37.213394971,
+      "longitude": 126.7369062487,
+      "source": "TourAPI",
+      "source_id": "1807706"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2174,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 궁평항로 1049-24",
+      "open_hours": "08:00~22:00\n쉬는 날: [A동] 매주 화요일\n[B동] 매주 수요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/43/3539943_image2_1.jpg",
+      "name": "궁평항수산물직판장",
+      "category": "쇼핑",
+      "latitude": 37.1160299821,
+      "longitude": 126.6812743071,
+      "source": "TourAPI",
+      "source_id": "1960233"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2175,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 전곡항로32번길 1-4",
+      "open_hours": "09:00~20:00\n쉬는 날: 점포별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/71/4091271_image2_1.jpg",
+      "name": "전곡수산시장",
+      "category": "쇼핑",
+      "latitude": 37.1873017433,
+      "longitude": 126.6537206025,
+      "source": "TourAPI",
+      "source_id": "2757379"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2176,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 서신면 전곡항로 1-10",
+      "open_hours": "[평일]- 09:00~19:00\n- 매표 마감 18:00\n- 탑승 마감 18:30\n[주말/공휴일]- 09:00~20:00\n- 매표 마감 19:00\n- 탑승 마감 19:30\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/36/4059436_image2_1.jpg",
+      "name": "서해랑 제부도 해상케이블카",
+      "category": "활동",
+      "latitude": 37.1838961523,
+      "longitude": 126.6500459481,
+      "source": "TourAPI",
+      "source_id": "2945376"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2177,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 동탄구 동탄대로5길 21 (송동) A동 4,5층",
+      "open_hours": "10:00~19:00 (발권 마감 18:00)\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/70/2998470_image2_1.jpg",
+      "name": "디스커버리 네이처스케이프 동탄점",
+      "category": "활동",
+      "latitude": 37.1669493066,
+      "longitude": 127.1053054227,
+      "source": "TourAPI",
+      "source_id": "2810869"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2178,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 만세구 양감면 요댕이길 12",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/85/3057985_image2_1.JPG",
+      "name": "화성 은행나무마을",
+      "category": "활동",
+      "latitude": 37.0704646124,
+      "longitude": 126.9359148329,
+      "source": "TourAPI",
+      "source_id": "128389"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2179,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 동탄구 동탄기흥로257번가길 31 (방교동)",
+      "open_hours": "10:30~19:00 (입장 마감 18:00)\n쉬는 날: 매주 월요일\n※ 공휴일은 정상 운영",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/69/4088669_image2_1.jpg",
+      "name": "쥬라리움 동탄점",
+      "category": "활동",
+      "latitude": 37.1806079856,
+      "longitude": 127.0919561347,
+      "source": "TourAPI",
+      "source_id": "2759963"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2180,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 수목원길 51",
+      "open_hours": "[하절기(3월~10월)]09:00~18:00 (입장 마감 17:00)\n[동절기(11월~2월)]09:00~17:00 (입장 마감 16:00)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴원) / 1월 1일 / 설·추석 연휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/06/3461406_image2_1.jpg",
+      "name": "미동산수목원",
+      "category": "휴식",
+      "latitude": 36.6274342201,
+      "longitude": 127.6688385772,
+      "source": "TourAPI",
+      "source_id": "127817"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2181,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 운암옥화길 140",
+      "open_hours": "옥화자연휴양림 09:00~18:00숙박시설 및 캠핑장 15:00~익일 11:00(단, 무궁화 2호, 민들레 3호는 18:00~익일15:00)\n쉬는 날: 매주 화요일 (단, 화요일이 공휴일인 경우 그 다음날 휴관)",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/70/3461470_image2_1.jpg",
+      "name": "옥화자연휴양림",
+      "category": "휴식",
+      "latitude": 36.5980022899,
+      "longitude": 127.6958656001,
+      "source": "TourAPI",
+      "source_id": "127080"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2182,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 청원구 내수읍 신기초정로 699",
+      "open_hours": "[사우나(찜질방)]06:00~21:00\n[객실]- 입실 14:00\n- 퇴실 11:00\n쉬는 날: 연중무휴(찜질방은 금, 토, 일만 운영)",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/26/3083726_image2_1.jpg",
+      "name": "초정약수세종스파텔",
+      "category": "휴식",
+      "latitude": 36.7190861997,
+      "longitude": 127.5986902582,
+      "source": "TourAPI",
+      "source_id": "3083730"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2183,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 것대로46번길 33 (산성동)",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/06/3504206_image2_1.jpg",
+      "name": "명암유원지",
+      "category": "휴식",
+      "latitude": 36.6502133964,
+      "longitude": 127.5392927336,
+      "source": "TourAPI",
+      "source_id": "127969"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2184,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 상당로69번길 58",
+      "open_hours": "11:00~21:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/20/1983920_image2_1.jpg",
+      "name": "조선면옥",
+      "category": "맛집",
+      "latitude": 36.6346079748,
+      "longitude": 127.4870873865,
+      "source": "TourAPI",
+      "source_id": "132965"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2185,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 흥덕구 청정로 14",
+      "open_hours": "- 09:30~18:00\n- 마지막 주문 17:30\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/51/4086151_image2_1.jpg",
+      "name": "리트리빈",
+      "category": "맛집",
+      "latitude": 36.6159833557,
+      "longitude": 127.3839339249,
+      "source": "TourAPI",
+      "source_id": "2605088"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2186,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 흥덕구 강내면 태성탑연로 422",
+      "open_hours": "10:00~21:00\n쉬는 날: 매주 일요일 / 설·추석 당일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/56/1849156_image2_1.jpg",
+      "name": "청주숯불갈비",
+      "category": "맛집",
+      "latitude": 36.6200546338,
+      "longitude": 127.3587473437,
+      "source": "TourAPI",
+      "source_id": "132983"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2187,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 수암로36번길 6 (수동)",
+      "open_hours": "11:00~21:00\n쉬는 날: 매주 월요일\n※ 월요일이 공휴일인 경우 정상영업",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/46/2736846_image2_1.jpg",
+      "name": "애니멀빌리지",
+      "category": "맛집",
+      "latitude": 36.6456741205,
+      "longitude": 127.4949834544,
+      "source": "TourAPI",
+      "source_id": "2736672"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2188,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 운암리",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/10/3491710_image2_1.jpg",
+      "name": "옥화9경",
+      "category": "자연",
+      "latitude": 36.6135,
+      "longitude": 127.6929,
+      "source": "TourAPI",
+      "source_id": "127648"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2189,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 운암3길 12-16",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/76/3504676_image2_1.jpg",
+      "name": "옥화1경 청석굴",
+      "category": "자연",
+      "latitude": 36.613191948346,
+      "longitude": 127.685999452682,
+      "source": "TourAPI",
+      "source_id": "2766539"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2190,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 흥덕구 문암동 122-2",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/37/3503837_image2_1.jpg",
+      "name": "문암생태공원",
+      "category": "자연",
+      "latitude": 36.6745,
+      "longitude": 127.4478,
+      "source": "TourAPI",
+      "source_id": "2714557"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2191,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 청원구 1순환로 78 (율량동)",
+      "open_hours": "상시개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/11/4009711_image2_1.jpg",
+      "name": "율량천",
+      "category": "자연",
+      "latitude": 36.6642091888468,
+      "longitude": 127.504069981359,
+      "source": "TourAPI",
+      "source_id": "4013480"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2192,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 무심동로392번길 18 (서문동)",
+      "open_hours": "매장별 상이\n쉬는 날: 매장별 상이",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/41/3461441_image2_1.jpg",
+      "name": "서문풍물야시장&서문시장삼겹살거리",
+      "category": "문화",
+      "latitude": 36.635428089,
+      "longitude": 127.4857205739,
+      "source": "TourAPI",
+      "source_id": "2614909"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2193,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 문의면 대청호반로 721",
+      "open_hours": "[하절기(3~10월)]- 09:00~18:00\n[동절기(11~2월)]- 09:00~17:00\n[1월 1일, 설·추석 당일]- 14:00~ 종료 시간은 절기별로 동일\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴무)",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/89/4173689_image2_1.jpg",
+      "name": "문의문화유산단지",
+      "category": "문화",
+      "latitude": 36.5071123327,
+      "longitude": 127.4937180712,
+      "source": "TourAPI",
+      "source_id": "127032"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2194,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 흥덕구 강내면 청주역로 213-52",
+      "open_hours": "(오전) 10:00~12:00 (오후) 13:00~17:00\n쉬는 날: 매주 월요일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/31/3057331_image2_1.jpg",
+      "name": "한국잠사박물관",
+      "category": "문화",
+      "latitude": 36.6388722256,
+      "longitude": 127.3818029393,
+      "source": "TourAPI",
+      "source_id": "130748"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2195,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 서원구 남이면 척산화당로 444 (남이면)",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/96/3357496_image2_1.jpg",
+      "name": "동화사",
+      "category": "문화",
+      "latitude": 36.5455492212,
+      "longitude": 127.4852400408,
+      "source": "TourAPI",
+      "source_id": "127364"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2196,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 석교동 131",
+      "open_hours": "점포 별로 상이함\n쉬는 날: 점포 별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/93/3503793_image2_1.jpg",
+      "name": "청주 육거리종합시장",
+      "category": "쇼핑",
+      "latitude": 36.6281475986,
+      "longitude": 127.4900878094,
+      "source": "TourAPI",
+      "source_id": "132548"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2197,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 미원시내2길 14-31",
+      "open_hours": "※ 점포 별로 상이함\n쉬는 날: ※ 점포 별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/70/1983870_image2_1.jpg",
+      "name": "미원시장",
+      "category": "쇼핑",
+      "latitude": 36.6332418323,
+      "longitude": 127.6545649422,
+      "source": "TourAPI",
+      "source_id": "132026"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2198,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 흥덕구 대농로 47-1 (복대동)",
+      "open_hours": "10:00~22:00\n※ 영화관은 자체 상영 시간 기준으로 영업\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/27/3588727_image2_1.jpg",
+      "name": "청주 지웰시티몰 II",
+      "category": "쇼핑",
+      "latitude": 36.6433396648,
+      "longitude": 127.427835027,
+      "source": "TourAPI",
+      "source_id": "2372445"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2199,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 상당로59번길 59 (서문동)",
+      "open_hours": "매장별로 상이함\n쉬는 날: 매장별로 상이함",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/69/3503669_image2_1.jpg",
+      "name": "청주 성안길",
+      "category": "쇼핑",
+      "latitude": 36.6334553391,
+      "longitude": 127.4872651793,
+      "source": "TourAPI",
+      "source_id": "1967801"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2200,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 명암로 171 (명암동)",
+      "open_hours": "- 09:00~18:00\n- 입장 마감 17:00\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음 평일 휴무) / 1월 1일 / 설·추석 당일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/85/3353885_image2_1.jpg",
+      "name": "청주랜드",
+      "category": "활동",
+      "latitude": 36.6505315756,
+      "longitude": 127.5157397458,
+      "source": "TourAPI",
+      "source_id": "2766535"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2201,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 문의면 소전리 111-1",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/07/4074307_image2_1.jpg",
+      "name": "벌랏한지마을",
+      "category": "활동",
+      "latitude": 36.4568,
+      "longitude": 127.5489,
+      "source": "TourAPI",
+      "source_id": "129343"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2202,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 명암로 224 (명암동)",
+      "open_hours": "09:00~18:00 (입장 마감 17:00)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음 평일 휴관) / 1월 1일 / 설·추석 당일",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/02/4118502_image2_1.jpg",
+      "name": "청주동물원",
+      "category": "활동",
+      "latitude": 36.6524088246,
+      "longitude": 127.5206600539,
+      "source": "TourAPI",
+      "source_id": "753414"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2203,
+    "fields": {
+      "destination": 93,
+      "address": "충청북도 청주시 상당구 미원면 남부로 6724-35",
+      "open_hours": "",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/63/2775163_image2_1.jpg",
+      "name": "문화산수 옥화구곡 관광길",
+      "category": "활동",
+      "latitude": 36.6120354896,
+      "longitude": 127.6851923108,
+      "source": "TourAPI",
+      "source_id": "2775172"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2204,
+    "fields": {
+      "destination": 92,
+      "address": "경기도 화성시 효행구 매송면 어사로 279",
+      "open_hours": "11:00~18:00\n쉬는 날: 연중무휴",
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/44/3566844_image2_1.jpg",
+      "name": "드림아트스페이스",
+      "category": "문화",
+      "latitude": 37.2741857587,
+      "longitude": 126.9212067039,
+      "source": "TourAPI",
+      "source_id": "2751586"
     }
   }
 ]

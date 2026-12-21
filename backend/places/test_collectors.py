@@ -848,6 +848,35 @@ class OnlyTests(BookTestCase):
         # 고르지 않은 부산은 좌표를 바꾸지 않는다.
         self.assertEqual((self.busan['latitude'], self.taipei['latitude']), (35.18, 25.0))
 
+    def test_wikidata_leaves_places_nearer_to_other_cities(self):
+        # 부산은 고르지 않은 여행지다. 부산 반경 안에서 부산에 더 가까운 곳은 새 도시에 넣지 않는다.
+        self.book.only = {'창원'}
+        changwon = {
+            'pk': self.add_city('창원')['pk'], 'name': '창원', 'wikidata_id': 'Q243327',
+            'radius': 40, 'country_code': 'KR', 'latitude': 35.18, 'longitude': 128.68,
+        }
+        places = [
+            {'source_id': number, 'name': name, 'links': 9, 'category': '자연',
+             'latitude': 35.18, 'longitude': longitude}
+            for number, name, longitude in (
+                ('Q1', '창원 공원', 128.70), ('Q2', '부산 옆 공원', 129.00),
+            )
+        ]
+        cities = [('부산', 'KR', 'Q16520', 20), ('창원', 'KR', 'Q243327', 40)]
+        details = {
+            number: {'image': '', 'street': '', 'area': '', 'countries': set(), 'closed': False}
+            for number in ('Q1', 'Q2')
+        }
+        with (
+            patch.object(wikidata, 'CITIES', cities),
+            patch.object(wikidata, '_load_cities', return_value=[changwon]),
+            patch.object(wikidata, '_find_places', return_value=places),
+            patch.object(wikidata, '_find_details', return_value=details),
+            patch.object(wikidata, 'WAIT_SECONDS', 0),
+        ):
+            wikidata.collect(self.book, lambda text: None)
+        self.assertEqual([p['fields']['name'] for p in self.book.attractions], ['창원 공원'])
+
     def test_climate_keeps_other_records(self):
         path = self.record('climate.json', {
             'version': 'old', 'collected_on': '2026-12-11', 'scores': {'부산(KR)': '1 2 3'},
@@ -880,6 +909,12 @@ class OnlyTests(BookTestCase):
         saved = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(set(saved['indicators']['water']['countries']), {'KR', 'TW'})
         self.assertEqual((self.busan['water'], self.taipei['water']), (None, 90))
+
+        # 이미 기록한 나라는 새 자료가 있어도 다른 도시와 같은 값(90)을 쓴다.
+        answer = [{}, [{'country': {'id': 'TW'}, 'date': '2025', 'value': 95}]]
+        with patch.object(worldbank, 'fetch_json', return_value=answer):
+            worldbank.collect(self.book, lambda text: None, path)
+        self.assertEqual(self.taipei['water'], 90)
 
     def test_lodgings_of_chosen_cities(self):
         from .collectors.lodgings import LodgingBook

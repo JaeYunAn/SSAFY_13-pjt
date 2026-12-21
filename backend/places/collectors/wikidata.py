@@ -110,6 +110,12 @@ EXCLUDED_IDS = {
     'Q495276': '조선왕릉: 여러 도시에 흩어진 세계유산',
     'Q66201394': '가야고분군: 여러 도시에 흩어진 세계유산',
     'Q874027': '고도 교토의 문화재: 여러 곳에 흩어진 세계유산',
+    'Q200267': '가마쿠라시: 관광지가 아니라 도시 전체',
+    'Q1330294': '건강: 난징의 옛 이름',
+    'Q1199713': '바타비아: 자카르타의 옛 이름',
+    'Q16094642': '계갑일록 및 관련문서: 장소가 아니라 책',
+    'Q7297098': '레이스 헬 버거: 문을 닫음',
+    'Q943209': '솔파타라산: 화산 활동으로 출입을 막음(2026-12-21 확인)',
 }
 
 # 종류만으로는 분류가 어색한 곳
@@ -129,6 +135,7 @@ def collect(book, log):
     # 가까운 도시끼리는 반경이 겹치므로, 관광지마다 가장 가까운 도시에 넣는다.
     nearest = {}
     failed = []
+    others = _other_cities(book)
     for index, city in enumerate(cities, 1):
         try:
             places = _find_places(city, MIN_LINKS)
@@ -145,6 +152,8 @@ def collect(book, log):
                 city['latitude'], city['longitude'],
                 place['latitude'], place['longitude'],
             )
+            if _is_nearer_to(others, place):
+                continue
             saved = nearest.get(place['source_id'])
             if saved is None or place['distance'] < saved['distance']:
                 nearest[place['source_id']] = place
@@ -178,6 +187,32 @@ def collect(book, log):
     if failed:
         log('실패한 여행지: ' + ', '.join(failed))
     return counts
+
+
+def _other_cities(book):
+    """일부 여행지만 모을 때, 모으지 않는 여행지의 (위도, 경도, 수집 반경)"""
+    if not book.only:
+        return []
+    radius = {(name, code): km for name, code, _, km in CITIES}
+    return [
+        (fields['latitude'], fields['longitude'],
+         radius.get((fields['name'], fields['country_code']), 0))
+        for fields in (row['fields'] for row in book.destinations)
+        if fields['name'] not in book.only and fields['latitude'] is not None
+    ]
+
+
+def _is_nearer_to(others, place):
+    """다른 여행지의 수집 반경 안이면서 그 여행지에 더 가까운 관광지인지
+
+    전체를 모을 때처럼 가장 가까운 도시에 넣기 위해서다. 예: 요코하마만 모아도
+    도쿄에 더 가까운 곳은 요코하마에 넣지 않는다.
+    """
+    for latitude, longitude, radius in others:
+        distance = distance_km(latitude, longitude, place['latitude'], place['longitude'])
+        if distance <= radius and distance < place['distance']:
+            return True
+    return False
 
 
 def _pick(cities, places, limit):
