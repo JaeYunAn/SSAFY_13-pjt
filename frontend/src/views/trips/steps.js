@@ -3,9 +3,11 @@
 export const needsLodging = (startDate, endDate, preferences) =>
   (!startDate || startDate !== endDate) && preferences.lodging_status !== '정했어요'
 
-export function nextStep(trip) {
+// 일정을 모두 정한 회원은 추천을 건너뛰고 일정부터 넣는다 (Q11).
+export function nextStep(trip, hasAllSchedules = false) {
   let name = 'trip-recommend'
-  if (trip.destination) {
+  if (trip.destination && hasAllSchedules) name = 'trip-schedule'
+  else if (trip.destination) {
     const { start_date, end_date, preferences } = trip
     name = needsLodging(start_date, end_date, preferences) ? 'trip-lodging' : 'trip-schedule'
   }

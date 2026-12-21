@@ -177,6 +177,27 @@ class ChooseLodgingTests(LodgingTestCase):
         self.patch(self.my_trip.pk, lodging=self.near.pk, title='새 제목')
         self.assertEqual(self.my_trip.lodging_recommendations.count(), 3)
 
+    def test_own_lodging_with_a_known_name_is_the_base(self):
+        """따로 정한 숙소(Q18)가 수집한 숙소에 있으면 일정의 거점으로 쓴다."""
+        def answers(name):
+            anchor = {'name': name, 'address': '부산 어딘가'}
+            return {'lodging_status': '정했어요', 'lodging_anchor': anchor}
+
+        response = self.client.post(TRIPS, {
+            'purpose': '문화', 'start_date': '2027-01-10', 'end_date': '2027-01-12', 'people': 2,
+            'destination': self.busan.pk, 'preferences': answers(' 가까운호텔 '),
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['lodging'], self.near.pk)
+        pk = response.data['id']
+        # 다른 도시의 숙소, 모르는 이름, 기호만 있는 이름은 거점이 되지 않는다.
+        for name in ('오사카 호텔', '없는 호텔', '!!'):
+            self.assertIsNone(self.patch(pk, preferences=answers(name)).data['lodging'], name)
+        self.assertEqual(
+            self.patch(pk, preferences=answers('중간-펜션')).data['lodging'], self.middle.pk
+        )
+        self.assertIsNone(self.patch(pk, destination=self.osaka.pk).data['lodging'])
+
     def test_changes_that_remove_lodging(self):
         cases = {
             'destination': (self.osaka.pk, None),

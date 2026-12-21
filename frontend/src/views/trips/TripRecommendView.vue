@@ -163,6 +163,7 @@ async function choose(place, plan = []) {
     const answer = failure.response?.data
     chooseError.value =
       answer?.wanted_attractions?.[0] ??
+      answer?.destination?.[0] ??
       answer?.stays?.[0] ??
       '여행지를 저장하지 못했습니다. 다시 시도해 주세요.'
   } finally {

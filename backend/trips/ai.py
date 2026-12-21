@@ -14,11 +14,15 @@ class AiError(Exception):
     """AI를 쓸 수 없을 때"""
 
 
+class NoKeyError(AiError):
+    """AI Key가 없을 때. 다시 시도해도 소용없다."""
+
+
 def ask(prompt, timeout=TIMEOUT_SECONDS):
     """AI에게 묻고 JSON 답을 받는다. 개인을 알 수 있는 정보는 넣지 않는다."""
     key = os.getenv('AI_API_KEY', '').strip()
     if not key:
-        raise AiError('AI_API_KEY가 설정되지 않았습니다.')
+        raise NoKeyError('AI_API_KEY가 설정되지 않았습니다.')
 
     body = {
         'model': MODEL,

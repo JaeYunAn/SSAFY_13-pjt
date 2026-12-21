@@ -36,6 +36,7 @@ const link = computed(
     window.location.origin +
     router.resolve({ name: 'vote-board', params: { token: board.value.token } }).href,
 )
+const onlyHere = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 const chosen = computed(() => chosenBy(board.value.candidates, ties.value))
 
 function show(data) {
@@ -217,6 +218,10 @@ const finish = () => {
               />
               <button type="button" @click="copyLink">링크 복사</button>
             </div>
+            <p v-if="onlyHere" class="notice" role="note">
+              localhost 주소는 <b>이 컴퓨터에서만</b> 열립니다. 다른 컴퓨터에서 열면 "잘못된 링크"가
+              나옵니다. 다른 컴퓨터로 보내려면 README의 "다른 컴퓨터에서 열기"를 봐 주세요.
+            </p>
             <p v-if="board.members.length">
               의견을 낸 동행인 {{ board.members.length }}명: {{ board.members.join(', ') }}
             </p>

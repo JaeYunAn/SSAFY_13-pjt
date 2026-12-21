@@ -1,7 +1,7 @@
 ﻿<script setup>
 import { useWardrobe } from '@/stores/wardrobe'
 import BerryCat from '@/components/home/BerryCat.vue'
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import client from '@/api/client'
 import { packingGroups, packingKey, packingProgress, readPacking } from './packing'
 
@@ -42,9 +42,14 @@ const messages = [
   '준비 완료! 베리와 떠나요.',
 ]
 
-async function open() {
+function open() {
   panel.value.showModal()
   wardrobe.dialog = panel.value
+  load()
+}
+// 단추에 진행률을 보여 주도록 화면이 열릴 때 미리 읽는다.
+onMounted(load)
+async function load() {
   if (key.value || loading.value || warning.value) return
   loading.value = true
   try {

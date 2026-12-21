@@ -84,7 +84,8 @@ class AttractionLikeView(APIView):
         return Response({'attraction': pk, 'liked': True}, status=response_status)
 
     def delete(self, request, pk):
-        AttractionLike.objects.filter(user=request.user, attraction_id=pk).delete()
+        attraction = get_object_or_404(Attraction, pk=pk)
+        AttractionLike.objects.filter(user=request.user, attraction=attraction).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

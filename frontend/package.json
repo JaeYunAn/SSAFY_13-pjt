@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "share": "vite --host --strictPort --mode share",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "run-s \"lint:*\"",
