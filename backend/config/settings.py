@@ -90,6 +90,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # 여러 명이 동시에 저장하면 "database is locked" 오류를 내지 않고 차례를 기다린다.
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 
