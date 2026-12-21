@@ -29,4 +29,16 @@ export default [
     component: () => import('@/views/trips/TripScheduleView.vue'),
     meta: { requiresAuth: true },
   },
+  {
+    path: '/trips/:id/votes',
+    name: 'trip-votes',
+    component: () => import('@/views/trips/TripVotesView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/votes/:token',
+    name: 'vote-board',
+    component: () => import('@/views/trips/VoteView.vue'),
+    meta: { requiresAuth: true },
+  },
 ]

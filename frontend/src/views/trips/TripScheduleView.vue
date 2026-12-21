@@ -337,6 +337,15 @@ async function remove(item) {
             >숙소 고르기</RouterLink
           >
         </p>
+        <p class="sub">
+          <template v-if="trip.wanted_attractions.length">
+            가고 싶은 관광지로 저장한 {{ trip.wanted_attractions.length }}곳은 따로 고르지 않아도
+            먼저 넣습니다.
+          </template>
+          <RouterLink :to="{ name: 'trip-votes', params: { id: trip.id } }"
+            >동행인 의견 모으기</RouterLink
+          >
+        </p>
         <p v-if="aiError" role="alert">{{ aiError }}</p>
         <fieldset :disabled="busy" class="schedule-fields">
           <details>

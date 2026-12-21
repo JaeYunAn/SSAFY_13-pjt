@@ -305,7 +305,11 @@ class TripSerializer(serializers.ModelSerializer):
             attractions = []
         cities = {attraction.destination for attraction in attractions}
         if destination:
-            if cities - {destination}:
+            allowed = {destination}
+            if self.instance and destination == self.instance.destination:
+                # 숙소를 옮기는 여행은 묵는 도시의 관광지도 넣을 수 있다 (동행인 의견 모으기).
+                allowed |= {stay.destination for stay in stays_of(self.instance)}
+            if cities - allowed:
                 raise serializers.ValidationError({
                     'wanted_attractions': [
                         f'여행지로 고른 {destination.name}의 관광지만 고를 수 있습니다.'

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import courses, views
+from . import courses, views, votes
 
 app_name = 'trips'
 
@@ -17,6 +17,9 @@ urlpatterns = [
     path('trips/<int:pk>/routes/', views.RouteView.as_view()),
     path('trips/<int:pk>/stays/', views.StayListView.as_view()),
     path('trips/<int:pk>/stays/<int:stay_id>/', views.StayDetailView.as_view()),
+    path('trips/<int:pk>/votes/', votes.TripVoteView.as_view(), name='trip-votes'),
+    path('trips/<int:pk>/votes/results/', votes.VoteResultView.as_view(), name='vote-results'),
+    path('votes/<str:token>/', votes.VoteBoardView.as_view(), name='vote-board'),
     path('trips/<int:pk>/recommendations/', views.RecommendationView.as_view()),
     path(
         'trips/<int:pk>/lodging-recommendations/',
