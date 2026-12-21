@@ -14,7 +14,6 @@ AI 기반 맞춤형 여행 추천 및 일정 설계 플랫폼의 설계 문서�
 
 - **(제안)**: 아직 확정하지 않은 내용입니다.
 - **(선택)**: 필수 기능을 만든 뒤 여유가 있을 때 만듭니다.
-- **점선 테두리**: 나중에 만들 기능입니다.
 - **여행지와 관광지**: 여행지는 도시, 관광지는 그 도시 안의 장소입니다.
 - **명세서 번호**: 차트의 F12xx는 12회차 번호입니다. 13회차 번호는 [구현 명세 12번](spec.md#12-13회차-명세서-대응)에서 찾습니다.
 
@@ -873,7 +872,7 @@ flowchart TD
 - 바뀐 일정을 먼저 보여 주고, 회원이 동의해야 저장합니다. 그사이 일정이 바뀌었으면 저장하지 않고 다시 짜도록 안내합니다.
 - AI에 보내는 정보와 확인 방법은 차트 5와 같습니다.
 
-### 9-2. 동행인 의견 조율 (나중에)
+### 9-2. 동행인 의견 조율 (선택)
 
 ```mermaid
 flowchart TD
@@ -881,13 +880,13 @@ flowchart TD
     invite92[/"동행인에게 초대 링크 보내기"/]
     join92{"동행인이 참여했나요?"}
     again92[/"다시 초대하도록 안내"/]
-    vote92[/"관광지마다 찬성·반대 고르기"/]
+    vote92[/"로그인하고 관광지마다<br/>찬성·반대 고르기"/]
     save92[("의견 저장")]
     same92{"의견이 같은가요?"}
     count92["찬성이 많은 순으로 정리"]
     tie92{"동점인 곳이 있나요?"}
     owner92[/"여행을 만든 회원이 결정"/]
-    apply92["일정에 반영 (차트 5)"]
+    apply92["가고 싶은 관광지에 넣어<br/>일정에 반영 (차트 5)"]
     close92(["끝"])
 
     open92 --> invite92 --> join92
@@ -902,9 +901,6 @@ flowchart TD
     tie92 -->|아니오| apply92
     owner92 --> apply92
     apply92 --> close92
-
-    classDef later stroke-dasharray: 6 4
-    class open92,invite92,join92,again92,vote92,save92,same92,count92,tie92,owner92,apply92,close92 later
 ```
 
 | 구분 | 내용 |
@@ -912,12 +908,14 @@ flowchart TD
 | 관련 기능 | 일정 관리 |
 | 이용 상황 | 6번 |
 | 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
-| Vue 페이지 | 확인 필요 (나중에 설계) |
-| API | 확인 필요 (나중에 설계) |
-| DB 모델 | Trip, ScheduleItem, 의견을 저장할 모델은 확인 필요 |
+| Vue 페이지 | `/trips/:id/votes`(여행을 만든 회원), `/votes/:token`(초대 링크) |
+| API | `GET·PUT·DELETE /api/v1/trips/{id}/votes/`, `POST /api/v1/trips/{id}/votes/results/`, `GET·PUT /api/v1/votes/{token}/` |
+| DB 모델 | Trip, TripAttraction, VoteBoard, VoteCandidate, Vote |
 
-- 나중에 만들 기능이라 모두 점선으로 그렸습니다.
-- 의견이 다르면 찬성이 많은 순으로 정하고, 동점이면 여행을 만든 회원이 결정합니다 (제안).
+- 여행을 만든 회원이 관광지 후보를 고르면 초대 링크가 생깁니다. 링크를 받은 사람은 로그인해야 의견을 낼 수 있습니다.
+- 찬성이 더 많은 곳은 넣고, 반대가 더 많은 곳은 뺍니다. 동점이거나 의견이 없으면 여행을 만든 회원이 결정합니다.
+- 정한 곳은 "가고 싶은 관광지"에 들어갑니다. 저장된 일정은 바로 바뀌지 않고, AI로 일정을 짤 때 먼저 넣습니다.
+- 링크로 들어온 사람에게는 여행 이름, 날짜, 도시, 후보, 참여한 사람의 별명만 보여 줍니다. 자세한 규칙은 [구현 명세 5번](spec.md#5-추천-규칙)의 "동행인 의견 모으기"에 있습니다.
 
 ---
 
@@ -1016,7 +1014,7 @@ flowchart TD
 | 3 | 가고 싶은 관광지가 있음 | 3, 4-2, 5 | 필수 |
 | 4 | 일정이 일부 있음 | 3, 4-2, 5 | 필수 |
 | 5 | 일정이 모두 있음 | 3, 5 | 선택 |
-| 6 | 동행인과 의견이 다름 | 9-2 | 나중에 |
+| 6 | 동행인과 의견이 다름 | 9-2 | 선택 |
 | 7 | 다른 사람의 코스를 참고 | 8-2 | 필수 |
 | 8 | 여행 중 계획이 틀어짐 | 9-1 | 선택 |
 | 9 | 여행을 다녀온 뒤 | 8-1 | 필수 |
@@ -1046,9 +1044,9 @@ flowchart TD
 |---|---|---|
 | 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
 | Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
-| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule` |
-| API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/` |
-| 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4-1, 4-2, 5, 9-1, 10 |
+| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule`, `/trips/:id/votes`, `/votes/:token` |
+| API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/`, `votes/` |
+| 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4-1, 4-2, 5, 9-1, 9-2, 10 |
 | 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/lodging`, `feature/schedule` |
 
 ### 함께 수정하는 파일과 충돌 줄이기
@@ -1105,4 +1103,3 @@ flowchart TD
 | 구글 리뷰 글이 빈 목록으로 오는 원인 | 7 |
 | 여행 조건을 임시 저장하는 곳 | 3 |
 | 코스를 복제할 때 여행 조건의 처음 값 | 8-2 |
-| 동행인 의견 조율의 페이지, API, DB 모델 | 9-2 |

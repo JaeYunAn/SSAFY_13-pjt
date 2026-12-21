@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -134,6 +136,57 @@ class ScheduleItem(models.Model):
 
     def __str__(self):
         return f'{self.date} {self.title}'
+
+
+def make_token():
+    """초대 링크에 쓰는, 짐작할 수 없는 글자"""
+    return secrets.token_urlsafe(16)
+
+
+class VoteBoard(models.Model):
+    """동행인 의견 모으기 (API 49~54). 여행마다 하나이고, 초대 링크를 가진 회원이 참여한다."""
+
+    trip = models.OneToOneField(Trip, on_delete=models.CASCADE, related_name='vote_board')
+    token = models.CharField('초대 링크', max_length=32, unique=True, default=make_token)
+
+    def __str__(self):
+        return f'{self.trip} 의견 모으기'
+
+
+class VoteCandidate(models.Model):
+    """찬성과 반대를 고를 관광지"""
+
+    board = models.ForeignKey(VoteBoard, on_delete=models.CASCADE, related_name='candidates')
+    attraction = models.ForeignKey(Attraction, on_delete=models.CASCADE, related_name='+')
+
+    class Meta:
+        ordering = ['id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['board', 'attraction'], name='unique_vote_candidate'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.board} - {self.attraction}'
+
+
+class Vote(models.Model):
+    """한 사람이 관광지 한 곳에 낸 의견. 고르지 않은 곳은 저장하지 않는다."""
+
+    candidate = models.ForeignKey(VoteCandidate, on_delete=models.CASCADE, related_name='votes')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+'
+    )
+    agree = models.BooleanField('찬성')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['candidate', 'user'], name='unique_candidate_vote'),
+        ]
+
+    def __str__(self):
+        return f'{self.candidate} {"찬성" if self.agree else "반대"}'
 
 
 class Recommendation(models.Model):
