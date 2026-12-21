@@ -52,7 +52,7 @@ cd backend
 python -m venv venv
 source venv/Scripts/activate
 python -m pip install -r requirements.txt
-cp .env.example .env
+cp -n .env.example .env
 python manage.py migrate
 python manage.py loaddata places lodgings
 python manage.py runserver
@@ -89,9 +89,23 @@ python manage.py createsuperuser   # 아이디, 이메일(비워도 됨), 비밀
 ```bash
 cd frontend
 npm ci
-cp .env.example .env
+cp -n .env.example .env
 npm run dev
 ```
+
+> `cp -n`은 `.env`가 이미 있으면 그대로 둡니다. `-n`을 빼면 적어 둔 Key가 빈칸으로 덮어써져 AI, 지도, 길찾기가 멈춥니다. `.env`를 고친 뒤에는 두 서버를 껐다가 다시 켭니다.
+
+**다른 컴퓨터에서 열기** (동행인 의견 모으기를 두 컴퓨터에서 확인할 때)
+
+`localhost`는 링크를 연 그 컴퓨터를 뜻합니다. 팀원이 자기 컴퓨터에서 `localhost` 링크를 열면 팀원의 DB에서 찾으므로 "잘못된 링크"가 나옵니다. 백엔드는 그대로 켜 두고 `npm run dev` 대신 아래처럼 켭니다.
+
+```bash
+npm run share
+```
+
+- 화면에 나온 `Network: http://192.168.…:5173/` 주소로 여행을 만든 회원이 로그인해 의견 모으기 화면을 열면, 다른 컴퓨터에서도 열리는 초대 링크가 나옵니다.
+- 두 컴퓨터가 같은 네트워크에 있어야 합니다. Windows 방화벽이 Node.js를 허용할지 물으면 허용합니다. 네트워크가 컴퓨터끼리의 연결을 막으면 열리지 않습니다.
+- 이 주소는 지도 Key에 등록되어 있지 않아 지도가 나오지 않을 수 있습니다. 같은 네트워크의 누구나 열 수 있으므로 확인이 끝나면 끕니다.
 
 ### 3. API Key
 
@@ -288,7 +302,7 @@ npm run build
 
 #### 동행인 의견 모으기
 
-계정이 두 개 필요합니다. 한 계정은 시크릿 창에서 로그인합니다. `localhost` 링크는 같은 컴퓨터에서만 열립니다.
+계정이 두 개 필요합니다. 한 계정은 같은 컴퓨터의 시크릿 창에서 로그인합니다. `localhost` 링크는 같은 컴퓨터에서만 열립니다. 다른 컴퓨터에서 확인하려면 [다른 컴퓨터에서 열기](#2-frontend-새-터미널)를 봅니다.
 
 - [ ] **일정 작성**의 **동행인 의견 모으기**를 누르면 여행 조건에서 고른 가고 싶은 관광지가 후보로 들어 있다. **의견 모으기 시작**을 누르면 초대 링크가 생긴다.
 - [ ] 로그인하지 않은 시크릿 창에서 링크를 열면 로그인 화면이 나오고, 로그인하면 후보 화면으로 돌아온다. 숙소와 예산은 보이지 않는다.

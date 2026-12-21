@@ -1,3 +1,5 @@
+import logging
+
 from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
@@ -27,6 +29,8 @@ from .serializers import (
     TripSerializer,
 )
 from .stays import save_stays, stay_trip, stays_of
+
+logger = logging.getLogger(__name__)
 
 
 class IsTripOwner(BasePermission):
@@ -136,6 +140,14 @@ class ScheduleDetailView(TripScheduleView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+def ai_failed(error, detail):
+    """AI가 실패한 까닭은 서버 기록에 남긴다. Key가 없으면 다시 시도하라고 하지 않는다."""
+    logger.warning('AI 일정을 만들지 못했습니다: %s', error)
+    if isinstance(error, ai.NoKeyError):
+        detail = '서버에 AI Key가 없어 AI를 쓸 수 없습니다. 일정을 직접 작성해 주세요.'
+    return Response({'detail': detail}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 class AiScheduleView(TripScheduleView):
     """API 24. AI 일정 작성. 고정 일정은 두고 나머지를 새로 만든다."""
 
@@ -154,10 +166,9 @@ class AiScheduleView(TripScheduleView):
             items = make_schedule(
                 self.trip, options.validated_data['must_visit'], keep_fixed
             )
-        except ai.AiError:
-            return Response(
-                {'detail': 'AI가 일정을 만들지 못했습니다. 다시 시도하거나 직접 작성해 주세요.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        except ai.AiError as error:
+            return ai_failed(
+                error, 'AI가 일정을 만들지 못했습니다. 다시 시도하거나 직접 작성해 주세요.'
             )
         with transaction.atomic():
             self.trip = self.get_trip(lock=True)
@@ -206,10 +217,9 @@ class RescheduleView(TripScheduleView):
                 {'detail': '기준 시각 뒤로 다닐 시간이 남지 않았습니다.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        except ai.AiError:
-            return Response(
-                {'detail': 'AI가 일정을 다시 짜지 못했습니다. 다시 시도하거나 일정을 직접 고쳐 주세요.'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        except ai.AiError as error:
+            return ai_failed(
+                error, 'AI가 일정을 다시 짜지 못했습니다. 다시 시도하거나 일정을 직접 고쳐 주세요.'
             )
         schedules = sorted([*kept, *items], key=lambda item: (item.date, item.start_time))
         return Response({

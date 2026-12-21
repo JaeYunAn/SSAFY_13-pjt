@@ -9,7 +9,7 @@ from django.test import SimpleTestCase
 
 from places.models import Attraction, Lodging
 
-from . import routes, schedule_ai
+from . import ai, routes, schedule_ai
 from .models import ScheduleItem
 from .tests import TRIPS, TripTestCase
 
@@ -369,9 +369,18 @@ class AiScheduleTests(ScheduleTestCase):
     def test_ai_failure_keeps_the_schedule(self):
         old = self.schedule('지난 일정')
         url = f'{TRIPS}{self.my_trip.pk}/ai-schedules/'
-        response = self.client.post(url, {}, format='json')  # 테스트의 AI는 늘 실패한다.
+        with self.assertLogs('trips.views', 'WARNING'):
+            response = self.client.post(url, {}, format='json')  # 테스트의 AI는 늘 실패한다.
         self.assertEqual(response.status_code, 503)
-        self.assertIn('직접 작성', response.data['detail'])
+        self.assertIn('다시 시도하거나 직접 작성', response.data['detail'])
+
+        # Key가 없으면 다시 시도하라고 하지 않고 까닭을 알린다.
+        self.ask.side_effect = ai.NoKeyError('AI_API_KEY가 설정되지 않았습니다.')
+        with self.assertLogs('trips.views', 'WARNING') as logs:
+            response = self.client.post(url, {}, format='json')
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('AI Key가 없어', response.data['detail'])
+        self.assertIn('AI_API_KEY', logs.output[0])
 
         # 쓸 수 있는 장소가 하나도 없는 답도 실패로 본다.
         response = self.make((SUNDAY, [{'meal': '점심'}, {'attraction': self.castle.pk}]))
