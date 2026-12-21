@@ -1,9 +1,9 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import client from '@/api/client'
 
 const props = defineProps({
-  // 여행지를 정했으면 그 도시의 관광지만 찾는다.
+  // 여행지를 정했으면 그 도시의 관광지만 찾는다. 설문을 열어 둔 채로 바뀔 수 있다.
   destination: { type: Number, default: null },
   // 숙소를 옮기며 여러 도시에 묵으면 찾을 도시를 고른다. [{ id, name }]
   cities: { type: Array, default: () => [] },
@@ -11,38 +11,84 @@ const props = defineProps({
 })
 const picked = defineModel({ type: Array, required: true })
 
-const city = ref(props.destination)
+const city = ref(null)
 const search = ref('')
 const results = ref(null)
 const next = ref(null)
 const busy = ref(false)
 const error = ref('')
 
-async function load(url, params) {
+const emptyText = ref('')
+const cityIds = computed(() =>
+  props.cities.length ? props.cities.map(({ id }) => id) : [props.destination].filter(Boolean),
+)
+let latest = 0 // 여행지를 바꾸기 전에 보낸 요청의 답은 버린다.
+
+watch(
+  () => props.destination,
+  (id) => {
+    latest += 1
+    city.value = id
+    results.value = null
+    next.value = null
+    busy.value = false
+    error.value = ''
+  },
+  { immediate: true },
+)
+
+async function load(find) {
+  const mine = ++latest
   busy.value = true
   error.value = ''
   try {
-    const { data } = await client.get(url, { params })
-    const found = params.page > 1 ? [...results.value, ...data.results] : data.results
-    results.value = found
-    next.value = data.next ? () => load(url, { ...params, page: params.page + 1 }) : null
+    const found = await find()
+    if (mine !== latest) return
+    results.value = found.places
+    next.value = found.next
+    emptyText.value = found.emptyText
   } catch {
-    error.value = '관광지를 불러오지 못했습니다. 다시 시도해 주세요.'
+    if (mine === latest) error.value = '관광지를 불러오지 못했습니다. 다시 시도해 주세요.'
   } finally {
-    busy.value = false
+    if (mine === latest) busy.value = false
   }
 }
 
 function findByName() {
-  return load('/attractions/', {
-    q: search.value.trim(),
-    destination: city.value ?? '',
-    page: 1,
-  })
+  const params = { q: search.value.trim(), destination: city.value ?? '' }
+  const find = async (page, before) => {
+    const { data } = await client.get('/attractions/', { params: { ...params, page } })
+    const places = [...before, ...data.results]
+    return {
+      places,
+      next: data.next ? () => load(() => find(page + 1, places)) : null,
+      emptyText: params.destination
+        ? '이 여행지에서 찾은 관광지가 없습니다.'
+        : '찾은 관광지가 없습니다.',
+    }
+  }
+  return load(() => find(1, []))
 }
 
+// 관심 목록에는 여러 도시가 섞여 있다. 끝까지 받아서 이 여행지의 관광지만 보여 준다.
 function findLikes() {
-  return load('/accounts/me/likes/', { page: 1 })
+  return load(async () => {
+    const likes = []
+    for (let page = 1; page;) {
+      const { data } = await client.get('/accounts/me/likes/', { params: { page } })
+      likes.push(...data.results)
+      page = data.next ? page + 1 : 0
+    }
+    const ids = cityIds.value
+    return {
+      places: ids.length ? likes.filter((place) => ids.includes(place.destination)) : likes,
+      next: null,
+      emptyText:
+        ids.length && likes.length
+          ? '관심 목록에 이 여행지의 관광지가 없습니다.'
+          : '관심 목록이 비어 있습니다.',
+    }
+  })
 }
 
 const isPicked = (place) => picked.value.some((item) => item.id === place.id)
@@ -85,7 +131,7 @@ function remove(place) {
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-else-if="busy" role="status">불러오는 중입니다.</p>
-    <p v-else-if="results && !results.length">찾은 관광지가 없습니다.</p>
+    <p v-else-if="results && !results.length">{{ emptyText }}</p>
     <ul v-if="results?.length" class="picker-results">
       <li v-for="place in results" :key="place.id">
         <span>

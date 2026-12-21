@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  citiesOf,
   cityNames,
   dayStays,
   isMove,
@@ -57,4 +58,18 @@ test('숙소 이동 일정을 알아본다', () => {
   assert.equal(isMove({ attraction: null, title: '숙소 이동: 부산 → 서울' }), true)
   assert.equal(isMove({ attraction: 3, title: '숙소 이동 전망대' }), false)
   assert.equal(isMove({ attraction: null, title: '점심 식사' }), false)
+})
+
+test('관광지는 묵는 도시에서만 찾는다', () => {
+  assert.deepEqual(citiesOf(trip), [{ id: 2, name: '부산' }])
+  assert.deepEqual(citiesOf({ ...trip, destination: null }), [])
+  const stays = [
+    { destination: 2, destination_name: '부산' },
+    { destination: 5, destination_name: '경주' },
+    { destination: 2, destination_name: '부산' },
+  ]
+  assert.deepEqual(citiesOf({ ...trip, stays }), [
+    { id: 2, name: '부산' },
+    { id: 5, name: '경주' },
+  ])
 })

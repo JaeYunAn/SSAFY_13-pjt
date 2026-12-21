@@ -5,7 +5,7 @@ import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import AttractionPicker from './AttractionPicker.vue'
 import VoteForm from './VoteForm.vue'
-import { staysOf } from './stays'
+import { citiesOf } from './stays'
 import { RESULT_TEXT, chosenBy, isUnanimous } from './votes'
 import './trips.css'
 
@@ -25,12 +25,7 @@ const applied = ref(null) // 반영한 후보 수
 
 const tripUrl = computed(() => `/trips/${encodeURIComponent(route.params.id)}/`)
 const votesUrl = computed(() => tripUrl.value + 'votes/')
-const cities = computed(() => {
-  const found = new Map(
-    staysOf(trip.value).map((stay) => [stay.destination, stay.destination_name]),
-  )
-  return [...found].map(([id, name]) => ({ id, name }))
-})
+const cities = computed(() => citiesOf(trip.value))
 const link = computed(
   () =>
     window.location.origin +
