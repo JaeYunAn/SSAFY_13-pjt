@@ -8,7 +8,7 @@
   background: linear-gradient(105deg, #fff0d2, #f7edd9);
 }
 .journal small {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.15em;
   color: #79572e;
 }

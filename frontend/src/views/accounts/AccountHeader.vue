@@ -24,7 +24,7 @@ header {
   margin-bottom: 24px;
 }
 small {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   color: var(--pine);
   letter-spacing: 0.13em;
 }

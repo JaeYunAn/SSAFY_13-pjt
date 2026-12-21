@@ -193,7 +193,7 @@ function copy() {
   display: none;
 }
 .waypoint span {
-  font: 600 14px monospace;
+  font: 700 14px var(--site-font);
 }
 .waypoint a {
   justify-self: start;

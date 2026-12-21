@@ -36,7 +36,7 @@
   margin: 24px 0 32px;
 }
 .eyebrow {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   color: #447660;
   letter-spacing: 0.12em;
 }

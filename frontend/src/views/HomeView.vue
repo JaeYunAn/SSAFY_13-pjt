@@ -258,7 +258,7 @@ h2 {
   margin-top: auto;
   border-top: 2px dashed #dae4dd;
   padding-top: 16px;
-  font-family: monospace;
+  font-family: var(--site-font);
 }
 .course:before {
   content: '✦';

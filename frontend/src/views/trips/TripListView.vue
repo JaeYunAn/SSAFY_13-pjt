@@ -247,7 +247,7 @@ header > div:first-child {
   padding-bottom: 24px;
 }
 header small {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.14em;
   color: var(--pine);
 }
@@ -334,14 +334,14 @@ header .landscape {
   margin: 14px 0 22px;
 }
 .trip-actions a {
-  font-weight: 600;
+  font-weight: 700;
 }
 .trip-actions .delete-trip {
   padding: 8px 14px;
   border: 1px solid #c88d86;
   background: #fff5f3;
   color: #a33a35;
-  font-weight: 600;
+  font-weight: 700;
 }
 .trip-actions .delete-trip:hover:not(:disabled) {
   border-color: #a33a35;
