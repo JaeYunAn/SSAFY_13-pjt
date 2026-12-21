@@ -14,6 +14,7 @@ import './trips.css'
 const route = useRoute()
 const trip = ref(null)
 const schedules = ref([])
+const selectedDate = ref('')
 const loading = ref(true)
 const error = ref('')
 const notice = ref('')
@@ -51,20 +52,24 @@ const cities = computed(() => {
   return [...found].map(([id, name]) => ({ id, name }))
 })
 
-const days = computed(() => {
-  const grouped = new Map()
-  const ordered = [...schedules.value].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time) || a.id - b.id,
-  )
-  for (const item of ordered) {
-    if (!grouped.has(item.date)) grouped.set(item.date, [])
-    grouped.get(item.date).push(item)
-  }
-  return grouped
-})
+const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
+const selectedSchedules = computed(() =>
+  schedules.value
+    .filter((item) => item.date === selectedDate.value)
+    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id),
+)
+watch(
+  scheduleDates,
+  (dates) => {
+    if (!dates.includes(selectedDate.value)) selectedDate.value = dates[0] ?? ''
+  },
+  { immediate: true },
+)
 const added = computed(() => redoPreview.value?.schedules.filter((item) => item.id === null) ?? [])
 const plannedCost = computed(() => schedules.value.reduce((total, item) => total + item.cost, 0))
+const selectedCost = computed(() =>
+  selectedSchedules.value.reduce((total, item) => total + item.cost, 0),
+)
 const formatCost = (cost) => new Intl.NumberFormat('ko-KR').format(cost) + '원'
 
 // 여행 중이면 지금 시각을, 아니면 첫날 아침을 기준 시각으로 넣어 둔다.
@@ -96,6 +101,7 @@ watch(
     loading.value = true
     trip.value = null
     schedules.value = []
+    selectedDate.value = ''
     error.value = ''
     deleteError.value = ''
     notice.value = ''
@@ -174,6 +180,7 @@ async function save() {
     schedules.value = currentId
       ? schedules.value.map((item) => (item.id === currentId ? data : item))
       : [...schedules.value, data]
+    selectedDate.value = data.date
     resetForm(data.date)
     notice.value = currentId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'
   } catch (err) {
@@ -354,7 +361,7 @@ async function remove(item) {
           {{ editingId ? '수정 중인 일정' : '직접 일정 추가' }}
         </button>
         <button type="button" @click="reveal(timeline)">
-          날짜별 일정 · {{ schedules.length }}개
+          날짜별 일정 · {{ selectedSchedules.length }}개
         </button>
         <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
@@ -462,8 +469,10 @@ async function remove(item) {
       </details>
       <ScheduleMap
         v-if="trip.destination && schedules.length"
+        v-model:selected-date="selectedDate"
         :trip="trip"
         :schedules="schedules"
+        :dates="scheduleDates"
       />
       <div class="schedule-layout">
         <form class="box editor" ref="editor" tabindex="-1" @submit.prevent="save">
@@ -528,16 +537,22 @@ async function remove(item) {
           <p v-if="deleteError" role="alert">{{ deleteError }}</p>
           <p v-if="notice" role="status">{{ notice }}</p>
           <p v-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
-          <p v-else>입력한 일정 비용 합계 {{ formatCost(plannedCost) }}</p>
+          <label v-if="!trip.destination && scheduleDates.length > 1" class="field">
+            <b>날짜 선택</b>
+            <select v-model="selectedDate">
+              <option v-for="date in scheduleDates" :key="date" :value="date">{{ date }}</option>
+            </select>
+          </label>
+          <p v-if="selectedDate">선택한 날짜의 일정 비용 {{ formatCost(selectedCost) }}</p>
           <p v-if="trip.budget !== null && plannedCost > trip.budget" role="status">
-            입력한 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
+            전체 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
           </p>
-          <section v-for="[date, items] in days" :key="date" class="schedule-day">
+          <section v-if="selectedDate" class="schedule-day">
             <h3>
-              {{ date }} <span>{{ items.length }}개 일정</span>
+              {{ selectedDate }} <span>{{ selectedSchedules.length }}개 일정</span>
             </h3>
             <ul class="schedule-list">
-              <li v-for="item in items" :key="item.id">
+              <li v-for="item in selectedSchedules" :key="item.id">
                 <p class="sub">
                   {{ item.start_time }}~{{ item.end_time }} · {{ formatCost(item.cost) }}
                 </p>
