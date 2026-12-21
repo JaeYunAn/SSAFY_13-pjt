@@ -9,7 +9,7 @@ import PackingQuest from './PackingQuest.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
 import { needsLodging } from './steps'
-import { staysOf, stayText } from './stays'
+import { citiesOf, staysOf, stayText } from './stays'
 import './trips.css'
 
 const route = useRoute()
@@ -52,12 +52,7 @@ const canPickLodging = computed(() =>
 )
 const ownLodging = computed(() => trip.value.preferences.lodging_anchor?.name ?? '')
 const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.params.id } }))
-const cities = computed(() => {
-  const found = new Map(
-    staysOf(trip.value).map((stay) => [stay.destination, stay.destination_name]),
-  )
-  return [...found].map(([id, name]) => ({ id, name }))
-})
+const cities = computed(() => citiesOf(trip.value))
 
 const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
 const selectedSchedules = computed(() =>

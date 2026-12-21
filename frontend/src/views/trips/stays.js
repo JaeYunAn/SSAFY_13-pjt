@@ -35,6 +35,16 @@ export const cityNames = (stays) => [
   ...new Set(stays.map((stay) => stay.destination_name ?? stay.name).filter(Boolean)),
 ]
 
+// 여행에서 묵는 도시. 관광지를 이 도시들에서 찾는다. [{ id, name }]
+export function citiesOf(trip) {
+  const found = new Map(
+    staysOf(trip)
+      .filter((stay) => stay.destination)
+      .map((stay) => [stay.destination, stay.destination_name]),
+  )
+  return [...found].map(([id, name]) => ({ id, name }))
+}
+
 export const stayText = (stays) =>
   stays.map((stay) => `${stay.destination_name ?? stay.name} ${stay.nights}박`).join(' → ')
 

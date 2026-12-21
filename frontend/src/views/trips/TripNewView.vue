@@ -7,6 +7,7 @@ import BerryCat from '@/components/home/BerryCat.vue'
 import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import SurveyQuestion from './SurveyQuestion.vue'
+import { citiesOf } from './stays'
 import { needsLodging, nextStep } from './steps'
 import {
   ANY,
@@ -55,6 +56,7 @@ const emptyForm = () => ({
 const form = reactive(emptyForm())
 const hasDestination = ref(null)
 const wanted = ref([])
+const savedTrip = ref(null) // 고치고 있는 여행
 const preferences = ref({})
 const anchor = reactive({ name: '', address: '' })
 const fixedSchedule = ref()
@@ -265,6 +267,19 @@ const guessedCity = computed(() =>
   !destination.value && wantedCities.value.size === 1 ? [...wantedCities.value.values()][0] : '',
 )
 const cityIsDecided = computed(() => Boolean(destination.value || guessedCity.value))
+// 관광지를 찾을 도시. 숙소를 옮기는 여행은 여행지를 바꾸지 않는 동안 묵는 도시를 모두 넣는다.
+const cities = computed(() => {
+  const id = destination.value
+  if (!id) return []
+  if (savedTrip.value?.destination === id) return citiesOf(savedTrip.value)
+  return [{ id, name: destinations.value.find((city) => city.id === id)?.name ?? '이 여행지' }]
+})
+// 관광지를 담은 뒤 여행지를 바꾸면 다른 도시의 관광지가 남는다. 서버는 이런 관광지를 받지 않는다.
+const strayPlaces = computed(() =>
+  destination.value
+    ? wanted.value.filter((place) => !cities.value.some(({ id }) => id === place.destination))
+    : [],
+)
 const isLodged = computed(() => preferences.value.lodging_status === '정했어요')
 const submitText = computed(() => {
   if (saving.value) return '저장하는 중'
@@ -273,6 +288,10 @@ const submitText = computed(() => {
   const toLodging = needsLodging(form.start_date, form.end_date, preferences.value)
   return toLodging ? '숙소 추천받기' : '일정 작성하기'
 })
+
+function removeStrayPlaces() {
+  wanted.value = wanted.value.filter((place) => !strayPlaces.value.includes(place))
+}
 
 function setPreference(key, value) {
   if (value === undefined) delete preferences.value[key]
@@ -328,6 +347,7 @@ function fill(saved) {
 
 async function loadTrip() {
   const { data } = await client.get(`/trips/${tripId.value}/`)
+  savedTrip.value = data
   const places = await Promise.all(
     data.wanted_attractions.map((id) => client.get(`/attractions/${id}/`)),
   )
@@ -400,6 +420,7 @@ async function load() {
   errors.value = {}
   notice.value = ''
   loadError.value = ''
+  savedTrip.value = null
   if (!tripId.value) {
     loadDraft()
     if (props.immersive && journeyStarted.value) {
@@ -699,7 +720,12 @@ async function save() {
         <div data-step="4" v-show="step === 4">
           <section class="box">
             <h2>가고 싶은 관광지가 있나요?</h2>
-            <AttractionPicker v-model="wanted" :destination="destination" />
+            <AttractionPicker v-model="wanted" :destination="destination" :cities="cities" />
+            <p v-if="strayPlaces.length" class="notice" role="status">
+              {{ cities.map(({ name }) => name).join(', ') }}에 없는 관광지가 들어 있습니다:
+              {{ strayPlaces.map(({ name }) => name).join(', ') }}. 빼야 저장할 수 있습니다.
+              <button type="button" @click="removeStrayPlaces">다른 도시 관광지 빼기</button>
+            </p>
             <p v-if="guessedCity" class="sub">
               고른 관광지가 모두 {{ guessedCity }}에 있어서 여행지를 {{ guessedCity }}(으)로
               정합니다.
