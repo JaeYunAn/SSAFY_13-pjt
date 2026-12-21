@@ -5,7 +5,9 @@
 
 1. 영어 위키보이지(여행 안내 위키)에 문서가 있고 한국어 이름이 있는 같은 나라의 마을·도시를 받는다.
    위키보이지 문서가 있다는 것을 여행지라는 뜻으로 본다. 나라 전체를 훑으면 Wikidata가 시간 초과로 실패한다.
-2. 마을·도시가 아닌 것(지역, 언어, 바다), 없어진 도시, 유적(에페소스처럼 관광지로 모으는 곳)은 뺀다.
+   나라는 국가 코드로 찾는다. 네덜란드처럼 국가 코드가 다른 항목에 있는 나라는 COUNTRY_ITEMS의 항목으로도 찾는다.
+2. 마을·도시와 기초자치단체만 남긴다. 지역, 언어, 바다와 유적(에페소스처럼 관광지로 모으는 곳)은 뺀다.
+   행정 개편으로 '없어진 곳'이라고 적힌 도시(예: 2025년 베트남)도 위키보이지 문서가 있으면 지금의 여행지로 본다.
 3. 이미 있는 여행지의 수집 반경(cities.py, 적어도 MERGE_KM) 안이거나 더 알려진 후보와 MERGE_KM 안이면
    같은 곳으로 보고 뺀다. 예: 나하는 오키나와(반경 60km) 안이다.
 4. 위키백과 언어 수가 많은 순으로 top곳까지, 수집과 같은 방법(wikidata.py)으로 한국어 관광지를 센다.
@@ -29,7 +31,12 @@ MIN_SIGHTS = 8    # 한국어 관광지가 이만큼 있어야 후보로 본다.
 TOP = 12          # 나라마다 관광지를 세어 볼 도시 수
 RADIUS_KM = 20    # 관광지를 셀 반경. cities.py의 도시 대부분과 같다.
 MERGE_KM = 20     # 이 안의 두 곳은 같은 여행지로 본다.
-SETTLEMENT = 'Q486972'  # 사람이 사는 곳(마을·도시)
+# 도시로 보는 종류: 사람이 사는 곳(마을·도시), 기초자치단체.
+# 스페인과 포르투갈의 도시는 대부분 기초자치단체로만 적혀 있다.
+TOWN_KINDS = ('Q486972', 'Q15284')
+# 국가 코드(P297)가 없는 나라 항목. 네덜란드 도시는 대부분 나라가 Q55인데,
+# 코드 NL은 Q29999(네덜란드 왕국)에만 있다.
+COUNTRY_ITEMS = {'NL': ('Q55',)}
 # 관광지로 모으는 곳: 유적, 고대 도시, 폴리스, 고대 그리스 유적
 SIGHT_KINDS = {'Q839954', 'Q15661340', 'Q148837', 'Q93342462'}
 # 일본 도시는 한국어 이름이 '교토시'처럼 '시'로 끝난다. cities.py에는 '교토'처럼 적는다.
@@ -128,68 +135,66 @@ def _not_near(cities, existing):
 def _travel_cities(code):
     """위키보이지 문서가 있는 그 나라의 마을·도시. 위키백과 언어 수가 많은 순"""
     found = {}
-    # 질의 순서를 그대로 따르게 해서(optimizer None) 위키보이지 문서부터 좁힌다.
-    for row in _ask(f'''
-        SELECT ?city ?name ?links ?xy WHERE {{
-          hint:Query hint:optimizer "None" .
-          ?article schema:isPartOf <https://en.wikivoyage.org/> ; schema:about ?city .
-          ?city wdt:P17/wdt:P297 "{code}" .
-          ?city rdfs:label ?name . FILTER(LANG(?name) = "ko")
-          ?city wdt:P625 ?xy ; wikibase:sitelinks ?links .
-        }}
-    '''):
-        latitude, longitude = _point(row['xy'])
-        if latitude is None:
-            continue
-        found.setdefault(_wikidata_id(row['city']), {
-            'wikidata_id': _wikidata_id(row['city']), 'name': row['name'],
-            'links': int(row['links']), 'latitude': latitude, 'longitude': longitude,
-        })
+    in_country = [f'wdt:P17/wdt:P297 "{code}"']
+    in_country += [f'wdt:P17 wd:{item}' for item in COUNTRY_ITEMS.get(code, ())]
+    for condition in in_country:
+        # 질의 순서를 그대로 따르게 해서(optimizer None) 위키보이지 문서부터 좁힌다.
+        for row in _ask(f'''
+            SELECT ?city ?name ?links ?xy WHERE {{
+              hint:Query hint:optimizer "None" .
+              ?article schema:isPartOf <https://en.wikivoyage.org/> ; schema:about ?city .
+              ?city {condition} .
+              ?city rdfs:label ?name . FILTER(LANG(?name) = "ko")
+              ?city wdt:P625 ?xy ; wikibase:sitelinks ?links .
+            }}
+        '''):
+            latitude, longitude = _point(row['xy'])
+            if latitude is None:
+                continue
+            found.setdefault(_wikidata_id(row['city']), {
+                'wikidata_id': _wikidata_id(row['city']), 'name': row['name'],
+                'links': int(row['links']), 'latitude': latitude, 'longitude': longitude,
+            })
+        time.sleep(WAIT_SECONDS)
     if not found:
         return []
-    time.sleep(WAIT_SECONDS)
-    kinds, gone = _kinds(list(found))
-    time.sleep(WAIT_SECONDS)
-    towns = _settlement_kinds({kind for values in kinds.values() for kind in values})
+    kinds = _kinds(list(found))
+    towns = _town_kinds({kind for values in kinds.values() for kind in values})
     cities = [
         city for number, city in found.items()
         if kinds.get(number, set()) & towns
         and not kinds[number] & SIGHT_KINDS
-        and number not in gone
     ]
     return sorted(cities, key=lambda city: (-city['links'], city['wikidata_id']))
 
 
 def _kinds(ids):
-    """장소 번호 → 종류(P31), 없어진 곳(P576)의 번호"""
-    kinds, gone = {}, set()
+    """장소 번호 → 종류(P31)"""
+    kinds = {}
     for values in _batches(ids):
         for row in _ask(f'''
-            SELECT ?item ?kind ?end WHERE {{
+            SELECT ?item ?kind WHERE {{
               VALUES ?item {{ {values} }}
-              OPTIONAL {{ ?item wdt:P31 ?kind }}
-              OPTIONAL {{ ?item wdt:P576 ?end }}
+              ?item wdt:P31 ?kind .
             }}
         '''):
-            number = _wikidata_id(row['item'])
-            if 'kind' in row:
-                kinds.setdefault(number, set()).add(_wikidata_id(row['kind']))
-            if 'end' in row:
-                gone.add(number)
+            kinds.setdefault(_wikidata_id(row['item']), set()).add(_wikidata_id(row['kind']))
         time.sleep(WAIT_SECONDS)
-    return kinds, gone
+    return kinds
 
 
-def _settlement_kinds(kinds):
-    """종류 가운데 마을·도시(사람이 사는 곳)의 하위 종류"""
+def _town_kinds(kinds):
+    """종류 가운데 도시로 보는 종류(TOWN_KINDS)의 하위 종류"""
     found = set()
-    for values in _batches(kinds):
-        for row in _ask(f'''
-            SELECT ?kind WHERE {{
-              VALUES ?kind {{ {values} }}
-              FILTER EXISTS {{ ?kind wdt:P279* wd:{SETTLEMENT} }}
-            }}
-        '''):
-            found.add(_wikidata_id(row['kind']))
-        time.sleep(WAIT_SECONDS)
+    # 한 질의에 여러 상위 종류를 섞으면 Wikidata가 500/502 오류를 내므로 하나씩 묻는다.
+    for parent in TOWN_KINDS:
+        for values in _batches(set(kinds) - found):
+            for row in _ask(f'''
+                SELECT ?kind WHERE {{
+                  VALUES ?kind {{ {values} }}
+                  FILTER EXISTS {{ ?kind wdt:P279* wd:{parent} }}
+                }}
+            '''):
+                found.add(_wikidata_id(row['kind']))
+            time.sleep(WAIT_SECONDS)
     return found

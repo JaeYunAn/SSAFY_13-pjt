@@ -914,28 +914,81 @@ class CandidateTests(BookTestCase):
         kept = candidates._not_near(cities, existing)
         self.assertEqual([city['name'] for city in kept], ['먼 도시', '더 먼 도시'])
 
-    def test_travel_cities_are_towns_only(self):
+    def travel_cities(self, code, places, towns, by_item=()):
+        """가짜 Wikidata로 _travel_cities를 부른다. (찾은 도시, 보낸 질의)를 돌려준다.
+
+        places: 국가 코드로 찾은 곳 [(번호, 이름, 언어 수, [종류])], by_item: 나라 항목으로 찾은 곳
+        towns: {상위 종류: 그 하위 종류들}
+        """
         entity = WikidataTests.entity
-        answers = [
-            # 1. 위키보이지 문서가 있는 곳
-            [{'city': entity(number), 'name': name, 'links': str(links), 'xy': 'Point(27.3 37.9)'}
-             for number, name, links in (('Q1', '셀추크', 49), ('Q2', '에게해', 66),
-                                         ('Q3', '에페소스', 99), ('Q4', '콘스탄티노플', 130))],
-            # 2. 종류와 없어진 곳
-            [{'item': entity('Q1'), 'kind': entity('Q3957')},
-             {'item': entity('Q2'), 'kind': entity('Q165')},
-             {'item': entity('Q3'), 'kind': entity('Q15661340')},
-             {'item': entity('Q4'), 'kind': entity('Q515'), 'end': '1453'}],
-            # 3. 마을·도시인 종류
-            [{'kind': entity('Q3957')}, {'kind': entity('Q15661340')}, {'kind': entity('Q515')}],
-        ]
-        with patch.object(candidates, '_ask', side_effect=answers), patch.object(
+        queries = []
+
+        def ask(query):
+            queries.append(query)
+            if 'wikivoyage' in query:
+                rows = places if 'wdt:P297' in query else by_item
+                return [
+                    {'city': entity(number), 'name': name, 'links': str(links),
+                     'xy': 'Point(27.3 37.9)'}
+                    for number, name, links, _ in rows
+                ]
+            if 'wdt:P31 ' in query:
+                return [
+                    {'item': entity(number), 'kind': entity(kind)}
+                    for number, _, _, kinds in [*places, *by_item] for kind in kinds
+                ]
+            parents = [parent for parent in towns if f'wdt:P279* wd:{parent} ' in query]
+            self.assertEqual(len(parents), 1, '상위 종류는 한 질의에 하나씩 묻는다.')
+            return [{'kind': entity(kind)} for kind in towns[parents[0]]]
+
+        with patch.object(candidates, '_ask', side_effect=ask), patch.object(
             candidates, 'WAIT_SECONDS', 0
         ):
-            found = candidates._travel_cities('TR')
-        # 바다(에게해), 유적(에페소스), 없어진 도시(콘스탄티노플)는 뺀다.
+            return candidates._travel_cities(code), queries
+
+    def test_travel_cities_are_towns_only(self):
+        found, _ = self.travel_cities('TR', [
+            ('Q1', '셀추크', 49, ['Q3957']),
+            ('Q2', '에게해', 66, ['Q165']),
+            ('Q3', '에페소스', 99, ['Q15661340']),
+            ('Q4', '콘스탄티노플', 130, ['Q515', 'Q15661340']),  # 도시이면서 고대 도시
+        ], {'Q486972': ['Q3957', 'Q15661340', 'Q515'], 'Q15284': []})
+        # 바다(에게해)와 유적·고대 도시(에페소스, 콘스탄티노플)는 뺀다.
         self.assertEqual([city['name'] for city in found], ['셀추크'])
         self.assertEqual((found[0]['latitude'], found[0]['longitude']), (37.9, 27.3))
+
+    def test_cities_of_country_item_without_code_are_added(self):
+        # 네덜란드 도시는 대부분 나라가 Q55인데, Q55에는 국가 코드가 없다.
+        found, queries = self.travel_cities(
+            'NL',
+            [('Q1', '두 항목에 다 있는 도시', 90, ['Q515'])],
+            {'Q486972': ['Q515'], 'Q15284': []},
+            by_item=[('Q1', '두 항목에 다 있는 도시', 90, ['Q515']),
+                     ('Q2', '로테르담', 150, ['Q515'])],
+        )
+        self.assertEqual([city['name'] for city in found], ['로테르담', '두 항목에 다 있는 도시'])
+        self.assertEqual(sum('wdt:P17 wd:Q55 ' in query for query in queries), 1)
+        # 다른 나라는 국가 코드로만 찾는다.
+        _, queries = self.travel_cities('TR', [], {})
+        self.assertEqual(len(queries), 1)
+
+    def test_municipalities_are_towns(self):
+        # 스페인과 포르투갈의 도시는 '기초자치단체'(Q15284)의 하위 종류로만 적혀 있다.
+        found, queries = self.travel_cities('ES', [
+            ('Q1', '세비야', 180, ['Q2074737']),
+            ('Q2', '톨레도', 120, ['Q515']),
+            ('Q3', '지중해', 200, ['Q165']),
+        ], {'Q486972': ['Q515'], 'Q15284': ['Q2074737']})
+        self.assertEqual([city['name'] for city in found], ['세비야', '톨레도'])
+        self.assertEqual(sum('wdt:P279*' in query for query in queries), 2)
+
+    def test_reorganized_cities_are_kept(self):
+        # 2025년 베트남 행정 개편으로 많은 도시가 '없어진 곳'(P576)이 됐지만 여행지로는 그대로다.
+        found, queries = self.travel_cities('VN', [
+            ('Q1', '후에', 90, ['Q515']),
+        ], {'Q486972': ['Q515'], 'Q15284': []})
+        self.assertEqual([city['name'] for city in found], ['후에'])
+        self.assertFalse([query for query in queries if 'P576' in query])
 
     def test_sights_nearer_to_existing_city_are_not_counted(self):
         places = [
