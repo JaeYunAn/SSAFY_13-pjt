@@ -1,10 +1,21 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import HomeHero from '@/components/home/HomeHero.vue'
+import AdventureJourney from '@/components/home/AdventureJourney.vue'
 import client from '@/api/client'
 import { placeText } from '@/views/trips/stays'
 
 const popular = ref(true)
+const adventureOpen = ref(false)
+const adventureSource = ref(null)
+function startAdventure(source = document.querySelector('.home .hero')) {
+  adventureSource.value = source
+  adventureOpen.value = true
+}
+function closeAdventure() {
+  adventureOpen.value = false
+  adventureSource.value = null
+}
 function useHighlights(url, params) {
   const rows = ref([]),
     loading = ref(false),
@@ -45,7 +56,8 @@ const {
 </script>
 <template>
   <div class="home">
-    <HomeHero />
+    <HomeHero @start-adventure="startAdventure" />
+    <AdventureJourney v-if="adventureOpen" :source="adventureSource" @close="closeAdventure" />
     <div class="content">
       <section>
         <header>
@@ -121,7 +133,7 @@ const {
     </div>
     <footer>
       <h2>당신의 다음 모험은 어디인가요?</h2>
-      <RouterLink to="/trips/new">여행 시작하기 →</RouterLink>
+      <button type="button" @click="startAdventure()">여행 시작하기 →</button>
     </footer>
   </div>
 </template>
@@ -263,9 +275,14 @@ footer {
 footer h2 {
   color: white;
 }
-.home footer a {
+.home footer button {
   padding: 15px 24px;
+  border: 0;
   border-radius: 12px;
   background: #f4c65d;
+  color: #244c3d;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
 }
 </style>

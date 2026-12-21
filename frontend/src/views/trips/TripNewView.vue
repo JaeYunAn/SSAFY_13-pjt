@@ -1,15 +1,24 @@
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import BerryCat from '@/components/home/BerryCat.vue'
+import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import SurveyQuestion from './SurveyQuestion.vue'
 import { needsLodging, nextStep } from './steps'
 import { ANY, CARDS, LODGING_STATUS, NEEDS, PURPOSES, TRANSPORTS, many, one } from './survey'
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
 import './trips.css'
+
+const props = defineProps({
+  immersive: Boolean,
+  cameraArrival: Boolean,
+  journeyReady: Boolean,
+  cameraArrivalPoint: { type: Object, default: null },
+})
+const emit = defineEmits(['close'])
 
 // 로그아웃하면 stores/auth.js에서 이 이름으로 저장한 내용을 지운다.
 const DRAFT_KEY = 'tripDraft'
@@ -49,6 +58,37 @@ const destinations = ref([])
 const destinationError = ref(false)
 const openCards = reactive({})
 const page = ref(null)
+const cameraArrivalOffsetX = ref(0)
+const cameraArrivalOffsetY = ref(0)
+const journeyOpeningOffsetY = ref(0)
+const journeyStarted = ref(!props.immersive)
+const openingWalking = ref(false)
+const walking = ref(false)
+const walkDirection = ref(1)
+
+onMounted(() => {
+  if (!props.immersive) return
+
+  const guide = page.value?.querySelector('.guide')
+  const bubble = page.value?.querySelector('.bubble')
+  if (!guide || !bubble) return
+
+  const rect = guide.getBoundingClientRect()
+  const bubbleRect = bubble.getBoundingClientRect()
+  const surveyLayer = page.value.closest('.survey-layer')
+  const scale = surveyLayer?.offsetWidth
+    ? surveyLayer.getBoundingClientRect().width / surveyLayer.offsetWidth
+    : 1
+  const guideCenterX = rect.left + rect.width / 2
+  const guideCenterY = rect.top + rect.height / 2
+  const bubbleCenterY = bubbleRect.top + bubbleRect.height / 2
+  journeyOpeningOffsetY.value = (guideCenterY - bubbleCenterY) / scale
+
+  if (props.cameraArrival && props.cameraArrivalPoint) {
+    cameraArrivalOffsetX.value = (props.cameraArrivalPoint.x - guideCenterX) / scale
+    cameraArrivalOffsetY.value = (props.cameraArrivalPoint.y - guideCenterY) / scale
+  }
+})
 const stages = [
   [
     '여행지',
@@ -83,13 +123,72 @@ const heading = ref(null)
 const reached = ref(0)
 const unlocked = computed(() => unlockedStage(reached.value, findMissing(), hasDestination.value))
 
+function scrollJourneyToTop() {
+  const surveyLayer = page.value?.closest('.survey-layer')
+  if (surveyLayer) surveyLayer.scrollTop = 0
+}
+
+async function startJourney() {
+  if (!props.immersive || journeyStarted.value) return
+
+  await nextTick()
+  if (!page.value) return
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  openingWalking.value = true
+  walking.value = true
+  walkDirection.value = 1
+  await new Promise((resolve) => window.setTimeout(resolve, reducedMotion ? 0 : 520))
+  if (!page.value) return
+
+  journeyStarted.value = true
+  openingWalking.value = false
+  walking.value = false
+  walkDirection.value = 0
+  await nextTick()
+  scrollJourneyToTop()
+  heading.value?.focus({ preventScroll: true })
+}
+
+watch(
+  () => props.journeyReady,
+  (ready) => {
+    if (ready) startJourney()
+  },
+  { immediate: true },
+)
+
 async function moveTo(index) {
-  if (saving.value || index > unlocked.value) return
+  if (
+    saving.value ||
+    walking.value ||
+    index > unlocked.value ||
+    (props.immersive && Math.abs(index - step.value) > 1)
+  )
+    return
+  if (props.immersive && index !== step.value) {
+    scrollJourneyToTop()
+    walkDirection.value = index > step.value ? 1 : -1
+    walking.value = true
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    await new Promise((resolve) => window.setTimeout(resolve, reducedMotion ? 0 : 520))
+    if (!page.value) return
+    step.value = index
+    walkDirection.value = 0
+    errors.value = {}
+    await nextTick()
+    scrollJourneyToTop()
+    heading.value?.focus({ preventScroll: true })
+    walking.value = false
+    return
+  }
   step.value = index
   errors.value = {}
   await nextTick()
   heading.value?.focus({ preventScroll: true })
-  page.value.scrollIntoView({ block: 'start' })
+  if (props.immersive) scrollJourneyToTop()
+  else page.value?.scrollIntoView({ block: 'start' })
+  walking.value = false
 }
 
 function advance() {
@@ -106,7 +205,7 @@ const DECIDED = one('decided', '', '여행지를 정했나요?', [
   { value: false, label: '아직 못 정했어요' },
   { value: true, label: '정했어요' },
 ])
-const PURPOSE = one('purpose', '', '가장 원하는 여행 목적은 무엇인가요? (필수)', [...PURPOSES, ANY])
+const PURPOSE = one('purpose', '', '가장 원하는 여행 목적은 무엇인가요?', [...PURPOSES, ANY])
 const TRANSPORT = one('transport', '', '주로 어떻게 이동하나요?', TRANSPORTS)
 const extraPurpose = computed(() =>
   many(
@@ -129,6 +228,22 @@ const countries = computed(() => {
 })
 
 const destination = computed(() => (hasDestination.value ? form.destination : null))
+const journeyBackgrounds = [
+  '/siberia-snow-pixel.png',
+  '/desert-pixel.png',
+  '/ocean-pixel.png',
+  '/mountains-pixel.png',
+  '/city-pixel.png',
+]
+const journeyBackground = ref(
+  journeyBackgrounds[Math.floor(Math.random() * journeyBackgrounds.length)],
+)
+const journeyBackgroundFailed = ref(false)
+
+function failJourneyBackground() {
+  journeyBackgroundFailed.value = true
+}
+
 // 고른 관광지가 있는 도시
 const wantedCities = computed(
   () => new Map(wanted.value.map((place) => [place.destination, place.destination_name])),
@@ -242,7 +357,8 @@ function makeDraft() {
 const emptyDraft = makeDraft()
 
 function saveDraft() {
-  if (tripId.value || loading.value || saving.value || !auth.isLoggedIn) return
+  if (tripId.value || loading.value || saving.value || (!auth.isLoggedIn && !props.immersive))
+    return
   const draft = makeDraft()
   if (draft === emptyDraft) localStorage.removeItem(DRAFT_KEY)
   else localStorage.setItem(DRAFT_KEY, draft)
@@ -259,10 +375,11 @@ function startOver() {
   fill({})
   errors.value = {}
   notice.value = ''
+  if (props.immersive) scrollJourneyToTop()
 }
 
 async function load() {
-  if (route.name !== 'trip-new') return
+  if (!props.immersive && route.name !== 'trip-new') return
   reached.value = 0
   step.value = 0
   errors.value = {}
@@ -270,6 +387,10 @@ async function load() {
   loadError.value = ''
   if (!tripId.value) {
     loadDraft()
+    if (props.immersive && journeyStarted.value) {
+      await nextTick()
+      heading.value?.focus({ preventScroll: true })
+    }
     return
   }
   loading.value = true
@@ -365,6 +486,11 @@ async function save() {
     localStorage.removeItem(DRAFT_KEY)
     await router.push(nextStep(data))
   } catch (error) {
+    if (props.immersive && error.response?.status === 401) {
+      localStorage.setItem(DRAFT_KEY, makeDraft())
+      await router.push({ name: 'login', query: { redirect: '/trips/new' } })
+      return
+    }
     const found = error.response?.status === 400 ? error.response.data : null
     await showErrors(found ?? { save: '저장하지 못했습니다. 다시 시도해 주세요.' })
   } finally {
@@ -374,11 +500,51 @@ async function save() {
 </script>
 
 <template>
-  <section ref="page" class="trip-page conversation">
-    <div class="top">
-      <strong>✦　여행 조건 입력</strong><span>STEP 0{{ step + 1 }} / 0{{ stages.length }}</span>
+  <section
+    ref="page"
+    class="trip-page conversation"
+    :class="{
+      immersive,
+      walking,
+      'opening-walk': openingWalking,
+      'journey-started': journeyStarted,
+      'journey-pending': immersive && !journeyStarted && !cameraArrival && !openingWalking,
+      'camera-arrival': cameraArrival,
+      [`journey-step-${step}`]: immersive,
+    }"
+    :style="{
+      '--journey-step': step,
+      '--journey-walk-direction': walking ? walkDirection : 0,
+      '--journey-road-offset': `${-step * 52}px`,
+      '--journey-opening-offset-y': `${journeyOpeningOffsetY}px`,
+      '--journey-arrival-x': cameraArrival ? `${cameraArrivalOffsetX}px` : '0px',
+      '--journey-arrival-y': cameraArrival ? `${cameraArrivalOffsetY}px` : '0px',
+    }"
+    :role="immersive ? 'dialog' : undefined"
+    :aria-modal="immersive ? 'true' : undefined"
+    aria-labelledby="trip-survey-heading"
+    tabindex="-1"
+    @keydown.esc="immersive && emit('close')"
+  >
+    <div v-if="immersive" class="journey-backdrop" aria-hidden="true">
+      <img
+        v-if="!journeyBackgroundFailed"
+        class="journey-background-photo"
+        :src="journeyBackground"
+        alt=""
+        @error="failJourneyBackground"
+      />
+      <TravelScene v-else class="journey-fallback-scene" />
+      <div class="journey-backdrop-shade"></div>
     </div>
-    <nav aria-label="여행 설문 단계" class="steps">
+    <div class="top">
+      <button v-if="immersive" class="home-button" type="button" @click="emit('close')">
+        ← 홈으로
+      </button>
+      <strong v-else>✦　여행 조건 입력</strong>
+      <span v-if="journeyStarted">STEP 0{{ step + 1 }} / 0{{ stages.length }}</span>
+    </div>
+    <nav v-if="!immersive" aria-label="여행 설문 단계" class="steps">
       <button
         v-for="([name], index) in stages"
         :key="name"
@@ -390,206 +556,249 @@ async function save() {
         <span v-if="index < unlocked" class="done" aria-label="완료">✓ </span>{{ name }}
       </button>
     </nav>
-    <header class="dialog">
-      <BerryCat :key="step" curious class="guide" />
-      <div class="bubble" aria-live="polite">
-        <h1 ref="heading" tabindex="-1">{{ stages[step][1] }}</h1>
-        <span>{{ stages[step][2] }}</span>
-      </div>
-    </header>
-
-    <p v-if="loading" role="status">여행 조건을 불러오는 중입니다.</p>
-    <p v-else-if="loadError" role="alert">
-      {{ loadError }} <button type="button" @click="load">다시 시도</button>
-    </p>
-    <form v-else novalidate @submit.prevent="advance">
-      <p v-if="notice" class="notice" role="status">
-        {{ notice }} <button type="button" @click="startOver">새로 쓰기</button>
-      </p>
-
-      <div data-step="0" v-show="step === 0">
-        <SurveyQuestion v-model="hasDestination" :question="DECIDED" />
-        <div v-if="hasDestination" class="field">
-          <p v-if="destinationError" role="alert">
-            여행지를 불러오지 못했습니다.
-            <button type="button" @click="loadDestinations">다시 시도</button>
-          </p>
-          <select v-else v-model="form.destination" aria-label="여행지">
-            <option :value="null">여행지를 골라 주세요</option>
-            <optgroup v-for="country in countries" :key="country.name" :label="country.name">
-              <option v-for="city in country.cities" :key="city.id" :value="city.id">
-                {{ city.name }}
-              </option>
-            </optgroup>
-          </select>
-        </div>
-        <p v-if="errorOf('destination')" class="error" role="alert">
-          {{ errorOf('destination') }}
-        </p>
-      </div>
-      <div data-step="1" v-show="step === 1">
-        <SurveyQuestion v-model="form.purpose" :question="PURPOSE" :error="errorOf('purpose')" />
-        <SurveyQuestion
-          :question="extraPurpose"
-          :model-value="preferences.extra_purposes"
-          :error="preferenceErrorOf('extra_purposes')"
-          @update:model-value="setPreference('extra_purposes', $event)"
-        />
-      </div>
-      <div data-step="2" v-show="step === 2">
-        <fieldset class="question">
-          <legend>언제 출발하고 돌아오나요? (필수)</legend>
-          <div class="dates">
-            <input v-model="form.start_date" type="date" aria-label="시작일" />
-            <input v-model="form.end_date" type="date" aria-label="종료일" :min="form.start_date" />
-          </div>
-          <p v-if="errorOf('start_date')" class="error" role="alert">
-            {{ errorOf('start_date') }}
-          </p>
-          <p v-if="errorOf('end_date')" class="error" role="alert">{{ errorOf('end_date') }}</p>
-        </fieldset>
-
-        <label class="field">
-          <b>몇 명이 여행하나요? (필수)</b>
-          <input
-            v-model.number="form.people"
-            type="number"
-            min="1"
-            placeholder="나를 포함한 인원"
-          />
-        </label>
-        <p v-if="errorOf('people')" class="error" role="alert">{{ errorOf('people') }}</p>
-      </div>
-
-      <div data-step="3" v-show="step === 3">
-        <label class="field">
-          <b>전체 인원의 여행 예산은 얼마인가요?</b>
-          <input
-            v-model.number="form.budget"
-            type="number"
-            min="0"
-            placeholder="원. 정하지 않았으면 비워 두세요"
-          />
-          <span class="sub">
-            숙소, 식사, 현지 교통비를 더한 금액입니다. 항공권과 기차표 값은 빼고 적어 주세요.
+    <div
+      :class="{ 'journey-board': immersive, walking }"
+      :aria-label="immersive ? `여행 설문 ${step + 1}단계` : undefined"
+    >
+      <div v-if="immersive" class="journey-road" aria-hidden="true"></div>
+      <header class="dialog">
+        <div class="bubble" aria-live="polite">
+          <span v-if="immersive && journeyStarted" class="stage-label">
+            STAGE 0{{ step + 1 }}
           </span>
-        </label>
-        <p v-if="errorOf('budget')" class="error" role="alert">{{ errorOf('budget') }}</p>
+          <h1 id="trip-survey-heading" ref="heading" tabindex="-1">
+            {{ journeyStarted ? stages[step][1] : '안녕, 난 베리야! 나를 따라와!' }}
+          </h1>
+          <span>
+            {{ journeyStarted ? stages[step][2] : '베리가 길을 따라 내려오면 여행 설문이 시작돼.' }}
+          </span>
+        </div>
+        <BerryCat :walking="walking" class="guide" />
+      </header>
 
-        <SurveyQuestion
-          v-model="form.transport"
-          :question="TRANSPORT"
-          :error="errorOf('transport')"
-        />
-        <p v-if="form.transport === '렌터카' && profile && !profile.has_license" class="sub">
-          프로필에 운전면허가 없어서 교통 점수가 0점이 됩니다.
+      <p v-if="journeyStarted && loading" role="status">여행 조건을 불러오는 중입니다.</p>
+      <p v-else-if="journeyStarted && loadError" role="alert">
+        {{ loadError }} <button type="button" @click="load">다시 시도</button>
+      </p>
+      <form v-else-if="journeyStarted" novalidate @submit.prevent="advance">
+        <p v-if="notice" class="notice" role="status">
+          {{ notice }} <button type="button" @click="startOver">새로 쓰기</button>
         </p>
 
-        <SurveyQuestion
-          v-for="question in NEEDS"
-          :key="question.key"
-          v-model="form[question.key]"
-          :question="question"
-          :error="errorOf(question.key)"
-        />
-      </div>
-      <div data-step="4" v-show="step === 4">
-        <section class="box">
-          <h2>가고 싶은 관광지가 있나요?</h2>
-          <AttractionPicker v-model="wanted" :destination="destination" />
-          <p v-if="guessedCity" class="sub">
-            고른 관광지가 모두 {{ guessedCity }}에 있어서 여행지를 {{ guessedCity }}(으)로 정합니다.
-          </p>
-          <p v-if="errorOf('wanted_attractions')" class="error" role="alert">
-            {{ errorOf('wanted_attractions') }}
-          </p>
-        </section>
-
-        <section class="box">
-          <SurveyQuestion
-            :question="LODGING_STATUS"
-            :model-value="preferences.lodging_status"
-            :error="preferenceErrorOf('lodging_status')"
-            @update:model-value="setPreference('lodging_status', $event)"
-          />
-          <template v-if="isLodged">
-            <p class="sub">
-              숙소를 적으면 일정의 거점으로 씁니다. 나만 볼 수 있고, 비워 두어도 됩니다.
+        <div data-step="0" v-show="step === 0">
+          <SurveyQuestion v-model="hasDestination" :question="DECIDED" required />
+          <div v-if="hasDestination" class="field">
+            <p v-if="destinationError" role="alert">
+              여행지를 불러오지 못했습니다.
+              <button type="button" @click="loadDestinations">다시 시도</button>
             </p>
+            <select v-else v-model="form.destination" aria-label="여행지">
+              <option :value="null">여행지를 골라 주세요</option>
+              <optgroup v-for="country in countries" :key="country.name" :label="country.name">
+                <option v-for="city in country.cities" :key="city.id" :value="city.id">
+                  {{ city.name }}
+                </option>
+              </optgroup>
+            </select>
+          </div>
+          <p v-if="errorOf('destination')" class="error" role="alert">
+            {{ errorOf('destination') }}
+          </p>
+        </div>
+        <div data-step="1" v-show="step === 1">
+          <SurveyQuestion
+            v-model="form.purpose"
+            :question="PURPOSE"
+            :error="errorOf('purpose')"
+            required
+          />
+          <SurveyQuestion
+            :question="extraPurpose"
+            :model-value="preferences.extra_purposes"
+            :error="preferenceErrorOf('extra_purposes')"
+            @update:model-value="setPreference('extra_purposes', $event)"
+          />
+        </div>
+        <div data-step="2" v-show="step === 2">
+          <fieldset class="question">
+            <legend>언제 출발하고 돌아오나요? <span class="required-mark">(필수)</span></legend>
             <div class="dates">
+              <input v-model="form.start_date" type="date" aria-label="시작일" />
               <input
-                v-model="anchor.name"
-                maxlength="200"
-                placeholder="숙소 이름"
-                aria-label="숙소 이름"
-              />
-              <input
-                v-model="anchor.address"
-                maxlength="200"
-                placeholder="도시를 포함한 주소"
-                aria-label="숙소 주소"
+                v-model="form.end_date"
+                type="date"
+                aria-label="종료일"
+                :min="form.start_date"
               />
             </div>
-            <p v-if="preferenceErrorOf('lodging_anchor')" class="error" role="alert">
-              {{ preferenceErrorOf('lodging_anchor') }}
+            <p v-if="errorOf('start_date')" class="error" role="alert">
+              {{ errorOf('start_date') }}
             </p>
-          </template>
-        </section>
-      </div>
-      <div data-step="5" v-show="step === 5">
-        <h2>더 자세한 조건 <span class="sub">답하지 않아도 됩니다</span></h2>
-        <details
-          v-for="card in CARDS"
-          :key="card.title"
-          class="box"
-          :open="openCards[card.title]"
-          @toggle="openCards[card.title] = $event.target.open"
-        >
-          <summary>
-            {{ card.title }}
-            <span v-if="answeredIn(card)" class="sub">{{ answeredIn(card) }}개 답함</span>
-            <span v-else-if="card.lodging && isLodged" class="sub">
-              숙소를 정해서 접어 두었습니다
-            </span>
-          </summary>
-          <p v-if="card.help" class="sub">{{ card.help }}</p>
-          <SurveyQuestion
-            v-for="question in card.questions"
-            :key="question.key"
-            :question="question"
-            :model-value="preferences[question.key]"
-            :error="preferenceErrorOf(question.key)"
-            @update:model-value="setPreference(question.key, $event)"
-          />
-          <button type="button" @click="skip(card)">건너뛰기</button>
-        </details>
+            <p v-if="errorOf('end_date')" class="error" role="alert">{{ errorOf('end_date') }}</p>
+          </fieldset>
 
-        <p v-if="profile" class="box">
-          프로필에서 불러온 정보: 면허 {{ profile.has_license ? '있음' : '없음' }} · 흡연
-          {{ profile.smokes ? '함' : '안 함' }} · 음주 {{ profile.drinks ? '함' : '안 함' }}
-          <RouterLink :to="{ name: 'profile' }">수정</RouterLink>
-        </p>
-      </div>
-      <p v-if="errorOf('save')" class="error" role="alert">{{ errorOf('save') }}</p>
-      <div class="actions">
-        <button v-if="step" type="button" :disabled="saving" @click="moveTo(step - 1)">
-          ← 이전
-        </button>
-        <button v-if="!tripId" type="button" @click="saveDraftNow">임시 저장</button>
-        <button
-          v-if="step >= required.length && step < last"
-          class="skip-step"
-          type="button"
-          :disabled="saving"
-          @click="advance"
-        >
-          건너뛰기
-        </button>
-        <button class="primary" :disabled="saving">
-          {{ step === last ? submitText : '다음 →' }}
-        </button>
-      </div>
-    </form>
+          <label class="field">
+            <b>몇 명이 여행하나요? <span class="required-mark">(필수)</span></b>
+            <input
+              v-model.number="form.people"
+              type="number"
+              min="1"
+              placeholder="나를 포함한 인원"
+            />
+          </label>
+          <p v-if="errorOf('people')" class="error" role="alert">{{ errorOf('people') }}</p>
+        </div>
+
+        <div data-step="3" v-show="step === 3">
+          <label class="field">
+            <b>전체 인원의 여행 예산은 얼마인가요?</b>
+            <input
+              v-model.number="form.budget"
+              type="number"
+              min="0"
+              placeholder="원. 정하지 않았으면 비워 두세요"
+            />
+            <span class="sub">
+              숙소, 식사, 현지 교통비를 더한 금액입니다. 항공권과 기차표 값은 빼고 적어 주세요.
+            </span>
+          </label>
+          <p v-if="errorOf('budget')" class="error" role="alert">{{ errorOf('budget') }}</p>
+
+          <SurveyQuestion
+            v-model="form.transport"
+            :question="TRANSPORT"
+            :error="errorOf('transport')"
+          />
+          <p v-if="form.transport === '렌터카' && profile && !profile.has_license" class="sub">
+            프로필에 운전면허가 없어서 교통 점수가 0점이 됩니다.
+          </p>
+
+          <SurveyQuestion
+            v-for="question in NEEDS"
+            :key="question.key"
+            v-model="form[question.key]"
+            :question="question"
+            :error="errorOf(question.key)"
+          />
+        </div>
+        <div data-step="4" v-show="step === 4">
+          <section class="box">
+            <h2>가고 싶은 관광지가 있나요?</h2>
+            <AttractionPicker v-model="wanted" :destination="destination" />
+            <p v-if="guessedCity" class="sub">
+              고른 관광지가 모두 {{ guessedCity }}에 있어서 여행지를 {{ guessedCity }}(으)로
+              정합니다.
+            </p>
+            <p v-if="errorOf('wanted_attractions')" class="error" role="alert">
+              {{ errorOf('wanted_attractions') }}
+            </p>
+          </section>
+
+          <section class="box">
+            <SurveyQuestion
+              :question="LODGING_STATUS"
+              :model-value="preferences.lodging_status"
+              :error="preferenceErrorOf('lodging_status')"
+              @update:model-value="setPreference('lodging_status', $event)"
+            />
+            <template v-if="isLodged">
+              <p class="sub">
+                숙소를 적으면 일정의 거점으로 씁니다. 나만 볼 수 있고, 비워 두어도 됩니다.
+              </p>
+              <div class="dates">
+                <input
+                  v-model="anchor.name"
+                  maxlength="200"
+                  placeholder="숙소 이름"
+                  aria-label="숙소 이름"
+                />
+                <input
+                  v-model="anchor.address"
+                  maxlength="200"
+                  placeholder="도시를 포함한 주소"
+                  aria-label="숙소 주소"
+                />
+              </div>
+              <p v-if="preferenceErrorOf('lodging_anchor')" class="error" role="alert">
+                {{ preferenceErrorOf('lodging_anchor') }}
+              </p>
+            </template>
+          </section>
+        </div>
+        <div data-step="5" v-show="step === 5">
+          <h2>더 자세한 조건 <span class="sub">답하지 않아도 됩니다</span></h2>
+          <details
+            v-for="card in CARDS"
+            :key="card.title"
+            class="box"
+            :open="openCards[card.title]"
+            @toggle="openCards[card.title] = $event.target.open"
+          >
+            <summary>
+              {{ card.title }}
+              <span v-if="answeredIn(card)" class="sub">{{ answeredIn(card) }}개 답함</span>
+              <span v-else-if="card.lodging && isLodged" class="sub">
+                숙소를 정해서 접어 두었습니다
+              </span>
+            </summary>
+            <p v-if="card.help" class="sub">{{ card.help }}</p>
+            <SurveyQuestion
+              v-for="question in card.questions"
+              :key="question.key"
+              :question="question"
+              :model-value="preferences[question.key]"
+              :error="preferenceErrorOf(question.key)"
+              @update:model-value="setPreference(question.key, $event)"
+            />
+            <button type="button" @click="skip(card)">건너뛰기</button>
+          </details>
+
+          <p v-if="profile" class="box">
+            프로필에서 불러온 정보: 면허 {{ profile.has_license ? '있음' : '없음' }} · 흡연
+            {{ profile.smokes ? '함' : '안 함' }} · 음주 {{ profile.drinks ? '함' : '안 함' }}
+            <RouterLink :to="{ name: 'profile' }">수정</RouterLink>
+          </p>
+        </div>
+        <p v-if="errorOf('save')" class="error" role="alert">{{ errorOf('save') }}</p>
+        <div class="actions">
+          <button v-if="step" type="button" :disabled="saving || walking" @click="moveTo(step - 1)">
+            ← 이전
+          </button>
+          <button v-if="!tripId" type="button" @click="saveDraftNow">임시 저장</button>
+          <button
+            v-if="step >= required.length && step < last"
+            class="skip-step"
+            type="button"
+            :disabled="saving || walking"
+            @click="advance"
+          >
+            건너뛰기
+          </button>
+          <button class="primary" :disabled="saving || walking">
+            {{ step === last ? submitText : '다음 →' }}
+          </button>
+        </div>
+      </form>
+    </div>
+    <nav v-if="immersive && journeyStarted" aria-label="여행 설문 단계" class="steps">
+      <button
+        v-for="([name], index) in stages"
+        :key="name"
+        type="button"
+        :aria-current="step === index ? 'step' : undefined"
+        :disabled="
+          saving ||
+          walking ||
+          loading ||
+          !!loadError ||
+          index > Math.min(unlocked, step + 1) ||
+          index < step - 1
+        "
+        @click="moveTo(index)"
+      >
+        <span v-if="index < unlocked" class="done" aria-label="완료">✓ </span>{{ name }}
+      </button>
+    </nav>
   </section>
 </template>
 <style scoped>
@@ -752,5 +961,579 @@ form {
 .actions button:hover {
   background: #f4c65d;
   color: #244c3d;
+}
+.conversation.immersive {
+  --trip-blue: #1d263c;
+  --trip-line: #314461;
+  --journey-top-padding: 20px;
+  --journey-dialog-padding: 28px;
+  --journey-step-distance: clamp(12px, 3dvh, 30px);
+  font-family: Galmuri11, 'Noto Sans KR', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  position: relative;
+  width: min(1080px, 100%);
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 4vw, 52px) 48px;
+  color: #1d263c;
+  background: transparent;
+  scroll-margin-top: 0;
+  overflow-anchor: none;
+}
+.conversation.immersive .journey-backdrop {
+  position: sticky;
+  flex: none;
+  z-index: -1;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
+  margin-top: calc(-1 * var(--journey-top-padding));
+  margin-left: calc(50% - 50vw);
+  margin-bottom: calc(-100dvh + var(--journey-top-padding));
+  overflow: hidden;
+  background: #9fd9ed;
+  pointer-events: none;
+}
+.conversation.immersive .journey-background-photo,
+.conversation.immersive :deep(.journey-fallback-scene) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.conversation.immersive .journey-backdrop-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #1d263c88, #1d263c25 38%, #1d263c55);
+}
+.conversation.immersive .top {
+  order: 0;
+  flex: none;
+  min-height: 42px;
+  color: #fff7df;
+  font: 700 13px/1.2 monospace;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px #1d263c;
+}
+.conversation.immersive .top span {
+  font: inherit;
+}
+.conversation.immersive .home-button {
+  border: 2px solid #fff1d8;
+  border-radius: 0;
+  padding: 9px 13px;
+  color: white;
+  background: #1d263c;
+  font: inherit;
+  text-shadow: none;
+  cursor: pointer;
+}
+.conversation.immersive .steps {
+  order: 2;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 22px;
+}
+.conversation.immersive .steps button {
+  border: 0;
+  border-bottom: 4px solid #ffffff75;
+  padding: 9px 4px;
+  color: #f7f1d6;
+  font: 700 12px/1.2 monospace;
+  text-shadow: 1px 1px #1d263c;
+}
+.conversation.immersive .steps button:has(.done) {
+  border-color: #f6c94d;
+}
+.conversation.immersive .steps button[aria-current] {
+  border: 3px solid #1d263c;
+  border-bottom-width: 5px;
+  color: #1d263c;
+  background: #fff2d8;
+  text-shadow: none;
+}
+.conversation.immersive .steps .done {
+  color: #3e8142;
+}
+.conversation.immersive .journey-board {
+  order: 1;
+  flex: none;
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  min-height: min(590px, calc(100dvh - 105px));
+  margin-top: 5px;
+  overflow: clip;
+  border: 8px double #1d263c;
+  background-color: #1d263c2e;
+  box-shadow: 8px 9px 0 #1d263ccc;
+  transition:
+    background-color 0.35s ease,
+    background-position 0.52s steps(8, end);
+}
+.conversation.immersive .journey-road {
+  position: absolute;
+  z-index: 0;
+  top: -120px;
+  bottom: -120px;
+  left: 50%;
+  width: clamp(82px, 13vw, 130px);
+  transform: translate(calc(-50% + var(--journey-arrival-x)), var(--journey-arrival-y));
+  border-right: 4px solid #6c4a2e;
+  border-left: 4px solid #6c4a2e;
+  background-color: #c4a064;
+  background-image: repeating-linear-gradient(
+    0deg,
+    #8c6239 0 3px,
+    #d8b878 3px 22px,
+    #a77b48 22px 26px,
+    #e2c58b 26px 52px
+  );
+  background-position-y: var(--journey-road-offset);
+  transition:
+    background-position-y 0.52s steps(8, end),
+    transform 0.7s cubic-bezier(0.2, 0.78, 0.2, 1);
+}
+.conversation.immersive .dialog {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(30px, 4dvh, 42px);
+  min-height: 0;
+  padding: calc(var(--journey-dialog-padding) + var(--journey-step) * var(--journey-step-distance))
+    16px 0;
+  background: transparent;
+  transition: padding-top 0.52s steps(8, end);
+}
+.conversation.immersive .guide {
+  position: relative;
+  display: block;
+  z-index: 1;
+  width: min(18vw, 32%);
+  margin: 0;
+  transform: translate(var(--journey-arrival-x), var(--journey-arrival-y));
+  filter: drop-shadow(3px 4px 0 #1d263c88);
+  transition: transform 0.52s steps(8, end);
+}
+.conversation.immersive.walking .guide {
+  transform: translateY(calc(var(--journey-walk-direction) * var(--journey-step-distance)));
+}
+.conversation.immersive.journey-pending .guide {
+  transform: translateY(calc(-1 * var(--journey-opening-offset-y)));
+}
+.conversation.immersive.opening-walk .guide {
+  transform: none;
+}
+.conversation.immersive .bubble {
+  z-index: 2;
+  order: -1;
+  position: relative;
+  flex: none;
+  width: min(540px, 92%);
+  box-sizing: border-box;
+  margin: 0 auto;
+  border: 4px solid #1d263c;
+  border-radius: 999px;
+  padding: 14px clamp(22px, 4vw, 40px) 16px;
+  text-align: center;
+  background: #fff2d8;
+  box-shadow: 5px 6px 0 #1d263c52;
+  transition:
+    transform 0.52s steps(8, end),
+    opacity 0.2s ease;
+}
+.conversation.immersive .bubble:before {
+  content: '';
+  position: absolute;
+  top: calc(100% - 2px);
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 22px;
+  right: auto;
+  border: 0;
+  background: #1d263c;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 40%,
+    78% 40%,
+    78% 70%,
+    60% 70%,
+    60% 100%,
+    40% 100%,
+    40% 70%,
+    22% 70%,
+    22% 40%,
+    0 40%
+  );
+}
+.conversation.immersive .bubble:after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 15px;
+  background: #fff2d8;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 35%,
+    75% 35%,
+    75% 65%,
+    60% 65%,
+    60% 100%,
+    40% 100%,
+    40% 65%,
+    25% 65%,
+    25% 35%,
+    0 35%
+  );
+}
+.conversation.immersive .stage-label {
+  display: block;
+  margin-bottom: 3px;
+  color: #6c5637;
+  font:
+    700 12px/1.2 Galmuri11,
+    monospace;
+  letter-spacing: 0.04em;
+}
+.conversation.immersive .bubble h1 {
+  font-size: clamp(20px, 2.2vw, 24px);
+  line-height: 1.4;
+}
+.conversation.immersive .bubble > span:last-child {
+  color: #334b5d;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.conversation.immersive:not(.journey-started) .bubble,
+.conversation.immersive.walking .bubble {
+  opacity: 0;
+}
+.conversation.immersive form {
+  position: relative;
+  z-index: 1;
+  width: min(780px, 100%);
+  box-sizing: border-box;
+  margin: 16px auto 0;
+  padding: 0 clamp(14px, 5vw, 54px) 28px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  transition: opacity 0.2s ease;
+}
+.conversation.immersive.walking form {
+  opacity: 0;
+  pointer-events: none;
+}
+.conversation.immersive .box,
+.conversation.immersive .notice {
+  border: 4px solid #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  box-shadow: 4px 5px 0 #1d263c66;
+}
+.conversation.immersive form :deep(.question legend),
+.conversation.immersive form :deep(.field > b),
+.conversation.immersive form > [data-step] > h2 {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border: 3px solid #1d263c;
+  background: #fff2d8;
+  box-shadow: 3px 3px 0 #1d263c70;
+  color: #1d263c;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.conversation.immersive form :deep(.required-mark) {
+  color: #a34f0d;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.conversation.immersive form :deep(.box h2),
+.conversation.immersive form :deep(.box summary) {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.conversation.immersive form :deep(.sub) {
+  color: #37485c;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.conversation.immersive form :deep(.field > .sub),
+.conversation.immersive form > [data-step] > p.sub,
+.conversation.immersive form :deep(p[role='alert']) {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  background: #fff2d8;
+  border: 2px solid #1d263c;
+  overflow-wrap: anywhere;
+}
+.conversation.immersive form :deep(.field > .sub) {
+  margin-top: 8px;
+}
+.conversation.immersive form :deep(p[role='alert']) {
+  border-color: #a33c2b;
+  color: #a33c2b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.conversation.immersive form :deep(.chip) {
+  max-width: 100%;
+}
+.conversation.immersive :deep(.chip span) {
+  padding: 12px 18px;
+  border: 3px solid #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  box-shadow: 3px 4px 0 #1d263c70;
+  color: #1d263c;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.conversation.immersive :deep(.chip input:checked + span) {
+  border-color: #1d263c;
+  background: #a8d8f4;
+  color: #1d263c;
+  font-weight: 700;
+  box-shadow: 3px 4px 0 #1d263c70;
+}
+.conversation.immersive :deep(.chip input:checked + span:before) {
+  color: #1d263c;
+}
+.conversation.immersive :is(input:not([type='radio'], [type='checkbox']), select, button) {
+  border: 3px solid #1d263c;
+  border-radius: 0;
+  box-shadow: 3px 4px 0 #1d263c50;
+}
+.conversation.immersive
+  form
+  :deep(:is(input:not([type='radio'], [type='checkbox']), select, button)) {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.conversation.immersive form :deep(input::placeholder) {
+  color: #586678;
+  opacity: 1;
+}
+.conversation.immersive button {
+  background: #fff2d8;
+}
+.conversation.immersive button[aria-current] {
+  background: #bde5f4;
+}
+.conversation.immersive .actions {
+  border-color: #1d263c;
+}
+.conversation.immersive .actions button {
+  min-height: 46px;
+}
+.conversation.immersive .actions .primary {
+  background: #e8b933;
+  color: #1d263c;
+}
+.conversation.immersive.journey-step-0 [data-step='0'],
+.conversation.immersive.journey-step-1 [data-step='1'],
+.conversation.immersive.journey-step-2 [data-step='2'],
+.conversation.immersive.journey-step-3 [data-step='3'],
+.conversation.immersive.journey-step-4 [data-step='4'],
+.conversation.immersive.journey-step-5 [data-step='5'] {
+  animation: quest-step-enter 0.3s steps(4, end);
+}
+@keyframes quest-step-enter {
+  from {
+    opacity: 0.72;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conversation.immersive [data-step],
+  .conversation.immersive .journey-road,
+  .conversation.immersive .dialog,
+  .conversation.immersive .guide,
+  .conversation.immersive .bubble,
+  .conversation.immersive form {
+    animation: none;
+    transition: none;
+  }
+  .conversation.immersive.walking .guide {
+    transform: none;
+  }
+}
+@media (max-width: 700px) {
+  .conversation.immersive {
+    --journey-top-padding: 10px;
+    padding: 10px 12px 28px;
+  }
+  .conversation.immersive .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 14px 0;
+  }
+  .conversation.immersive .steps button {
+    font-size: 11px;
+    padding: 7px 3px;
+  }
+  .conversation.immersive .journey-board {
+    min-height: min(620px, calc(100dvh - 80px));
+  }
+  .conversation.immersive .dialog {
+    --journey-dialog-padding: clamp(16px, 3dvh, 22px);
+    padding-inline: 10px;
+  }
+  .conversation.immersive .guide {
+    width: clamp(112px, 20vh, 145px);
+  }
+  .conversation.immersive .bubble {
+    width: 95%;
+    padding: 12px 22px 14px;
+  }
+  .conversation.immersive form {
+    padding: 0 10px 22px;
+  }
+  .conversation.immersive form :deep(.question legend),
+  .conversation.immersive form :deep(.field > b),
+  .conversation.immersive form > [data-step] > h2 {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    font-size: 16px;
+  }
+  .conversation.immersive form :deep(.box h2),
+  .conversation.immersive form :deep(.box summary) {
+    font-size: 16px;
+  }
+  .conversation.immersive :deep(.chip span) {
+    padding: 10px 13px;
+  }
+  .conversation.immersive .actions {
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+  .conversation.immersive .actions button {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .conversation.immersive {
+    padding-inline: 8px;
+  }
+  .conversation.immersive .top {
+    min-height: 38px;
+    font-size: 11px;
+  }
+  .conversation.immersive .home-button {
+    padding: 7px 9px;
+  }
+  .conversation.immersive .steps {
+    gap: 4px;
+    margin: 12px 0 16px;
+  }
+  .conversation.immersive .steps button {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+  .conversation.immersive .bubble {
+    width: 100%;
+    padding-inline: 18px;
+  }
+  .conversation.immersive .bubble h1 {
+    font-size: clamp(17px, 5vw, 21px);
+  }
+  .conversation.immersive .bubble > span:last-child {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .conversation.immersive :deep([data-step='0'] .chips) {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .conversation.immersive :deep([data-step='0'] .chip) {
+    width: 100%;
+    min-width: 0;
+  }
+  .conversation.immersive :deep([data-step='0'] .chip span) {
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .conversation.immersive .actions button {
+    flex: 1 1 120px;
+  }
+  .conversation.immersive .actions .primary {
+    margin-left: 0;
+  }
+}
+@media (max-height: 520px) {
+  .conversation.immersive {
+    --journey-top-padding: 12px;
+    padding: 12px 16px 22px;
+  }
+  .conversation.immersive .top {
+    min-height: 34px;
+  }
+  .conversation.immersive .home-button {
+    padding: 6px 10px;
+  }
+  .conversation.immersive .journey-board {
+    min-height: min(460px, calc(100dvh - 70px));
+  }
+  .conversation.immersive .dialog {
+    --journey-dialog-padding: 14px;
+    padding-inline: 12px;
+  }
+  .conversation.immersive .guide {
+    width: clamp(96px, 20vh, 132px);
+  }
+  .conversation.immersive .bubble {
+    padding: 10px 18px 12px;
+    border-width: 3px;
+  }
+  .conversation.immersive .bubble h1 {
+    margin-bottom: 4px;
+    font-size: clamp(16px, 3vw, 21px);
+    line-height: 1.2;
+  }
+  .conversation.immersive .bubble > span:last-child {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .conversation.immersive form {
+    margin-top: 12px;
+    padding-bottom: 16px;
+  }
+  .conversation.immersive .steps {
+    margin-block: 10px 14px;
+  }
 }
 </style>

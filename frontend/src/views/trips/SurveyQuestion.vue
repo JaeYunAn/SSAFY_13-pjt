@@ -5,6 +5,7 @@ import { optionsOf } from './survey'
 const props = defineProps({
   question: { type: Object, required: true },
   error: { type: String, default: '' },
+  required: Boolean,
 })
 // 답하지 않았으면 undefined다. 여러 개 고르기의 상관없음은 [], 숫자의 상관없음은 null이다.
 const answer = defineModel({ type: null })
@@ -24,7 +25,7 @@ function setNumber(event) {
 
 <template>
   <fieldset class="question">
-    <legend>{{ question.text }}</legend>
+    <legend>{{ question.text }} <span v-if="required" class="required-mark">(필수)</span></legend>
     <div class="chips">
       <template v-if="question.type === 'one'">
         <label v-for="option in options" :key="option.value" class="chip">

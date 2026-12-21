@@ -4,6 +4,8 @@ import BerryCat from './BerryCat.vue'
 import TravelScene from './TravelScene.vue'
 const tip = ref(-1)
 const reaction = ref('')
+const hero = ref(null)
+const emit = defineEmits(['start-adventure'])
 let last = ''
 let remaining = ['hearts', 'wave', 'curious', 'nap']
 let timer
@@ -23,17 +25,20 @@ const tips = [
   '가고 싶은 도시가 있다면 여행을 시작할 때 직접 골라 봐.',
   '어디로 갈지 고민된다면 아래 공개 코스를 둘러봐!',
 ]
+function startAdventure() {
+  emit('start-adventure', hero.value)
+}
 </script>
 <template>
-  <header class="hero" @keydown.esc="tip = -1">
+  <header ref="hero" class="hero" @keydown.esc="tip = -1">
     <TravelScene class="scene" />
     <div class="copy">
       <div class="label"><span>✦</span> YOUR NEXT ADVENTURE</div>
       <h1>일상을 벗어나,<br />나만의 모험을 시작해<span>.</span></h1>
       <p>베리와 함께 취향에 맞는 여행지를 발견하고,<br />세상에 하나뿐인 여행을 만들어 보세요.</p>
       <div class="actions">
-        <RouterLink to="/trips/new">새로운 모험 시작하기　→</RouterLink
-        ><RouterLink to="/trips">내 여행 이어하기</RouterLink>
+        <button type="button" @click="startAdventure">새로운 모험 시작하기　→</button>
+        <RouterLink to="/trips">내 여행 이어하기</RouterLink>
       </div>
     </div>
     <button class="guide" aria-label="베리와 놀고 다음 여행 팁 보기" @click="pet">
@@ -104,7 +109,7 @@ p {
   margin-top: 34px;
   flex-wrap: wrap;
 }
-.actions a {
+.actions :is(a, button) {
   text-decoration: none;
   border-radius: 14px;
   padding: 16px 23px;
@@ -116,13 +121,19 @@ p {
     background 0.2s;
   box-shadow: 0 4px 0 #12372d;
 }
-.actions a + a {
+.actions button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.actions > a:nth-child(2) {
   background: #fffdf5;
   color: #244c3d;
   box-shadow: 0 3px 0 #b3c8b6;
   border: 1px solid #afc5b5;
 }
-.actions a:hover {
+.actions :is(a, button):hover {
   transform: translateY(-3px);
   background: #f4c65d;
   color: #193c32;
@@ -211,7 +222,7 @@ p {
   h1 {
     font-size: clamp(28px, 7vw, 42px);
   }
-  .actions a {
+  .actions :is(a, button) {
     text-decoration: none;
     padding: 10px;
     font-size: 14px;
