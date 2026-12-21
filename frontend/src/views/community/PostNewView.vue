@@ -1,4 +1,5 @@
 <script setup>
+import './posts.css'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
@@ -57,12 +58,12 @@ function save() {
 }
 </script>
 <template>
-  <section class="board narrow">
+  <section class="board posts narrow">
     <RouterLink :to="back">← 돌아가기</RouterLink>
     <h1>{{ id ? '글 수정' : '글쓰기' }}</h1>
     <p v-if="loading">불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
-    <form v-else-if="form" class="stack" @submit.prevent="save">
+    <form v-else-if="form" class="sheet stack" @submit.prevent="save">
       <label
         >분류<select v-model="form.category" :disabled="!!id" @change="resetTrip">
           <option v-for="c in categories" :key="c">{{ c }}</option>
@@ -100,17 +101,15 @@ function save() {
         </select></label
       >
       <label
-        >제목<input
-          v-model="form.title"
-          required
-          maxlength="100"
-          placeholder="제목을 입력해 주세요"
+        ><span class="row spread"
+          >제목 <small>{{ form.title.length }} / 100</small></span
+        ><input v-model="form.title" required maxlength="100" placeholder="제목을 입력해 주세요"
       /></label>
       <label
         >내용<textarea
           v-model="form.content"
           required
-          rows="10"
+          rows="8"
           placeholder="여행 이야기를 들려주세요."
         />
       </label>

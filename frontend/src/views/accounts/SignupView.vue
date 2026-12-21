@@ -1,4 +1,5 @@
 ﻿<script setup>
+import AccountHeader from './AccountHeader.vue'
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
@@ -70,7 +71,7 @@ async function signup() {
 
 <template>
   <div class="account-form">
-    <h1>회원가입</h1>
+    <AccountHeader title="회원가입" caption="NEW TRAVELER" />
     <form @submit.prevent="signup">
       <fieldset v-if="!created" :disabled="busy">
         <legend>계정 정보</legend>
@@ -87,6 +88,7 @@ async function signup() {
             v-model="account.password"
             type="password"
             autocomplete="new-password"
+            placeholder="8자 이상"
             minlength="8"
             required
         /></label>
@@ -105,6 +107,7 @@ async function signup() {
       </fieldset>
       <fieldset :disabled="busy">
         <legend>민감정보 (선택)</legend>
+        <small>동의하지 않아도 모든 서비스를 이용할 수 있어요.</small>
         <label
           ><input v-model="sensitive.agree" type="checkbox" /> 여행에 참고하기 위한 알레르기·종교
           정보 저장에 동의합니다.</label

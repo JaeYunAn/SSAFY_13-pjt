@@ -1,6 +1,7 @@
 ﻿<script setup>
 import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import BerryWalk from './BerryWalk.vue'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import './trips.css'
@@ -66,16 +67,30 @@ onMounted(() => load(1))
 
 <template>
   <section class="trip-page">
-    <h1>내 여행</h1>
-    <RouterLink :to="{ name: 'trip-new' }">새 여행 만들기</RouterLink>
+    <header>
+      <div>
+        <small>MY TRAVEL LOG</small>
+        <h1>내 여행</h1>
+        <RouterLink :to="{ name: 'trip-new' }">＋ 새 여행 만들기</RouterLink>
+      </div>
+      <BerryWalk class="landscape" />
+    </header>
     <p v-if="loading" role="status">여행을 불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load(requestedPage)">다시 시도</button>
     </p>
-    <p v-else-if="!trips.length">만든 여행이 없습니다.</p>
+    <div v-else-if="!trips.length" class="empty">
+      <h2>첫 여행을 계획해 볼까요?</h2>
+      <p>새 여행을 만들거나 마음에 드는 코스를 가져와 보세요.</p>
+      <RouterLink to="/courses">여행 코스 둘러보기 →</RouterLink>
+    </div>
     <template v-else>
       <ul class="my-trips">
         <li v-for="trip in trips" :key="trip.id" class="box">
+          <div class="dates">
+            <span>{{ trip.start_date }} ~ {{ trip.end_date }}</span
+            ><strong>일정 {{ trip.schedule_count }}개</strong>
+          </div>
           <h2>
             <RouterLink :to="{ name: 'trip-schedule', params: { id: trip.id } }">
               {{ trip.title }}
@@ -87,13 +102,13 @@ onMounted(() => load(1))
                 ? trip.cities.join(' · ')
                 : trip.destination_name || '여행지 미선택'
             }}
-            · {{ trip.start_date }} ~ {{ trip.end_date }} · 일정 {{ trip.schedule_count }}개
           </p>
           <RouterLink
-            v-if="!trip.destination"
-            :to="{ name: 'trip-recommend', params: { id: trip.id } }"
-          >
-            여행지 추천 보기
+            v-if="trip.destination"
+            :to="{ name: 'trip-schedule', params: { id: trip.id } }"
+            >일정 보기 →</RouterLink
+          ><RouterLink v-else :to="{ name: 'trip-recommend', params: { id: trip.id } }">
+            여행지 추천 보기 →
           </RouterLink>
           <div class="course-public">
             <label>
@@ -146,7 +161,9 @@ onMounted(() => load(1))
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 2px dashed var(--edge);
 }
 .course-public label {
   display: inline-flex;
@@ -159,5 +176,120 @@ onMounted(() => load(1))
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #e7f4f4;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 24px 4% 0;
+}
+header > div:first-child {
+  padding-bottom: 24px;
+}
+header small {
+  font: bold 13px monospace;
+  letter-spacing: 0.14em;
+  color: var(--pine);
+}
+.page header a {
+  display: inline-block;
+  background: var(--pine);
+  color: white;
+  border-radius: 12px;
+  text-decoration: none;
+  padding: 10px 18px;
+  font-weight: bold;
+}
+.page header a:hover {
+  background: #33664e;
+}
+.page .trip-page header h1 {
+  margin: 2px 0 12px;
+}
+header .landscape {
+  margin: 0;
+  width: 48%;
+  border-radius: 0;
+  align-self: end;
+}
+.my-trips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+.page .my-trips .box {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  margin: 0;
+  overflow-wrap: anywhere;
+  border-left: 6px solid #88ad91;
+}
+.page .my-trips .box:nth-child(3n + 2) {
+  border-left-color: #edbd61;
+}
+.page .my-trips .box:nth-child(3n) {
+  border-left-color: #90b2ca;
+}
+.dates,
+.course-public {
+  width: 100%;
+  justify-content: space-between;
+}
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #4e675b;
+}
+.dates strong {
+  background: var(--sage);
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.my-trips h2 {
+  margin: 18px 0 0;
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.my-trips h2 a {
+  text-decoration: none;
+}
+.my-trips h2 a:hover {
+  text-decoration: underline;
+}
+.my-trips p {
+  margin-top: 4px;
+}
+.box > a {
+  margin: 14px 0 22px;
+  font-weight: 600;
+}
+.course-public input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.my-trip-pages {
+  justify-content: center;
+}
+.empty {
+  text-align: center;
+  padding: 54px 12px;
+}
+@media (max-width: 560px) {
+  header {
+    display: block;
+  }
+  header .landscape {
+    width: 100%;
+  }
 }
 </style>

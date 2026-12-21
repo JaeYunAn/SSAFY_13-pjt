@@ -2,6 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
+import { loadRecommendations } from './loadRecommendations.js'
+import BerryWalk from './BerryWalk.vue'
+import BerryCat from '@/components/home/BerryCat.vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
 import { stayText } from './stays'
@@ -122,19 +125,17 @@ async function load() {
   status.value = '추천 결과를 불러오는 중입니다.'
   try {
     trip.value = (await client.get(url)).data
-    let { data } = await client.get(`${url}recommendations/`)
-    if (!data.length) {
+    const data = await loadRecommendations(client, `${url}recommendations/`, 2000, () => {
       status.value =
         '여행지 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.'
-      data = (await client.post(`${url}recommendations/`)).data
-    }
-    places.value = data
+    })
+    if (url === `/trips/${route.params.id}/`) places.value = data
   } catch (failure) {
     error.value =
       { 403: '내 여행이 아닙니다.', 404: '여행을 찾을 수 없습니다.' }[failure.response?.status] ??
       '여행지를 추천하지 못했습니다.'
   } finally {
-    status.value = ''
+    if (url === `/trips/${route.params.id}/`) status.value = ''
   }
 }
 
@@ -178,10 +179,34 @@ watch(
 </script>
 
 <template>
-  <section class="trip-page">
-    <h1>나에게 맞는 여행지 Top {{ TOP_COUNT }}</h1>
+  <section class="trip-page discovery">
+    <header class="intro">
+      <div>
+        <span class="eyebrow">✦　YOUR NEXT ADVENTURE</span>
+        <h1>
+          나에게 맞는 여행지
+          <em v-if="!status && !error && shown.length">Top {{ shown.length }}</em>
+        </h1>
+        <div v-if="trip && !status && !error" class="summary">
+          <span
+            >{{ trip.start_date.replaceAll('-', '.') }} –
+            {{ trip.end_date.replaceAll('-', '.') }}</span
+          >
+          <span>{{ trip.people }}명</span
+          ><span v-if="trip.purpose !== ANY">{{ trip.purpose }}</span>
+          <RouterLink :to="editRoute">조건 수정</RouterLink>
+        </div>
+      </div>
+      <aside v-if="!error && !status && places.length">
+        <p>추천 점수와 예상 경비를<br />함께 비교해 보세요.</p>
+        <BerryCat curious class="berry" />
+      </aside>
+    </header>
 
-    <p v-if="status" class="notice" role="status">{{ status }}</p>
+    <div v-if="status" class="waiting" role="status">
+      <BerryWalk />
+      <p>{{ status }}</p>
+    </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load">다시 시도</button>
     </p>
@@ -202,8 +227,13 @@ watch(
       <p v-if="chooseError" class="error" role="alert">{{ chooseError }}</p>
 
       <ol class="results">
-        <li v-for="place in shown" :key="place.destination" class="result">
-          <span class="rank" :aria-label="place.rank + '위'">{{ place.rank }}</span>
+        <li
+          v-for="place in shown"
+          :key="place.destination"
+          class="result"
+          :class="{ first: place.rank === 1 }"
+        >
+          <span class="rank" :aria-label="place.rank + '위'">{{ place.rank }}위</span>
           <PlacePhoto
             class="result-photo"
             :place="{ name: place.name, image_url: place.image_url, source: 'Wikidata' }"
@@ -212,7 +242,24 @@ watch(
             <h2>
               {{ place.name }} <span class="sub">{{ regions.of(place.country_code) }}</span>
             </h2>
-            <p>{{ place.ai_reason }}</p>
+            <p v-if="place.ai_reason" class="reason">{{ place.ai_reason }}</p>
+            <div class="facts">
+              <div>
+                <span>예상 현지 경비</span
+                ><b>{{
+                  place.expected_cost === null
+                    ? '확인 필요'
+                    : place.expected_cost.toLocaleString('ko-KR') + '원'
+                }}</b>
+              </div>
+              <div>
+                <span>여행하기 좋은 달</span><b>{{ monthText(place.best_months) }}</b>
+              </div>
+            </div>
+            <p v-if="place.alert_level > 0" class="warning">
+              여행경보 · {{ ALERTS[place.alert_level] }}
+            </p>
+
             <p v-if="place.companions?.length" class="sub">
               {{ movesLodging ? '함께 다니기 좋은 도시' : '근교 당일치기로 가기 좋은 도시' }}:
               {{ companionText(place) }}
@@ -238,16 +285,7 @@ watch(
                   <dt>{{ item.name }}</dt>
                   <dd>{{ scoreText(place, item) }}</dd>
                 </template>
-                <dt>예상 현지 경비</dt>
-                <dd>
-                  {{
-                    place.expected_cost === null
-                      ? '확인 필요'
-                      : `${place.expected_cost.toLocaleString()}원`
-                  }}
-                </dd>
-                <dt>여행하기 좋은 달</dt>
-                <dd>{{ monthText(place.best_months) }}</dd>
+
                 <dt>여행경보</dt>
                 <dd>{{ ALERTS[place.alert_level] ?? '확인 필요' }}</dd>
                 <dt>관광지 특징</dt>
@@ -260,19 +298,22 @@ watch(
             </details>
           </div>
           <div class="result-score">
+            <span>추천 점수</span>
             <p>
               <b>{{ place.score }}점</b> / 100점
             </p>
-            <div class="bar"><div :style="{ width: place.score + '%' }"></div></div>
+            <div class="bar" aria-hidden="true">
+              <div :style="{ width: place.score + '%' }"></div>
+            </div>
+            <button
+              type="button"
+              class="primary"
+              :disabled="choosing !== null"
+              @click="choose(place)"
+            >
+              {{ choosing === place.destination ? '저장하는 중' : '여행지 선택 →' }}
+            </button>
           </div>
-          <button
-            type="button"
-            class="primary"
-            :disabled="choosing !== null"
-            @click="choose(place)"
-          >
-            {{ choosing === place.destination ? '저장하는 중' : '선택' }}
-          </button>
         </li>
       </ol>
 
@@ -320,6 +361,7 @@ watch(
     </template>
   </section>
 </template>
+<style scoped src="./recommendation.css"></style>
 
 <style scoped>
 .stay-plan {

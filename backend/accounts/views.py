@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.exceptions import AuthenticationFailed
@@ -107,3 +108,24 @@ class SensitiveInfoView(APIView):
     def delete(self, request):
         SensitiveInfo.objects.filter(user=request.user).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AchievementView(APIView):
+    """내가 보유한 기록으로 여행 업적을 계산한다."""
+
+    def get(self, request):
+        user = request.user
+        posts = user.posts.aggregate(
+            posts=Count('id'), reviews=Count('id', filter=Q(category='후기'))
+        )
+        # 브라우저의 준비물 기록과 대조할 최소한의 여행 조건만 내려준다.
+        trips = user.trips.values(
+            'id', 'start_date', 'end_date', 'transport', 'purpose', 'is_public',
+            country_code=F('destination__country_code'),
+        ).annotate(schedule_count=Count('schedules'))
+        return Response({
+            **posts,
+            'user_id': user.id,
+            'likes': user.attraction_likes.count(),
+            'trips': list(trips),
+        })
