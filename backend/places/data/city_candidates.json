@@ -1,0 +1,573 @@
+{
+  "source": "Wikidata (CC0), 영어 위키보이지 문서가 있는 마을·도시",
+  "rules": {
+    "min_sights": 8,
+    "top": 20,
+    "radius_km": 20,
+    "merge_km": 20
+  },
+  "checked": {
+    "AE": {
+      "cities": 4,
+      "checked_on": "2026-12-21"
+    },
+    "AT": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "AU": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "CA": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "CH": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "CN": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "CZ": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "DE": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "ES": {
+      "cities": 20,
+      "checked_on": "2026-12-21"
+    },
+    "FR": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "GB": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "GR": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "HK": {
+      "cities": 0,
+      "checked_on": "2026-12-21"
+    },
+    "HU": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "ID": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "IT": {
+      "cities": 20,
+      "checked_on": "2026-12-21"
+    },
+    "JP": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "KH": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "KR": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "MO": {
+      "cities": 0,
+      "checked_on": "2026-12-21"
+    },
+    "MY": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "NL": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "NZ": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "PH": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "PT": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "SG": {
+      "cities": 0,
+      "checked_on": "2026-12-21"
+    },
+    "TH": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "TR": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "TW": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "US": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    },
+    "VN": {
+      "cities": 12,
+      "checked_on": "2026-12-21"
+    }
+  },
+  "countries": {
+    "AE": [],
+    "AT": [
+      {
+        "name": "잘츠부르크",
+        "wikidata_id": "Q34713",
+        "sights": 8,
+        "links": 161,
+        "latitude": 47.8,
+        "longitude": 13.045,
+        "cities_py": "('잘츠부르크', 'AT', 'Q34713', 20),"
+      }
+    ],
+    "AU": [],
+    "CA": [],
+    "CH": [
+      {
+        "name": "루체른",
+        "wikidata_id": "Q4191",
+        "sights": 12,
+        "links": 122,
+        "latitude": 47.0523,
+        "longitude": 8.3059,
+        "cities_py": "('루체른', 'CH', 'Q4191', 20),"
+      }
+    ],
+    "CN": [
+      {
+        "name": "난징시",
+        "wikidata_id": "Q16666",
+        "sights": 11,
+        "links": 144,
+        "latitude": 32.060833,
+        "longitude": 118.778889,
+        "cities_py": "('난징시', 'CN', 'Q16666', 20),"
+      },
+      {
+        "name": "항저우시",
+        "wikidata_id": "Q4970",
+        "sights": 8,
+        "links": 132,
+        "latitude": 30.25,
+        "longitude": 120.1675,
+        "cities_py": "('항저우시', 'CN', 'Q4970', 20),"
+      }
+    ],
+    "CZ": [
+      {
+        "name": "브르노",
+        "wikidata_id": "Q14960",
+        "sights": 9,
+        "links": 147,
+        "latitude": 49.195278,
+        "longitude": 16.608333,
+        "cities_py": "('브르노', 'CZ', 'Q14960', 20),"
+      }
+    ],
+    "DE": [
+      {
+        "name": "프랑크푸르트암마인",
+        "wikidata_id": "Q1794",
+        "sights": 10,
+        "links": 211,
+        "latitude": 50.110556,
+        "longitude": 8.682222,
+        "cities_py": "('프랑크푸르트암마인', 'DE', 'Q1794', 20),"
+      },
+      {
+        "name": "드레스덴",
+        "wikidata_id": "Q1731",
+        "sights": 10,
+        "links": 184,
+        "latitude": 51.049329,
+        "longitude": 13.738144,
+        "cities_py": "('드레스덴', 'DE', 'Q1731', 20),"
+      }
+    ],
+    "ES": [
+      {
+        "name": "세비야",
+        "wikidata_id": "Q8717",
+        "sights": 9,
+        "links": 180,
+        "latitude": 37.388611,
+        "longitude": -5.995,
+        "cities_py": "('세비야', 'ES', 'Q8717', 20),"
+      }
+    ],
+    "FR": [
+      {
+        "name": "니스",
+        "wikidata_id": "Q33959",
+        "sights": 9,
+        "links": 175,
+        "latitude": 43.701944,
+        "longitude": 7.268333,
+        "cities_py": "('니스', 'FR', 'Q33959', 20),"
+      }
+    ],
+    "GB": [
+      {
+        "name": "에든버러",
+        "wikidata_id": "Q23436",
+        "sights": 8,
+        "links": 192,
+        "latitude": 55.953333,
+        "longitude": -3.189167,
+        "cities_py": "('에든버러', 'GB', 'Q23436', 20),"
+      },
+      {
+        "name": "리버풀",
+        "wikidata_id": "Q24826",
+        "sights": 8,
+        "links": 184,
+        "latitude": 53.407222,
+        "longitude": -2.991667,
+        "cities_py": "('리버풀', 'GB', 'Q24826', 20),"
+      }
+    ],
+    "GR": [],
+    "HK": [],
+    "HU": [],
+    "ID": [
+      {
+        "name": "자카르타",
+        "wikidata_id": "Q3630",
+        "sights": 10,
+        "links": 252,
+        "latitude": -6.175278,
+        "longitude": 106.826944,
+        "cities_py": "('자카르타', 'ID', 'Q3630', 20),"
+      }
+    ],
+    "IT": [
+      {
+        "name": "밀라노",
+        "wikidata_id": "Q490",
+        "sights": 26,
+        "links": 226,
+        "latitude": 45.466944,
+        "longitude": 9.19,
+        "cities_py": "('밀라노', 'IT', 'Q490', 20),"
+      },
+      {
+        "name": "나폴리",
+        "wikidata_id": "Q2634",
+        "sights": 16,
+        "links": 207,
+        "latitude": 40.835833,
+        "longitude": 14.248611,
+        "cities_py": "('나폴리', 'IT', 'Q2634', 20),"
+      },
+      {
+        "name": "베로나",
+        "wikidata_id": "Q2028",
+        "sights": 10,
+        "links": 142,
+        "latitude": 45.438611,
+        "longitude": 10.992778,
+        "cities_py": "('베로나', 'IT', 'Q2028', 20),"
+      },
+      {
+        "name": "시에나",
+        "wikidata_id": "Q2751",
+        "sights": 9,
+        "links": 130,
+        "latitude": 43.318333,
+        "longitude": 11.331389,
+        "cities_py": "('시에나', 'IT', 'Q2751', 20),"
+      },
+      {
+        "name": "페루자",
+        "wikidata_id": "Q3437",
+        "sights": 8,
+        "links": 129,
+        "latitude": 43.111918,
+        "longitude": 12.388548,
+        "cities_py": "('페루자', 'IT', 'Q3437', 20),"
+      }
+    ],
+    "JP": [
+      {
+        "name": "요코하마",
+        "wikidata_id": "Q38283",
+        "sights": 38,
+        "links": 170,
+        "latitude": 35.450333,
+        "longitude": 139.634222,
+        "cities_py": "('요코하마', 'JP', 'Q38283', 20),"
+      },
+      {
+        "name": "기타큐슈",
+        "wikidata_id": "Q188806",
+        "sights": 12,
+        "links": 92,
+        "latitude": 33.85181,
+        "longitude": 130.84659,
+        "cities_py": "('기타큐슈', 'JP', 'Q188806', 20),"
+      },
+      {
+        "name": "지바",
+        "wikidata_id": "Q170616",
+        "sights": 10,
+        "links": 94,
+        "latitude": 35.607278,
+        "longitude": 140.106361,
+        "cities_py": "('지바', 'JP', 'Q170616', 20),"
+      },
+      {
+        "name": "하마마쓰",
+        "wikidata_id": "Q185125",
+        "sights": 8,
+        "links": 87,
+        "latitude": 34.710889,
+        "longitude": 137.726194,
+        "cities_py": "('하마마쓰', 'JP', 'Q185125', 20),"
+      }
+    ],
+    "KH": [],
+    "KR": [
+      {
+        "name": "이천시",
+        "wikidata_id": "Q42136",
+        "sights": 78,
+        "links": 41,
+        "latitude": 37.279167,
+        "longitude": 127.4425,
+        "cities_py": "('이천시', 'KR', 'Q42136', 20),"
+      },
+      {
+        "name": "청주시",
+        "wikidata_id": "Q42147",
+        "sights": 76,
+        "links": 51,
+        "latitude": 36.637222,
+        "longitude": 127.489722,
+        "cities_py": "('청주시', 'KR', 'Q42147', 20),"
+      },
+      {
+        "name": "김천시",
+        "wikidata_id": "Q42078",
+        "sights": 68,
+        "links": 41,
+        "latitude": 36.119167,
+        "longitude": 128.115278,
+        "cities_py": "('김천시', 'KR', 'Q42078', 20),"
+      },
+      {
+        "name": "원주시",
+        "wikidata_id": "Q42131",
+        "sights": 63,
+        "links": 46,
+        "latitude": 37.321111,
+        "longitude": 127.921389,
+        "cities_py": "('원주시', 'KR', 'Q42131', 20),"
+      },
+      {
+        "name": "창원시",
+        "wikidata_id": "Q243327",
+        "sights": 47,
+        "links": 64,
+        "latitude": 35.228056,
+        "longitude": 128.681111,
+        "cities_py": "('창원시', 'KR', 'Q243327', 20),"
+      },
+      {
+        "name": "안성시",
+        "wikidata_id": "Q42119",
+        "sights": 46,
+        "links": 47,
+        "latitude": 37.007778,
+        "longitude": 127.279722,
+        "cities_py": "('안성시', 'KR', 'Q42119', 20),"
+      },
+      {
+        "name": "구미시",
+        "wikidata_id": "Q42073",
+        "sights": 43,
+        "links": 45,
+        "latitude": 36.21,
+        "longitude": 128.354444,
+        "cities_py": "('구미시', 'KR', 'Q42073', 20),"
+      },
+      {
+        "name": "익산시",
+        "wikidata_id": "Q42137",
+        "sights": 24,
+        "links": 41,
+        "latitude": 35.943889,
+        "longitude": 126.954444,
+        "cities_py": "('익산시', 'KR', 'Q42137', 20),"
+      },
+      {
+        "name": "광주시",
+        "wikidata_id": "Q42069",
+        "sights": 19,
+        "links": 42,
+        "latitude": 37.409167,
+        "longitude": 127.259167,
+        "cities_py": "('광주시', 'KR', 'Q42069', 20),"
+      },
+      {
+        "name": "화성시",
+        "wikidata_id": "Q42160",
+        "sights": 14,
+        "links": 49,
+        "latitude": 37.2,
+        "longitude": 126.766667,
+        "cities_py": "('화성시', 'KR', 'Q42160', 20),"
+      },
+      {
+        "name": "의정부시",
+        "wikidata_id": "Q42135",
+        "sights": 12,
+        "links": 42,
+        "latitude": 37.748611,
+        "longitude": 127.038889,
+        "cities_py": "('의정부시', 'KR', 'Q42135', 20),"
+      },
+      {
+        "name": "충주시",
+        "wikidata_id": "Q31094",
+        "sights": 9,
+        "links": 45,
+        "latitude": 37.017778,
+        "longitude": 127.877222,
+        "cities_py": "('충주시', 'KR', 'Q31094', 20),"
+      }
+    ],
+    "MO": [],
+    "MY": [
+      {
+        "name": "믈라카",
+        "wikidata_id": "Q61089",
+        "sights": 15,
+        "links": 86,
+        "latitude": 2.188889,
+        "longitude": 102.251111,
+        "cities_py": "('믈라카', 'MY', 'Q61089', 20),"
+      }
+    ],
+    "NL": [
+      {
+        "name": "헤이그",
+        "wikidata_id": "Q36600",
+        "sights": 8,
+        "links": 184,
+        "latitude": 52.08,
+        "longitude": 4.31,
+        "cities_py": "('헤이그', 'NL', 'Q36600', 20),"
+      }
+    ],
+    "NZ": [],
+    "PH": [],
+    "PT": [
+      {
+        "name": "포르투",
+        "wikidata_id": "Q36433",
+        "sights": 10,
+        "links": 143,
+        "latitude": 41.15,
+        "longitude": -8.610833,
+        "cities_py": "('포르투', 'PT', 'Q36433', 20),"
+      }
+    ],
+    "SG": [],
+    "TH": [],
+    "TR": [
+      {
+        "name": "앙카라",
+        "wikidata_id": "Q3640",
+        "sights": 11,
+        "links": 245,
+        "latitude": 39.93576,
+        "longitude": 32.83869,
+        "cities_py": "('앙카라', 'TR', 'Q3640', 20),"
+      }
+    ],
+    "TW": [],
+    "US": [
+      {
+        "name": "워싱턴 D.C.",
+        "wikidata_id": "Q61",
+        "sights": 44,
+        "links": 299,
+        "latitude": 38.895,
+        "longitude": -77.036667,
+        "cities_py": "('워싱턴 D.C.', 'US', 'Q61', 20),"
+      },
+      {
+        "name": "보스턴",
+        "wikidata_id": "Q100",
+        "sights": 28,
+        "links": 218,
+        "latitude": 42.360278,
+        "longitude": -71.057778,
+        "cities_py": "('보스턴', 'US', 'Q100', 20),"
+      },
+      {
+        "name": "필라델피아",
+        "wikidata_id": "Q1345",
+        "sights": 16,
+        "links": 206,
+        "latitude": 39.952778,
+        "longitude": -75.163611,
+        "cities_py": "('필라델피아', 'US', 'Q1345', 20),"
+      },
+      {
+        "name": "시카고",
+        "wikidata_id": "Q1297",
+        "sights": 15,
+        "links": 280,
+        "latitude": 41.881944,
+        "longitude": -87.627778,
+        "cities_py": "('시카고', 'US', 'Q1297', 20),"
+      },
+      {
+        "name": "시애틀",
+        "wikidata_id": "Q5083",
+        "sights": 12,
+        "links": 191,
+        "latitude": 47.605,
+        "longitude": -122.33,
+        "cities_py": "('시애틀', 'US', 'Q5083', 20),"
+      }
+    ],
+    "VN": [
+      {
+        "name": "달랏",
+        "wikidata_id": "Q25281",
+        "sights": 8,
+        "links": 104,
+        "latitude": 11.94,
+        "longitude": 108.4375,
+        "cities_py": "('달랏', 'VN', 'Q25281', 20),"
+      }
+    ]
+  }
+}
