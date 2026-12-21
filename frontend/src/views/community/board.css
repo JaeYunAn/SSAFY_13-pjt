@@ -75,6 +75,7 @@
 .board button,
 .board .primary {
   cursor: pointer;
+  font-weight: 700;
 }
 .board button:hover {
   border-color: var(--blue);
@@ -86,7 +87,7 @@
   border-color: var(--blue);
   color: white;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
 }
 .board .primary:hover {
   background: #1e40af;

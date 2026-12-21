@@ -309,7 +309,7 @@ header {
   padding: 16px 0 12px;
 }
 header small {
-  font: bold 12px monospace;
+  font: 700 12px var(--site-font);
   color: #526d5a;
   letter-spacing: 0.15em;
 }
@@ -343,7 +343,7 @@ label {
   gap: 3px;
 }
 i {
-  font: normal 24px/1 sans-serif;
+  font: 400 24px/1 var(--site-font);
   color: #fff;
   text-shadow: 0 2px #a7b9a3;
 }

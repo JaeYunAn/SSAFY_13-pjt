@@ -663,7 +663,7 @@ async function remove(item) {
   margin: 26px 0;
 }
 .eyebrow {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.12em;
   color: #447660;
 }
@@ -698,7 +698,7 @@ async function remove(item) {
   background: #e9f0e8;
   border-radius: 10px;
   color: #244c3d;
-  font-weight: 600;
+  font-weight: 700;
 }
 .itinerary :deep(button.primary),
 .shortcuts button:first-child {

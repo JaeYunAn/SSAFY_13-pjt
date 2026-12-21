@@ -100,7 +100,7 @@ function reset() {
 }
 .preview span {
   color: var(--pine);
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.14em;
   padding: 4px 14px;
   background: #fff9de;

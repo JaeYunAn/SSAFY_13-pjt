@@ -149,7 +149,7 @@ function markerStyle(stop, chosen) {
     `border:${chosen ? 4 : 3}px solid ${chosen ? LINE_SELECTED : 'white'}`,
     'box-shadow:0 2px 6px rgba(0,0,0,.35)',
     'color:white',
-    'font:bold 17px/1 sans-serif',
+    'font:700 17px/1 var(--site-font)',
     'display:flex',
     'align-items:center',
     'justify-content:center',

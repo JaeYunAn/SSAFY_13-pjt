@@ -54,6 +54,9 @@
   background: #e2e8f0;
   cursor: pointer;
 }
+.trip-page:not(.conversation) button {
+  font-weight: 700;
+}
 .trip-page button:disabled {
   opacity: 0.5;
   cursor: default;

@@ -81,7 +81,7 @@ const { data: cities, error: cityError } = useResource(
   margin: 0 0 24px;
 }
 .explore small {
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.15em;
   color: var(--pine);
 }
@@ -99,7 +99,7 @@ const { data: cities, error: cityError } = useResource(
 }
 .filters a {
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
 }
 .board .courses {
   gap: 22px;

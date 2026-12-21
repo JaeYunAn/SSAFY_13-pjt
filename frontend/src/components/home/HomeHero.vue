@@ -78,7 +78,7 @@ function startAdventure() {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: bold 13px monospace;
+  font: 700 13px var(--site-font);
   letter-spacing: 0.15em;
   color: #356753;
 }
@@ -92,7 +92,7 @@ h1 {
   letter-spacing: -0.07em;
   line-height: 1.2;
   color: #173f33;
-  font-weight: 900;
+  font-weight: 800;
 }
 h1 span {
   color: #e6aa32;
