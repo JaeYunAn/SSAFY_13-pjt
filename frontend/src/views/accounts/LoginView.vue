@@ -1,4 +1,5 @@
 ﻿<script setup>
+import AccountHeader from './AccountHeader.vue'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
@@ -34,7 +35,7 @@ async function login() {
 
 <template>
   <div class="account-form">
-    <h1>로그인</h1>
+    <AccountHeader title="로그인" caption="WELCOME BACK" />
     <p v-if="route.query.signup === 'done'" role="status">가입을 마쳤습니다. 로그인해 주세요.</p>
     <form @submit.prevent="login">
       <label>아이디 <input v-model="username" autocomplete="username" required /></label>
@@ -45,7 +46,7 @@ async function login() {
       <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
       <button :disabled="busy">{{ busy ? '로그인 중…' : '로그인' }}</button>
     </form>
-    <p><RouterLink :to="signupRoute">회원가입</RouterLink></p>
+    <p><RouterLink :to="signupRoute">처음이신가요? 회원가입</RouterLink></p>
   </div>
 </template>
 

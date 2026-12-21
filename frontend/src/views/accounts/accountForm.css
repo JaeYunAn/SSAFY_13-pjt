@@ -1,38 +1,107 @@
-.account-form {
-  max-width: 34rem;
-  margin-inline: auto;
+﻿.page .account-form {
+  max-width: 520px;
+  margin: 2vh auto;
+  padding: clamp(24px, 3vw, 40px);
+  background: linear-gradient(#f2f8ee, white 164px);
+  border-top: 6px solid var(--pine);
+  box-shadow: 0 16px 44px #193d2e0c;
 }
-
+.page .account-form.profile {
+  max-width: 920px;
+}
 form,
 fieldset {
   display: grid;
-  gap: 0.75rem;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
 }
-
-section + section {
-  margin-top: 2rem;
-  padding-top: 1rem;
-  border-top: 1px solid #ddd;
+fieldset {
+  margin: 0;
 }
-
+legend,
 label {
-  display: block;
+  font-size: 15px;
+  font-weight: 650;
 }
-
+label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 3px 0;
+}
 input:not([type='checkbox']) {
   display: block;
   width: 100%;
-  box-sizing: border-box;
-  padding: 0.45rem 0.6rem;
-  font: inherit;
+  font-weight: 400;
+  background: #fff;
 }
-
 button {
   justify-self: start;
-  padding: 0.4rem 0.8rem;
-  font: inherit;
 }
-
+.account-form > form > button {
+  margin-top: 4px;
+}
+.account-form > p:last-child {
+  text-align: center;
+  font-size: 15px;
+  margin-bottom: 0;
+}
+small,
+.settings p {
+  color: #52675e;
+}
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 20px;
+}
+.settings section {
+  padding: 24px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+}
+.settings section + section {
+  background: #f6f8f3;
+}
+.settings h2 {
+  font-size: 21px;
+  margin: 0 0 16px;
+}
+.session {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+summary {
+  cursor: pointer;
+  color: #893737;
+}
+details[open] {
+  flex-basis: 100%;
+  padding: 20px;
+  background: #fff5f1;
+  border-radius: 14px;
+}
+.page .account-form details form button {
+  background: #993535;
+  border-color: #993535;
+  color: white;
+}
 [role='alert'] {
   color: #9c2525;
+}
+[role='status'] {
+  background: var(--sage);
+  padding: 12px 16px;
+  border-radius: 10px;
 }

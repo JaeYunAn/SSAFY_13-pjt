@@ -1,4 +1,19 @@
 /* 여행 조건 입력과 추천 결과 화면. 색과 배치는 기획서의 화면 그림을 따른다. */
+@font-face {
+  font-family: Galmuri11;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../assets/fonts/Galmuri11.woff2') format('woff2');
+}
+@font-face {
+  font-family: Galmuri11;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../assets/fonts/Galmuri11-Bold.woff2') format('woff2');
+}
+
 .trip-page {
   --trip-blue: #1d4ed8;
   --trip-line: #94a3b8;

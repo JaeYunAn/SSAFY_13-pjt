@@ -78,17 +78,42 @@ async function toggleLike() {
 
 <template>
   <section class="places-screen">
-    <RouterLink :to="{ name: 'places' }">← 관광지 목록</RouterLink>
+    <RouterLink class="back-link" :to="{ name: 'places' }">← 관광지 목록</RouterLink>
     <p v-if="loading" role="status">관광지를 불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
     </p>
     <template v-else-if="place">
-      <p class="place-meta">{{ place.destination_name }} · {{ place.category }}</p>
+      <p class="place-meta">
+        <span>{{ place.category }}</span> {{ place.destination_name }}
+      </p>
       <h1>{{ place.name }}</h1>
       <div class="place-detail">
-        <PlacePhoto :place="place" />
         <div>
+          <PlacePhoto :place="place" />
+          <div class="place-actions">
+            <button
+              v-if="auth.isLoggedIn"
+              type="button"
+              class="primary"
+              :disabled="saving"
+              @click="toggleLike"
+            >
+              {{ saving ? '처리 중' : place.liked ? '관심 취소' : '관심 등록' }}
+            </button>
+            <RouterLink
+              v-else
+              class="primary"
+              :to="{ name: 'login', query: { redirect: route.fullPath } }"
+              >관심 등록</RouterLink
+            >
+            <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'likes' }">관심 관광지 목록</RouterLink>
+          </div>
+          <p v-if="actionError" role="alert">{{ actionError }}</p>
+          <AddToTrip :key="place.id" :place="place" />
+        </div>
+        <div class="visit-panel">
+          <h2>방문 정보</h2>
           <dl>
             <dt>주소</dt>
             <dd>{{ place.address?.trim() || '확인 필요' }}</dd>
@@ -108,23 +133,6 @@ async function toggleLike() {
               <span v-else>확인 필요</span>
             </dd>
           </dl>
-          <div class="place-actions">
-            <button
-              v-if="auth.isLoggedIn"
-              type="button"
-              class="primary"
-              :disabled="saving"
-              @click="toggleLike"
-            >
-              {{ saving ? '처리 중' : place.liked ? '관심 취소' : '관심 등록' }}
-            </button>
-            <RouterLink v-else :to="{ name: 'login', query: { redirect: route.fullPath } }"
-              >관심 등록</RouterLink
-            >
-            <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'likes' }">관심 관광지 목록</RouterLink>
-          </div>
-          <p v-if="actionError" role="alert">{{ actionError }}</p>
-          <AddToTrip :key="place.id" :place="place" />
         </div>
       </div>
       <section class="reviews">
