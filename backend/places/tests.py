@@ -245,3 +245,4 @@ class AttractionApiTests(TestCase):
         self.assertEqual(self.client.get(list_url).data['count'], 0)
         self.assertTrue(AttractionLike.objects.filter(user=other, attraction=self.beach).exists())
         self.assertEqual(self.client.post(f'{self.url}9999/likes/').status_code, 404)
+        self.assertEqual(self.client.delete(f'{self.url}9999/likes/').status_code, 404)

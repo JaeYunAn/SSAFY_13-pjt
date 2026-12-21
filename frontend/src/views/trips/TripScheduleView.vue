@@ -8,6 +8,7 @@ import AttractionPicker from './AttractionPicker.vue'
 import PackingQuest from './PackingQuest.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
+import { needsLodging } from './steps'
 import { staysOf, stayText } from './stays'
 import './trips.css'
 
@@ -45,6 +46,12 @@ const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) +
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
 // 숙소 구간. 숙소를 옮기며 여러 도시에 묵으면 관광지를 찾을 도시를 고를 수 있다.
 const missingLodging = computed(() => staysOf(trip.value).some((stay) => !stay.lodging))
+// 숙소를 따로 정했거나 당일 여행이면 숙소 추천 화면으로 보내지 않는다.
+const canPickLodging = computed(() =>
+  needsLodging(trip.value.start_date, trip.value.end_date, trip.value.preferences),
+)
+const ownLodging = computed(() => trip.value.preferences.lodging_anchor?.name ?? '')
+const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.params.id } }))
 const cities = computed(() => {
   const found = new Map(
     staysOf(trip.value).map((stay) => [stay.destination, stay.destination_name]),
@@ -334,7 +341,10 @@ async function remove(item) {
         <div>
           <span class="eyebrow">✦　YOUR ITINERARY</span>
           <h1>{{ trip.title || trip.destination_name || '여행 일정' }}</h1>
-          <p>{{ trip.start_date }} – {{ trip.end_date }}　·　{{ trip.people }}명</p>
+          <p>
+            {{ trip.start_date }} – {{ trip.end_date }}　·　{{ trip.people }}명　
+            <RouterLink :to="editRoute">조건 수정</RouterLink>
+          </p>
           <p>
             <template v-if="trip.stays.length">{{ stayText(trip.stays) }}</template>
             <template v-else>
@@ -347,6 +357,7 @@ async function remove(item) {
               >여행지 선택</RouterLink
             >
           </p>
+          <p v-if="ownLodging && missingLodging">정한 숙소 · {{ ownLodging }}</p>
         </div>
         <div class="expense">
           <span>입력한 일정 비용</span><strong>{{ formatCost(plannedCost) }}</strong
@@ -376,12 +387,19 @@ async function remove(item) {
         <p v-if="planning === 'ai-schedules'" role="status" class="working">
           베리가 방문 순서와 시간을 정리하고 있어요.
         </p>
-        <p v-if="missingLodging" class="sub">
+        <p v-if="missingLodging && canPickLodging" class="sub">
           <template v-if="trip.stays.length">숙소를 고르지 않은 구간이 있습니다. </template>
           숙소를 고르면 숙소를 기준으로 동선을 짭니다.
           <RouterLink :to="{ name: 'trip-lodging', params: { id: trip.id } }"
             >숙소 고르기</RouterLink
           >
+        </p>
+        <p v-else-if="missingLodging && ownLodging" class="sub">
+          정한 숙소의 위치를 찾지 못해 도시 중심을 기준으로 동선을 짭니다.
+        </p>
+        <p v-if="!schedules.some((item) => item.is_fixed)" class="sub">
+          이미 정한 일정이 있으면 먼저 <b>직접 일정 추가</b>로 넣고 <b>확정 일정으로 고정</b>을 켜
+          주세요. AI가 그 시간은 비워 두고 짭니다.
         </p>
         <p class="sub">
           <template v-if="trip.wanted_attractions.length">

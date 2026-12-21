@@ -5,6 +5,7 @@
 아침에 앞 구간의 숙소에서 나와 밤에 다음 구간의 숙소에 묵는다.
 """
 import copy
+import re
 from datetime import timedelta
 
 from django.db import transaction
@@ -80,6 +81,22 @@ def trip_destination_ids(trip, stays=None):
     for destination in cities(stays if stays is not None else stays_of(trip)):
         ids |= schedule_destination_ids(destination)
     return ids
+
+
+def _name_key(name):
+    """숙소 이름을 비교할 때는 띄어쓰기와 기호, 대소문자를 보지 않는다."""
+    return re.sub(r'[\W_]+', '', name).casefold()
+
+
+def own_lodging(trip, destination):
+    """회원이 따로 정한 숙소(Q18)와 이름이 같은 그 도시의 숙소. 없으면 None
+
+    적은 이름과 주소는 밖으로 보내지 않고, 수집해 둔 숙소와 이름만 비교한다.
+    """
+    name = _name_key((trip.preferences.get('lodging_anchor') or {}).get('name', ''))
+    if not (destination and name) or trip.preferences.get('lodging_status') != '정했어요':
+        return None
+    return next((row for row in destination.lodgings.all() if _name_key(row.name) == name), None)
 
 
 def end_stays(trip, rows):

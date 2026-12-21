@@ -8,7 +8,17 @@ import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import SurveyQuestion from './SurveyQuestion.vue'
 import { needsLodging, nextStep } from './steps'
-import { ANY, CARDS, LODGING_STATUS, NEEDS, PURPOSES, TRANSPORTS, many, one } from './survey'
+import {
+  ANY,
+  CARDS,
+  FIXED_SCHEDULE,
+  LODGING_STATUS,
+  NEEDS,
+  PURPOSES,
+  TRANSPORTS,
+  many,
+  one,
+} from './survey'
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
 import './trips.css'
 
@@ -47,6 +57,8 @@ const hasDestination = ref(null)
 const wanted = ref([])
 const preferences = ref({})
 const anchor = reactive({ name: '', address: '' })
+const fixedSchedule = ref()
+const hasAllSchedules = computed(() => fixedSchedule.value === '전부')
 
 const loading = ref(false)
 const loadError = ref('')
@@ -257,6 +269,7 @@ const isLodged = computed(() => preferences.value.lodging_status === '정했어�
 const submitText = computed(() => {
   if (saving.value) return '저장하는 중'
   if (!cityIsDecided.value) return '여행지 추천받기'
+  if (hasAllSchedules.value) return '일정 작성하기'
   const toLodging = needsLodging(form.start_date, form.end_date, preferences.value)
   return toLodging ? '숙소 추천받기' : '일정 작성하기'
 })
@@ -310,6 +323,7 @@ function fill(saved) {
   preferences.value = rest
   Object.assign(anchor, { name: '', address: '' }, lodging_anchor)
   wanted.value = saved.wanted ?? []
+  fixedSchedule.value = saved.fixedSchedule
 }
 
 async function loadTrip() {
@@ -351,6 +365,7 @@ function makeDraft() {
     decided: hasDestination.value,
     reached: reached.value,
     wanted: wanted.value,
+    fixedSchedule: fixedSchedule.value,
     preferences: { ...preferences.value, lodging_anchor: anchor },
   })
 }
@@ -407,9 +422,9 @@ async function load() {
 }
 
 loadDestinations()
-loadProfile()
+if (auth.isLoggedIn) loadProfile()
 watch(tripId, load, { immediate: true })
-watch([form, hasDestination, wanted, preferences, anchor], saveDraft, { deep: true })
+watch([form, hasDestination, wanted, fixedSchedule, preferences, anchor], saveDraft, { deep: true })
 
 // 숙소를 정했으면 희망 숙소 조건은 접어 둔다.
 watch(isLodged, (lodged) => {
@@ -484,7 +499,7 @@ async function save() {
       ? await client.patch(`/trips/${tripId.value}/`, makeRequest())
       : await client.post('/trips/', makeRequest())
     localStorage.removeItem(DRAFT_KEY)
-    await router.push(nextStep(data))
+    await router.push(nextStep(data, hasAllSchedules.value))
   } catch (error) {
     if (props.immersive && error.response?.status === 401) {
       localStorage.setItem(DRAFT_KEY, makeDraft())
@@ -703,7 +718,8 @@ async function save() {
             />
             <template v-if="isLodged">
               <p class="sub">
-                숙소를 적으면 일정의 거점으로 씁니다. 나만 볼 수 있고, 비워 두어도 됩니다.
+                품자에 등록된 숙소와 이름이 같으면 일정의 거점으로 씁니다. 나만 볼 수 있고, 비워
+                두어도 됩니다.
               </p>
               <div class="dates">
                 <input
@@ -723,6 +739,14 @@ async function save() {
                 {{ preferenceErrorOf('lodging_anchor') }}
               </p>
             </template>
+          </section>
+
+          <section class="box">
+            <SurveyQuestion v-model="fixedSchedule" :question="FIXED_SCHEDULE" />
+            <p v-if="fixedSchedule && fixedSchedule !== '없음'" class="sub">
+              일정 작성 화면에서 날짜와 시간을 넣고 "확정 일정으로 고정"을 켜 주세요.
+              {{ hasAllSchedules ? '' : 'AI가 고정한 일정은 두고 빈 시간만 채웁니다.' }}
+            </p>
           </section>
         </div>
         <div data-step="5" v-show="step === 5">

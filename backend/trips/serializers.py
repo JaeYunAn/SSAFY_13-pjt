@@ -13,7 +13,7 @@ from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip, T
 from .preferences import PreferencesSerializer, StrictIntegerField
 from .schedule_ai import REASONS
 from .scoring import expected_cost
-from .stays import MAX_STAYS, cities, fit_stays, stays_of, trip_destination_ids
+from .stays import MAX_STAYS, cities, fit_stays, own_lodging, stays_of, trip_destination_ids
 
 # 일정에는 여행지(숙소를 옮기면 구간의 도시들)와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
 PLACE_OUTSIDE = '이 여행지나 근교 도시의 관광지를 골라 주세요.'
@@ -270,7 +270,8 @@ class TripSerializer(serializers.ModelSerializer):
         end = self._value(attrs, 'end_date')
         if {'start_date', 'end_date'} & attrs.keys() and schedules.exclude(date__range=(start, end)).exists():
             raise serializers.ValidationError({'start_date': '저장된 일정이 새 여행 기간을 벗어납니다.'})
-        if 'destination' in attrs:
+        # 여행지가 그대로면 보지 않는다. 숙소를 옮기는 여행에는 다른 구간의 관광지도 있다.
+        if 'destination' in attrs and attrs['destination'] != self.instance.destination:
             with_attraction = schedules.filter(attraction__isnull=False)
             allowed = schedule_destination_ids(attrs['destination'])
             if with_attraction.exclude(attraction__destination__in=allowed).exists():
@@ -344,6 +345,7 @@ class TripSerializer(serializers.ModelSerializer):
         attractions = validated_data.pop('wanted_attractions', [])
         trip = Trip(**validated_data)
         trip.title = trip.title or self._make_title(trip)
+        trip.lodging = trip.lodging or own_lodging(trip, trip.destination)
         trip.save()
         trip.wanted_attractions.set(attractions)
         return trip
@@ -366,18 +368,22 @@ class TripSerializer(serializers.ModelSerializer):
 
         changed = {name for name, value in before.items() if getattr(trip, name) != value}
         # 도시를 바꿨거나 회원이 숙소를 따로 정했으면 골라 둔 숙소를 지운다.
+        # 따로 정한 숙소가 수집해 둔 숙소에 있으면 그 숙소를 거점으로 쓴다.
         found_own = (
             'preferences' in changed
             and trip.preferences.get('lodging_status') == '정했어요'
         )
         if 'lodging' not in validated_data and ('destination' in changed or found_own):
-            trip.lodging = None
+            moving = 'destination' not in changed and trip.stays.exists()
+            trip.lodging = None if moving else own_lodging(trip, trip.destination)
         trip.save()
         # 여행지를 바꾸면 숙소 구간을 지운다. 숙소를 따로 정했으면 구간의 숙소만 지운다.
         if 'destination' in changed:
             trip.stays.all().delete()
         elif found_own:
-            trip.stays.update(lodging=None)
+            for stay in trip.stays.select_related('destination'):
+                stay.lodging = own_lodging(trip, stay.destination)
+                stay.save(update_fields=['lodging'])
         if {'start_date', 'end_date'} & changed:
             fit_stays(trip)
         if attractions is not None:

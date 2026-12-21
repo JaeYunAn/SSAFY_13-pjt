@@ -34,7 +34,14 @@ async function toggle() {
     const matches = []
     for (let page = 1; ; page++) {
       const { data } = await client.get('/trips/', { params: { page } })
-      matches.push(...data.results.filter((t) => t.destination === props.place.destination))
+      // 숙소를 옮기는 여행은 묵는 도시를 모두 본다.
+      matches.push(
+        ...data.results.filter(
+          (t) =>
+            t.destination === props.place.destination ||
+            t.cities.includes(props.place.destination_name),
+        ),
+      )
       if (!data.next) break
     }
     trips.value = matches

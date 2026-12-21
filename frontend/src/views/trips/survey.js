@@ -36,6 +36,13 @@ export const LODGING_STATUS = one('lodging_status', '숙소', '숙소를 정했�
   ANY,
 ])
 
+// Q11. 답은 저장하지 않고 다음 화면만 정한다. 정한 일정은 일정 화면에서 넣고 고정한다.
+export const FIXED_SCHEDULE = one('fixed_schedule', '정한 일정', '이미 정한 일정이 있나요?', [
+  '없음',
+  '일부',
+  '전부',
+])
+
 // 건너뛸 수 있는 문항 (Q14~Q41). lodging은 숙소를 정했으면 접어 두는 카드다.
 export const CARDS = [
   {

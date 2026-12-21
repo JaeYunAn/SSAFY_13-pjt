@@ -184,6 +184,32 @@ class StayApiTests(StayTestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertFalse(TripStay.objects.exists())
 
+    def test_same_destination_keeps_schedules_of_other_stays(self):
+        # 조건 수정 화면은 여행지를 바꾸지 않아도 함께 보낸다.
+        self.busan_seoul()
+        ScheduleItem.objects.create(
+            trip=self.my_trip, attraction=self.palace, title='궁', date=date(2027, 1, 13),
+            start_time=time(9), end_time=time(10),
+        )
+        response = self.patch(self.my_trip.pk, destination=self.busan.pk, people=3)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual((response.data['people'], len(response.data['stays'])), (3, 2))
+        response = self.patch(self.my_trip.pk, destination=self.gyeongju.pk)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('destination', response.data)
+
+    def test_own_lodging_is_used_in_its_city(self):
+        self.busan_seoul()
+        response = self.patch(self.my_trip.pk, preferences={
+            'lodging_status': '정했어요',
+            'lodging_anchor': {'name': '두번째 호텔', 'address': '부산 2'},
+        })
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(
+            [row['lodging'] for row in response.data['stays']], [self.second_hotel.pk, None]
+        )
+        self.assertIsNone(response.data['lodging'])
+
     def test_own_lodging_clears_stay_lodgings(self):
         self.busan_seoul()
         response = self.patch(self.my_trip.pk, preferences={'lodging_status': '정했어요'})
