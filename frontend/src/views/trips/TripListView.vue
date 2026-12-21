@@ -1,5 +1,5 @@
 ﻿<script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BerryWalk from './BerryWalk.vue'
 import client from '@/api/client'
@@ -13,6 +13,9 @@ const hasPrevious = ref(false)
 const hasNext = ref(false)
 const loading = ref(true)
 const error = ref('')
+const deletingId = ref(null)
+const deleteError = ref(null)
+const notice = ref('')
 
 async function load(number) {
   requestedPage.value = number
@@ -34,6 +37,7 @@ async function load(number) {
 // 코스 공개 설정 (F31). 여행마다 저장 중인지와 결과 안내를 둔다.
 const publicState = ref({})
 const setState = (trip, state) => (publicState.value = { ...publicState.value, [trip.id]: state })
+const publicSaving = computed(() => Object.values(publicState.value).some((state) => state.saving))
 
 async function setPublic(trip, event) {
   const wanted = event.target.checked
@@ -62,6 +66,35 @@ async function setPublic(trip, event) {
   }
 }
 
+async function removeTrip(trip) {
+  if (deletingId.value !== null || publicSaving.value) return
+
+  const message =
+    `"${trip.title}" 여행을 삭제할까요?\n` +
+    `저장된 일정 ${trip.schedule_count}개가 함께 삭제되며 복구할 수 없습니다.` +
+    (trip.is_public ? '\n공개 코스 목록에서도 사라집니다.' : '')
+  if (!window.confirm(message)) return
+
+  deletingId.value = trip.id
+  deleteError.value = null
+  notice.value = ''
+  try {
+    await client.delete(`/trips/${trip.id}/`)
+    trips.value = trips.value.filter((item) => item.id !== trip.id)
+    delete publicState.value[trip.id]
+    const nextPage = !trips.value.length && page.value > 1 ? page.value - 1 : page.value
+    await load(nextPage)
+    notice.value = `"${trip.title}" 여행을 삭제했습니다.`
+  } catch (err) {
+    deleteError.value = {
+      id: trip.id,
+      message: accountError(err, '여행을 삭제하지 못했습니다. 다시 시도해 주세요.'),
+    }
+  } finally {
+    deletingId.value = null
+  }
+}
+
 onMounted(() => load(1))
 </script>
 
@@ -75,6 +108,7 @@ onMounted(() => load(1))
       </div>
       <BerryWalk class="landscape" />
     </header>
+    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
     <p v-if="loading" role="status">여행을 불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load(requestedPage)">다시 시도</button>
@@ -103,20 +137,34 @@ onMounted(() => load(1))
                 : trip.destination_name || '여행지 미선택'
             }}
           </p>
-          <RouterLink
-            v-if="trip.destination"
-            :to="{ name: 'trip-schedule', params: { id: trip.id } }"
-            >일정 보기 →</RouterLink
-          ><RouterLink v-else :to="{ name: 'trip-recommend', params: { id: trip.id } }">
-            여행지 추천 보기 →
-          </RouterLink>
+          <div class="trip-actions">
+            <RouterLink
+              v-if="trip.destination"
+              :to="{ name: 'trip-schedule', params: { id: trip.id } }"
+              >일정 보기 →</RouterLink
+            ><RouterLink v-else :to="{ name: 'trip-recommend', params: { id: trip.id } }">
+              여행지 추천 보기 →
+            </RouterLink>
+            <button
+              class="delete-trip"
+              type="button"
+              :disabled="deletingId !== null || publicSaving"
+              :aria-label="`${trip.title} 삭제`"
+              @click="removeTrip(trip)"
+            >
+              {{ deletingId === trip.id ? '삭제 중…' : '여행 삭제' }}
+            </button>
+          </div>
+          <p v-if="deleteError?.id === trip.id" role="alert">{{ deleteError.message }}</p>
           <div class="course-public">
             <label>
               <input
                 type="checkbox"
                 :checked="trip.is_public"
                 :disabled="
-                  publicState[trip.id]?.saving || (!trip.schedule_count && !trip.is_public)
+                  deletingId !== null ||
+                  publicState[trip.id]?.saving ||
+                  (!trip.schedule_count && !trip.is_public)
                 "
                 :aria-describedby="`public-help-${trip.id}`"
                 @change="setPublic(trip, $event)"
@@ -140,9 +188,17 @@ onMounted(() => load(1))
         </li>
       </ul>
       <nav v-if="hasPrevious || hasNext" class="my-trip-pages" aria-label="내 여행 페이지">
-        <button type="button" :disabled="!hasPrevious" @click="load(page - 1)">이전</button>
+        <button
+          type="button"
+          :disabled="!hasPrevious || deletingId !== null"
+          @click="load(page - 1)"
+        >
+          이전
+        </button>
         <span>{{ page }}쪽</span>
-        <button type="button" :disabled="!hasNext" @click="load(page + 1)">다음</button>
+        <button type="button" :disabled="!hasNext || deletingId !== null" @click="load(page + 1)">
+          다음
+        </button>
       </nav>
     </template>
   </section>
@@ -268,9 +324,29 @@ header .landscape {
 .my-trips p {
   margin-top: 4px;
 }
-.box > a {
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  width: 100%;
   margin: 14px 0 22px;
+}
+.trip-actions a {
   font-weight: 600;
+}
+.trip-actions .delete-trip {
+  padding: 8px 14px;
+  border: 1px solid #c88d86;
+  background: #fff5f3;
+  color: #a33a35;
+  font-weight: 600;
+}
+.trip-actions .delete-trip:hover:not(:disabled) {
+  border-color: #a33a35;
+  background: #a33a35;
+  color: white;
 }
 .course-public input {
   width: 18px;
