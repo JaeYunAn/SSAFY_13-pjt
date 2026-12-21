@@ -2,98 +2,98 @@
   "source": "Wikidata (CC0), 영어 위키보이지 문서가 있는 마을·도시",
   "rules": {
     "min_sights": 8,
-    "top": 12,
+    "top": 20,
     "radius_km": 20,
     "merge_km": 20
   },
   "checked": {
     "AE": {
       "cities": 4,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "AT": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "AU": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "CA": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "CH": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "CN": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "CZ": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "DE": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "ES": {
-      "cities": 12,
-      "checked_on": "2026-12-20"
+      "cities": 20,
+      "checked_on": "2026-12-21"
     },
     "FR": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "GB": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "GR": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "HK": {
       "cities": 0,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "HU": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "ID": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "IT": {
-      "cities": 12,
-      "checked_on": "2026-12-20"
+      "cities": 20,
+      "checked_on": "2026-12-21"
     },
     "JP": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "KH": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "KR": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "MO": {
       "cities": 0,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "MY": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "NL": {
-      "cities": 0,
-      "checked_on": "2026-12-20"
+      "cities": 12,
+      "checked_on": "2026-12-21"
     },
     "NZ": {
       "cities": 12,
@@ -101,35 +101,35 @@
     },
     "PH": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "PT": {
-      "cities": 1,
-      "checked_on": "2026-12-20"
+      "cities": 12,
+      "checked_on": "2026-12-21"
     },
     "SG": {
       "cities": 0,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "TH": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "TR": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "TW": {
       "cities": 12,
-      "checked_on": "2026-12-20"
+      "checked_on": "2026-12-21"
     },
     "US": {
       "cities": 12,
       "checked_on": "2026-12-21"
     },
     "VN": {
-      "cities": 5,
-      "checked_on": "2026-12-20"
+      "cities": 12,
+      "checked_on": "2026-12-21"
     }
   },
   "countries": {
@@ -209,7 +209,17 @@
         "cities_py": "('드레스덴', 'DE', 'Q1731', 20),"
       }
     ],
-    "ES": [],
+    "ES": [
+      {
+        "name": "세비야",
+        "wikidata_id": "Q8717",
+        "sights": 9,
+        "links": 180,
+        "latitude": 37.388611,
+        "longitude": -5.995,
+        "cities_py": "('세비야', 'ES', 'Q8717', 20),"
+      }
+    ],
     "FR": [
       {
         "name": "니스",
@@ -291,6 +301,15 @@
         "latitude": 43.318333,
         "longitude": 11.331389,
         "cities_py": "('시에나', 'IT', 'Q2751', 20),"
+      },
+      {
+        "name": "페루자",
+        "wikidata_id": "Q3437",
+        "sights": 8,
+        "links": 129,
+        "latitude": 43.111918,
+        "longitude": 12.388548,
+        "cities_py": "('페루자', 'IT', 'Q3437', 20),"
       }
     ],
     "JP": [
@@ -400,7 +419,7 @@
         "name": "익산시",
         "wikidata_id": "Q42137",
         "sights": 24,
-        "links": 40,
+        "links": 41,
         "latitude": 35.943889,
         "longitude": 126.954444,
         "cities_py": "('익산시', 'KR', 'Q42137', 20),"
@@ -454,7 +473,17 @@
         "cities_py": "('믈라카', 'MY', 'Q61089', 20),"
       }
     ],
-    "NL": [],
+    "NL": [
+      {
+        "name": "헤이그",
+        "wikidata_id": "Q36600",
+        "sights": 8,
+        "links": 184,
+        "latitude": 52.08,
+        "longitude": 4.31,
+        "cities_py": "('헤이그', 'NL', 'Q36600', 20),"
+      }
+    ],
     "NZ": [],
     "PH": [],
     "PT": [
@@ -529,6 +558,16 @@
         "cities_py": "('시애틀', 'US', 'Q5083', 20),"
       }
     ],
-    "VN": []
+    "VN": [
+      {
+        "name": "달랏",
+        "wikidata_id": "Q25281",
+        "sights": 8,
+        "links": 104,
+        "latitude": 11.94,
+        "longitude": 108.4375,
+        "cities_py": "('달랏', 'VN', 'Q25281', 20),"
+      }
+    ]
   }
 }
