@@ -20,18 +20,17 @@ RECORD_PATH = APP_DIR / 'data' / 'indicators.json'
 def collect(book, log, record_path=RECORD_PATH):
     """여행지마다 나라의 지표를 넣고, 지표가 없는 나라를 알려 준다.
 
-    일부 여행지만 모으면 다른 나라의 기록은 그대로 둔다.
+    일부 여행지만 모으면 이미 기록한 나라는 그 값을 쓴다. 같은 나라의 다른 도시와
+    값이 달라지지 않게 하기 위해서다.
     """
     targets = book.targets()
     codes = sorted({row['fields']['country_code'] for row in targets})
     saved = load_record(record_path).get('indicators', {}) if book.only else {}
     record = {'source': SOURCE, 'license': 'CC BY 4.0', 'indicators': {}}
     for field, (code, label) in INDICATORS.items():
-        values = load_latest(code)
-        countries = {
-            **saved.get(field, {}).get('countries', {}),
-            **{c: values[c] for c in codes if c in values},
-        }
+        recorded = saved.get(field, {}).get('countries', {})
+        values = {**load_latest(code), **recorded}
+        countries = {**recorded, **{c: values[c] for c in codes if c in values}}
         record['indicators'][field] = {
             'code': code, 'label': label, 'countries': countries,
         }

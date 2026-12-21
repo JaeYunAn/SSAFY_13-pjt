@@ -28337,5 +28337,5534 @@
       "source": "OpenStreetMap",
       "source_id": "way/624092315"
     }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1300,
+    "fields": {
+      "destination": 91,
+      "name": "호텔 에비뉴",
+      "kind": "호텔",
+      "address": "경상남도 창원시 의창구 용지로169번길 5",
+      "latitude": 35.2301111886549,
+      "longitude": 128.681501860099,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/03/3526003_image2_1.jpg",
+      "grade": null,
+      "price": 220000,
+      "capacity": 3,
+      "facilities": {
+        "climate_control": true,
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577308"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1301,
+    "fields": {
+      "destination": 91,
+      "name": "까미노(Camino) bnb",
+      "kind": "게스트하우스·호스텔",
+      "address": "경상남도 창원시 성산구 반송로81번길 37 (반지동)",
+      "latitude": 35.2425594185,
+      "longitude": 128.6651780469,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/08/2571608_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": true,
+        "laundry": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2618541"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1302,
+    "fields": {
+      "destination": 91,
+      "name": "호이테",
+      "kind": "펜션·독채",
+      "address": "경상남도 창원시 마산합포구 구산면 구복길 52-78 호이테",
+      "latitude": 35.0678992964,
+      "longitude": 128.5684433389,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4175400"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1303,
+    "fields": {
+      "destination": 91,
+      "name": "베스트루이스해밀턴호텔 창원점",
+      "kind": "호텔",
+      "address": "경상남도 창원시 성산구 마디미로70번길 10",
+      "latitude": 35.2195318676,
+      "longitude": 128.6807466648,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/89/4162189_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577128"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1304,
+    "fields": {
+      "destination": 91,
+      "name": "게스트하우스 리좀",
+      "kind": "게스트하우스·호스텔",
+      "address": "경상남도 창원시 마산합포구 동서북14길 24 4층 (동성동)",
+      "latitude": 35.2091089045,
+      "longitude": 128.5735542034,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2600730"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1305,
+    "fields": {
+      "destination": 91,
+      "name": "AT비지니스호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 성산구 용지로 102 개나리종합상가",
+      "latitude": 35.2244808808,
+      "longitude": 128.6783507683,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/07/2808507_image2_1.png",
+      "grade": null,
+      "price": 80000,
+      "capacity": 3,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2811449"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1306,
+    "fields": {
+      "destination": 91,
+      "name": "스페이스 우분투",
+      "kind": "게스트하우스·호스텔",
+      "address": "경상남도 창원시 진해구 여명로 29-1 (여좌동)",
+      "latitude": 35.1589579667,
+      "longitude": 128.6540869237,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2604028"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1307,
+    "fields": {
+      "destination": 91,
+      "name": "올림픽호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 성산구 중앙대로 81",
+      "latitude": 35.2224953548,
+      "longitude": 128.6779246255,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/11/4178011_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577053"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1308,
+    "fields": {
+      "destination": 91,
+      "name": "호텔인터내셔널",
+      "kind": "호텔",
+      "address": "경상남도 창원시 성산구 중앙대로 69",
+      "latitude": 35.2217704283,
+      "longitude": 128.6772747062,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/72/2372072_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "142879"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1309,
+    "fields": {
+      "destination": 91,
+      "name": "호텔385",
+      "kind": "호텔",
+      "address": "경상남도 창원시 진해구 충장로82번길 15",
+      "latitude": 35.1509729255,
+      "longitude": 128.6610642668,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/15/4115915_image2_1.jpeg",
+      "grade": null,
+      "price": 60000,
+      "capacity": 3,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2651718"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1310,
+    "fields": {
+      "destination": 91,
+      "name": "그랜드 머큐어 앰배서더 창원",
+      "kind": "호텔",
+      "address": "경상남도 창원시 성산구 원이대로 332",
+      "latitude": 35.2392985078,
+      "longitude": 128.6551624069,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/51/3525451_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "620794"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1311,
+    "fields": {
+      "destination": 91,
+      "name": "(주)마산관광호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 마산합포구 수산1길 285 (오동동)",
+      "latitude": 35.2060648151,
+      "longitude": 128.5843995844,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577024"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1312,
+    "fields": {
+      "destination": 91,
+      "name": "크라운관광호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 의창구 창원대로363번길 22-5 (팔용동)",
+      "latitude": 35.2378121717,
+      "longitude": 128.6400253602,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/06/2807206_image2_1.jpg",
+      "grade": null,
+      "price": 85000,
+      "capacity": 2,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true,
+        "parking": true,
+        "laundry": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "143043"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1313,
+    "fields": {
+      "destination": 91,
+      "name": "아몬드관광호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 마산합포구 월영동11길 19 (해운동)",
+      "latitude": 35.1806507589,
+      "longitude": 128.5650954365,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "laundry": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577304"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1314,
+    "fields": {
+      "destination": 91,
+      "name": "아모르호텔",
+      "kind": "호텔",
+      "address": "경상남도 창원시 진해구 명제로472번길 17 (제덕동)",
+      "latitude": 35.1006346826,
+      "longitude": 128.7423844572,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "pool": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2577286"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1315,
+    "fields": {
+      "destination": 92,
+      "name": "월문나인부띠크무인텔",
+      "kind": "호텔",
+      "address": "경기도 화성시 만세구 팔탄면 버들로1597번길 14-17",
+      "latitude": 37.1154433962,
+      "longitude": 126.8771488987,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/74/3081874_image2_1.JPG",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3081881"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1316,
+    "fields": {
+      "destination": 92,
+      "name": "제부도 워터월드펜션",
+      "kind": "펜션·독채",
+      "address": "경기도 화성시 만세구 서신면 제부말길 46-4",
+      "latitude": 37.1719549059,
+      "longitude": 126.6283885875,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/25/3363625_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3363678"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1317,
+    "fields": {
+      "destination": 92,
+      "name": "프로방스율암",
+      "kind": "호텔",
+      "address": "경기도 화성시 만세구 팔탄면 온천로 434-26",
+      "latitude": 37.1513880744,
+      "longitude": 126.8828271434,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/67/3081867_image2_1.JPG",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3081873"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1318,
+    "fields": {
+      "destination": 92,
+      "name": "수에뇨펜션",
+      "kind": "펜션·독채",
+      "address": "경기도 화성시 만세구 서신면 해안길 377",
+      "latitude": 37.1741701163,
+      "longitude": 126.6191580397,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/60/4148360_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4149146"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1319,
+    "fields": {
+      "destination": 92,
+      "name": "월드관광호텔",
+      "kind": "호텔",
+      "address": "경기도 화성시 만세구 향남읍 발안공단로5길 7-23",
+      "latitude": 37.0861355922,
+      "longitude": 126.9085859573,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/38/4006638_image2_1.jpg",
+      "grade": null,
+      "price": 45000,
+      "capacity": 2,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "139488"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1320,
+    "fields": {
+      "destination": 92,
+      "name": "아띠펜션",
+      "kind": "펜션·독채",
+      "address": "경기도 화성시 만세구 서신면 해안길 246-4",
+      "latitude": 37.1628560176,
+      "longitude": 126.6185827608,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/58/4148558_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4149170"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1321,
+    "fields": {
+      "destination": 92,
+      "name": "신라스테이 동탄",
+      "kind": "호텔",
+      "address": "경기도 화성시 동탄구 노작로 161 (반송동)",
+      "latitude": 37.2024982489,
+      "longitude": 127.0732246073,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/13/4128813_image2_1.jpg",
+      "grade": null,
+      "price": 470000,
+      "capacity": 2,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "kitchen": false,
+        "gym": true,
+        "laundry": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2716763"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1322,
+    "fields": {
+      "destination": 92,
+      "name": "스테이 루나",
+      "kind": "펜션·독채",
+      "address": "경기도 화성시 동탄구 동탄순환대로3가길 14-10 (송동) 202호",
+      "latitude": 37.1661485032,
+      "longitude": 127.0943276656,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/21/4133721_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4133729"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1323,
+    "fields": {
+      "destination": 92,
+      "name": "스타즈호텔프리미어",
+      "kind": "호텔",
+      "address": "경기도 화성시 동탄구 동탄반석로 171 (반송동)",
+      "latitude": 37.2040649088,
+      "longitude": 127.0705482872,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/79/3555979_image2_1.jpg",
+      "grade": null,
+      "price": 115000,
+      "capacity": 2,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2708340"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1324,
+    "fields": {
+      "destination": 92,
+      "name": "그린피아관광호텔",
+      "kind": "호텔",
+      "address": "경기도 화성시 병점구 세자로 438 (안녕동)",
+      "latitude": 37.2037378546,
+      "longitude": 126.9834484608,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/59/3081859_image2_1.JPG",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3081864"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1325,
+    "fields": {
+      "destination": 92,
+      "name": "베니키아 더 에이치 호텔",
+      "kind": "호텔",
+      "address": "경기도 화성시 만세구 남양읍 역골로 3-12",
+      "latitude": 37.2003638474,
+      "longitude": 126.8282288631,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3075633"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1326,
+    "fields": {
+      "destination": 93,
+      "name": "부티크호텔 지",
+      "kind": "호텔",
+      "address": "충청북도 청주시 청원구 1순환로 166 (율량동)",
+      "latitude": 36.6647458235,
+      "longitude": 127.4941301981,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/24/4088024_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2917201"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1327,
+    "fields": {
+      "destination": 93,
+      "name": "더리버에스 풀빌라",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 상당구 옥화2길 13-29",
+      "latitude": 36.6190016858,
+      "longitude": 127.7032932742,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/40/3543640_image2_1.jpg",
+      "grade": null,
+      "price": 210000,
+      "capacity": 3,
+      "facilities": {
+        "parking": true,
+        "kitchen": false,
+        "pool": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2946378"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1328,
+    "fields": {
+      "destination": 93,
+      "name": "베니키아 청주나무 호텔",
+      "kind": "호텔",
+      "address": "충청북도 청주시 상당구 명암로293번길 45 (명암동)",
+      "latitude": 36.6571032305,
+      "longitude": 127.5281161513,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/62/1953962_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "1953996"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1329,
+    "fields": {
+      "destination": 93,
+      "name": "모두의정원",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 청원구 내수읍 묵방2가길 3 1층",
+      "latitude": 36.6838295763,
+      "longitude": 127.5359522088,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/27/4143127_image2_1.jpeg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4143138"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1330,
+    "fields": {
+      "destination": 93,
+      "name": "엔포트호텔",
+      "kind": "호텔",
+      "address": "충청북도 청주시 청원구 충청대로 114",
+      "latitude": 36.6665598144,
+      "longitude": 127.4944941168,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/03/3547203_image2_1.jpg",
+      "grade": null,
+      "price": 385000,
+      "capacity": 2,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "1992755"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1331,
+    "fields": {
+      "destination": 93,
+      "name": "스테이오힐 풀빌라 펜션",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 상당구 미원면 옥화2길 27-4",
+      "latitude": 36.6182877101,
+      "longitude": 127.7024050735,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4176295"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1332,
+    "fields": {
+      "destination": 93,
+      "name": "뉴베라관광호텔",
+      "kind": "호텔",
+      "address": "충청북도 청주시 흥덕구 풍년로193번길 32",
+      "latitude": 36.6279660786,
+      "longitude": 127.4301402639,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/74/4174874_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "143065"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1333,
+    "fields": {
+      "destination": 93,
+      "name": "갤러리둥지향",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 서원구 창직로32번길 74 (개신동) 3층",
+      "latitude": 36.62752301,
+      "longitude": 127.4657621701,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4130788"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1334,
+    "fields": {
+      "destination": 93,
+      "name": "오송 H호텔 세종시티",
+      "kind": "호텔",
+      "address": "충청북도 청주시 흥덕구 오송읍 오송생명로 178",
+      "latitude": 36.6314086378,
+      "longitude": 127.3287551051,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/99/4087899_image2_1.jpg",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "gym": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2903750"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1335,
+    "fields": {
+      "destination": 93,
+      "name": "이티성 풀빌라",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 상당구 미원면 미원초정로 986",
+      "latitude": 36.6979800622,
+      "longitude": 127.6057877956,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/94/2770994_image2_1.jpg",
+      "grade": null,
+      "price": 160000,
+      "capacity": 4,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true,
+        "parking": true,
+        "pool": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2769822"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1336,
+    "fields": {
+      "destination": 93,
+      "name": "초정행궁",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 청원구 내수읍 초정약수로 851",
+      "latitude": 36.7212362728,
+      "longitude": 127.6012913106,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/69/3571969_image2_1.jpg",
+      "grade": null,
+      "price": 100000,
+      "capacity": 6,
+      "facilities": {
+        "climate_control": true,
+        "parking": true,
+        "kitchen": false
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2708657"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1337,
+    "fields": {
+      "destination": 93,
+      "name": "가영당 한옥문화스테이",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 청원구 오창읍 미래지로 71-54",
+      "latitude": 36.7350721644,
+      "longitude": 127.4055229808,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/14/3067814_image2_1.jpg",
+      "grade": null,
+      "price": 180000,
+      "capacity": 3,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true,
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2707444"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1338,
+    "fields": {
+      "destination": 93,
+      "name": "한옥솔솔펜션",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 청원구 오창읍 미래지로 71-53 한옥마을3호",
+      "latitude": 36.73505023951669,
+      "longitude": 127.40471490759563,
+      "image_url": "https://tong.visitkorea.or.kr/cms/resource/47/3398447_image2_1.jpg",
+      "grade": null,
+      "price": 350000,
+      "capacity": 15,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true,
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "3398680"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1339,
+    "fields": {
+      "destination": 93,
+      "name": "고선재",
+      "kind": "펜션·독채",
+      "address": "충청북도 청주시 상당구 남일면 윗고분터길 33-15 고선재",
+      "latitude": 36.566130667,
+      "longitude": 127.5178474518,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true,
+        "parking": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "2681174"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1340,
+    "fields": {
+      "destination": 93,
+      "name": "무아녹",
+      "kind": "펜션·독채",
+      "address": "충북 청주시 흥덕구 옥산면 사정리 131",
+      "latitude": 36.6888415,
+      "longitude": 127.3507741,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "kitchen": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "TourAPI",
+      "source_id": "4171359"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1341,
+    "fields": {
+      "destination": 97,
+      "name": "Nanjing Time Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 32.046089,
+      "longitude": 118.798584,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/147606582"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1342,
+    "fields": {
+      "destination": 97,
+      "name": "钟山宾馆",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.043338,
+      "longitude": 118.806311,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1083363109"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1343,
+    "fields": {
+      "destination": 97,
+      "name": "진링호텔",
+      "kind": "호텔",
+      "address": "汉中路 2, 南京市",
+      "latitude": 32.045051,
+      "longitude": 118.777603,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/155883046"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1344,
+    "fields": {
+      "destination": 97,
+      "name": "Suiyuan No.16",
+      "kind": "아파트형",
+      "address": "青岛路",
+      "latitude": 32.053021,
+      "longitude": 118.772217,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7691839285"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1345,
+    "fields": {
+      "destination": 97,
+      "name": "南京国际青年旅舍",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 32.054782,
+      "longitude": 118.767453,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/146913710"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1346,
+    "fields": {
+      "destination": 97,
+      "name": "Holiday Inn Express",
+      "kind": "호텔",
+      "address": "East Taipingmen Street 2, Nanjing",
+      "latitude": 32.059356,
+      "longitude": 118.80829,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6066630843"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1347,
+    "fields": {
+      "destination": 97,
+      "name": "Central Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.047682,
+      "longitude": 118.778234,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/155887600"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1348,
+    "fields": {
+      "destination": 97,
+      "name": "More Land Youth Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 32.041327,
+      "longitude": 118.776713,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/13185762001"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1349,
+    "fields": {
+      "destination": 97,
+      "name": "南京圣和府邸豪华精选酒店",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.044845,
+      "longitude": 118.793817,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1061577688"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1350,
+    "fields": {
+      "destination": 97,
+      "name": "Golden Eagle Summit Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.052916,
+      "longitude": 118.779803,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/192105392"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1351,
+    "fields": {
+      "destination": 97,
+      "name": "Ji Hotel",
+      "kind": "호텔",
+      "address": "延龄巷 2, 南京",
+      "latitude": 32.037585,
+      "longitude": 118.786092,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8239576100"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1352,
+    "fields": {
+      "destination": 97,
+      "name": "New Era Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.055091,
+      "longitude": 118.778226,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2026696491"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1353,
+    "fields": {
+      "destination": 97,
+      "name": "Hanting Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.035052,
+      "longitude": 118.793886,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3887109547"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1354,
+    "fields": {
+      "destination": 97,
+      "name": "白宫大酒店",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 32.093712,
+      "longitude": 118.779491,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/246140259"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1355,
+    "fields": {
+      "destination": 97,
+      "name": "UrCove Nanjing Downtown",
+      "kind": "호텔",
+      "address": "South Zhongshan Road 187",
+      "latitude": 32.036682,
+      "longitude": 118.779412,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/11259030964"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1356,
+    "fields": {
+      "destination": 98,
+      "name": "Asyana Kemayoran Jakarta",
+      "kind": "호텔",
+      "address": "Jalan Bunggur Besar 81, Central Jakarta",
+      "latitude": -6.165055,
+      "longitude": 106.841783,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/134012922"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1357,
+    "fields": {
+      "destination": 98,
+      "name": "Millennium Hotel Sirih Jakarta",
+      "kind": "호텔",
+      "address": "Jl. H. Fachrudin No.3, Central Jakarta",
+      "latitude": -6.182686,
+      "longitude": 106.816872,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/497105904"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1358,
+    "fields": {
+      "destination": 98,
+      "name": "Sofyan Hotel Cut Meutia",
+      "kind": "호텔",
+      "address": "Jl. Cut Meutia, Cikini, Menteng 9, Central Jakarta",
+      "latitude": -6.18762,
+      "longitude": 106.834319,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/488404265"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1359,
+    "fields": {
+      "destination": 98,
+      "name": "Kamar Keluarga",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": -6.191159,
+      "longitude": 106.819404,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5459176874"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1360,
+    "fields": {
+      "destination": 98,
+      "name": "hotel nusantara",
+      "kind": "호텔",
+      "address": "",
+      "latitude": -6.191988,
+      "longitude": 106.814219,
+      "image_url": "",
+      "grade": 1,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/155110269"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1361,
+    "fields": {
+      "destination": 98,
+      "name": "Sienna Kost Rembang 4",
+      "kind": "아파트형",
+      "address": "Jalan Rembang 4, Menteng, Jakarta Pusat",
+      "latitude": -6.200631,
+      "longitude": 106.824925,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10761212286"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1362,
+    "fields": {
+      "destination": 98,
+      "name": "Wisma Davinci Sabrina",
+      "kind": "호텔",
+      "address": "Jalan Kebon Kacang II, Tanah Abang, Central Jakarta",
+      "latitude": -6.188474,
+      "longitude": 106.818158,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/497054909"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1363,
+    "fields": {
+      "destination": 98,
+      "name": "Hotel Oasis Amir",
+      "kind": "호텔",
+      "address": "Jalan Senen Raya, Jakarta",
+      "latitude": -6.174426,
+      "longitude": 106.839031,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/120555911"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1364,
+    "fields": {
+      "destination": 98,
+      "name": "Margot",
+      "kind": "호텔",
+      "address": "",
+      "latitude": -6.18384,
+      "longitude": 106.829822,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/155112978"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1365,
+    "fields": {
+      "destination": 98,
+      "name": "Hostel 35",
+      "kind": "게스트하우스·호스텔",
+      "address": "Jalan Kebon Sirih Barat 1 35",
+      "latitude": -6.185074,
+      "longitude": 106.828488,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4336398290"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1366,
+    "fields": {
+      "destination": 98,
+      "name": "Tanjung Duren Inn",
+      "kind": "호텔",
+      "address": "Jalan Tanjung Duren Timur VI 182, Jakarta Barat",
+      "latitude": -6.182328,
+      "longitude": 106.784836,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/511604405"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1367,
+    "fields": {
+      "destination": 98,
+      "name": "Mediterania Palace Residences",
+      "kind": "아파트형",
+      "address": "Jl. Benyamin Sueb RT.13/RW.6, Central Jakarta",
+      "latitude": -6.154459,
+      "longitude": 106.853025,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/512173604"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1368,
+    "fields": {
+      "destination": 98,
+      "name": "Wisma Davinci Sabrina 2",
+      "kind": "호텔",
+      "address": "Jalan Kebon Kacang II, Tanah Abang, Central Jakarta",
+      "latitude": -6.188613,
+      "longitude": 106.817897,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/497054910"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1369,
+    "fields": {
+      "destination": 98,
+      "name": "Hotel Aryaduta",
+      "kind": "호텔",
+      "address": "Jalan Arief Rachman Hakim, DKI Jakarta",
+      "latitude": -6.181614,
+      "longitude": 106.83533,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/8386188"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1370,
+    "fields": {
+      "destination": 98,
+      "name": "Ibis Jakarta Arcadia",
+      "kind": "호텔",
+      "address": "Jalan KH Wahid Hasyim 114, Menteng, Central Jakarta",
+      "latitude": -6.186754,
+      "longitude": 106.826049,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/48031280"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1371,
+    "fields": {
+      "destination": 100,
+      "name": "Radisson Collection Hotel Palazzo Touring Club Milan",
+      "kind": "호텔",
+      "address": "Corso Italia 10, Milano",
+      "latitude": 45.458962,
+      "longitude": 9.187717,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9378921750"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1372,
+    "fields": {
+      "destination": 100,
+      "name": "Cadorna Luxury Hotel",
+      "kind": "호텔",
+      "address": "Via Giacomo Leopardi 14, Milano",
+      "latitude": 45.468662,
+      "longitude": 9.174088,
+      "image_url": "",
+      "grade": 1,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10010917516"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1373,
+    "fields": {
+      "destination": 100,
+      "name": "Hotel Teco",
+      "kind": "호텔",
+      "address": "Via Lazzaro Spallanzani 27, Milano",
+      "latitude": 45.478059,
+      "longitude": 9.209184,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3911451324"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1374,
+    "fields": {
+      "destination": 100,
+      "name": "New generation Hostel Navigli",
+      "kind": "게스트하우스·호스텔",
+      "address": "Via Marco Burigozzo 11, Milano",
+      "latitude": 45.453285,
+      "longitude": 9.184479,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1925808565"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1375,
+    "fields": {
+      "destination": 100,
+      "name": "RH Rent House",
+      "kind": "아파트형",
+      "address": "Corso Magenta 9, Milano",
+      "latitude": 45.46557,
+      "longitude": 9.179706,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5289270266"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1376,
+    "fields": {
+      "destination": 100,
+      "name": "RTA Residence",
+      "kind": "아파트형",
+      "address": "Via Borgonuovo 1, Milano",
+      "latitude": 45.470362,
+      "longitude": 9.191778,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3877991016"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1377,
+    "fields": {
+      "destination": 100,
+      "name": "Residence Lepontina",
+      "kind": "아파트형",
+      "address": "Via Lepontina 8, Milano",
+      "latitude": 45.493264,
+      "longitude": 9.183865,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4142386592"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1378,
+    "fields": {
+      "destination": 100,
+      "name": "Casa Baglioni - Milan",
+      "kind": "호텔",
+      "address": "Via dei Giardini 21, Milano",
+      "latitude": 45.472742,
+      "longitude": 9.192402,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/40980171"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1379,
+    "fields": {
+      "destination": 100,
+      "name": "Ostello Bello Grande",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 45.484206,
+      "longitude": 9.20541,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/368350056"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1380,
+    "fields": {
+      "destination": 100,
+      "name": "Uptown Palace",
+      "kind": "호텔",
+      "address": "Via Santa Sofia 10, Milano",
+      "latitude": 45.45749,
+      "longitude": 9.191947,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3991739848"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1381,
+    "fields": {
+      "destination": 100,
+      "name": "Villa Giovanna",
+      "kind": "호텔",
+      "address": "Via Giorgio Washington 42, Milano",
+      "latitude": 45.463323,
+      "longitude": 9.1547,
+      "image_url": "",
+      "grade": 1,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/584453550"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1382,
+    "fields": {
+      "destination": 100,
+      "name": "B&B Hotel Milano Sant'Ambrogio",
+      "kind": "호텔",
+      "address": "Via degli Olivetani 4, Milano",
+      "latitude": 45.462811,
+      "longitude": 9.169557,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4785126221"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1383,
+    "fields": {
+      "destination": 100,
+      "name": "Teodora B&B",
+      "kind": "게스트하우스·호스텔",
+      "address": "Via Benedetto Marcello 71",
+      "latitude": 45.481961,
+      "longitude": 9.208609,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12915007025"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1384,
+    "fields": {
+      "destination": 100,
+      "name": "Casa Vacanza Porta Venezia Home",
+      "kind": "아파트형",
+      "address": "Via Alessandro Tadino 9, Milano",
+      "latitude": 45.476857,
+      "longitude": 9.20554,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12615866114"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1385,
+    "fields": {
+      "destination": 100,
+      "name": "Residence Zara",
+      "kind": "아파트형",
+      "address": "Viale Zara 1, Milano",
+      "latitude": 45.490176,
+      "longitude": 9.19075,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3147203568"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1386,
+    "fields": {
+      "destination": 104,
+      "name": "HI Chicago",
+      "kind": "게스트하우스·호스텔",
+      "address": "East Ida B. Wells Drive 24, Chicago",
+      "latitude": 41.875893,
+      "longitude": -87.626537,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/147077318"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1387,
+    "fields": {
+      "destination": 104,
+      "name": "Embassy Suites by Hilton Chicago Downtown Magnificent Mile",
+      "kind": "호텔",
+      "address": "North Columbus Drive 511, Chicago",
+      "latitude": 41.891414,
+      "longitude": -87.619666,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/173328328"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1388,
+    "fields": {
+      "destination": 104,
+      "name": "Zen Loft",
+      "kind": "아파트형",
+      "address": "",
+      "latitude": 41.910699,
+      "longitude": -87.638285,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10101783971"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1389,
+    "fields": {
+      "destination": 104,
+      "name": "Grand House 424",
+      "kind": "게스트하우스·호스텔",
+      "address": "West Grand Avenue 840",
+      "latitude": 41.891313,
+      "longitude": -87.649191,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/13911034401"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1390,
+    "fields": {
+      "destination": 104,
+      "name": "Freehand Chicago",
+      "kind": "호텔",
+      "address": "East Ohio Street 17-19, Chicago",
+      "latitude": 41.892249,
+      "longitude": -87.627306,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/210680537"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1391,
+    "fields": {
+      "destination": 104,
+      "name": "Chicago Parthenon Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "South Halsted Street 310, Chicago",
+      "latitude": 41.877506,
+      "longitude": -87.647518,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9025468680"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1392,
+    "fields": {
+      "destination": 104,
+      "name": "University Club of Chicago",
+      "kind": "호텔",
+      "address": "East Monroe Street 76, Chicago",
+      "latitude": 41.881005,
+      "longitude": -87.624969,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/126982632"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1393,
+    "fields": {
+      "destination": 104,
+      "name": "Wheeler Mansion",
+      "kind": "게스트하우스·호스텔",
+      "address": "South Calumet Avenue 2020, Chicago",
+      "latitude": 41.854905,
+      "longitude": -87.619407,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/210965683"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1394,
+    "fields": {
+      "destination": 104,
+      "name": "Silversmith Hotel Chicago Downtown",
+      "kind": "호텔",
+      "address": "South Wabash Avenue 10, Chicago",
+      "latitude": 41.881652,
+      "longitude": -87.626655,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/148164105"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1395,
+    "fields": {
+      "destination": 104,
+      "name": "City Scene Bed & Breakfast",
+      "kind": "게스트하우스·호스텔",
+      "address": "North Clifton Avenue 2101, Chicago",
+      "latitude": 41.919986,
+      "longitude": -87.656872,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3209044840"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1396,
+    "fields": {
+      "destination": 104,
+      "name": "Trump International Hotel & Tower Chicago",
+      "kind": "호텔",
+      "address": "North Wabash Avenue 401, Chicago",
+      "latitude": 41.888873,
+      "longitude": -87.626457,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/64594680"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1397,
+    "fields": {
+      "destination": 104,
+      "name": "Benedictine Bed and Breakfast",
+      "kind": "게스트하우스·호스텔",
+      "address": "South Aberdeen Street 3111, Chicago",
+      "latitude": 41.837593,
+      "longitude": -87.653277,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/210169304"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1398,
+    "fields": {
+      "destination": 104,
+      "name": "The Allegro Royal Sonesta Hotel Chicago Loop",
+      "kind": "호텔",
+      "address": "West Randolph Street 171, Chicago",
+      "latitude": 41.884178,
+      "longitude": -87.6333,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/210671541"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1399,
+    "fields": {
+      "destination": 104,
+      "name": "Holiday Jones",
+      "kind": "게스트하우스·호스텔",
+      "address": "West Division Street 1659, Chicago",
+      "latitude": 41.903006,
+      "longitude": -87.670962,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3575105694"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1400,
+    "fields": {
+      "destination": 104,
+      "name": "The Royal Sonesta Chicago River North",
+      "kind": "호텔",
+      "address": "North State Street 505, Chicago",
+      "latitude": 41.891149,
+      "longitude": -87.627802,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1666768375"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1401,
+    "fields": {
+      "destination": 105,
+      "name": "Sonder Ovation",
+      "kind": "호텔",
+      "address": "South Broad Street 701",
+      "latitude": 39.94266,
+      "longitude": -75.165455,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12706314909"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1402,
+    "fields": {
+      "destination": 105,
+      "name": "Apple Hostels Philadelphia",
+      "kind": "게스트하우스·호스텔",
+      "address": "South Bank Street 32, Philadelphia",
+      "latitude": 39.948835,
+      "longitude": -75.145248,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/335689483"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1403,
+    "fields": {
+      "destination": 105,
+      "name": "Sonder Onyx",
+      "kind": "아파트형",
+      "address": "North 15th Street 305",
+      "latitude": 39.958524,
+      "longitude": -75.163866,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12621511206"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1404,
+    "fields": {
+      "destination": 105,
+      "name": "Hilton Garden Inn",
+      "kind": "호텔",
+      "address": "Penn Avenue 1, Camden",
+      "latitude": 39.950187,
+      "longitude": -75.13019,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/787324227"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1405,
+    "fields": {
+      "destination": 105,
+      "name": "Apple Hostels",
+      "kind": "게스트하우스·호스텔",
+      "address": "South Bank Street 33, Philadelphia",
+      "latitude": 39.948921,
+      "longitude": -75.145063,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12229752739"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1406,
+    "fields": {
+      "destination": 105,
+      "name": "The Witherspoon",
+      "kind": "아파트형",
+      "address": "South Juniper Street 130, Philadelphia",
+      "latitude": 39.9496,
+      "longitude": -75.163106,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/11100368205"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1407,
+    "fields": {
+      "destination": 105,
+      "name": "Renaissance Philadelphia Downtown Hotel",
+      "kind": "호텔",
+      "address": "Chestnut Street 401, Philadelphia",
+      "latitude": 39.949051,
+      "longitude": -75.147884,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/332786633"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1408,
+    "fields": {
+      "destination": 105,
+      "name": "The Philadelphia House",
+      "kind": "게스트하우스·호스텔",
+      "address": "North 2nd Street 17, Philadelphia",
+      "latitude": 39.950544,
+      "longitude": -75.143416,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/338550371"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1409,
+    "fields": {
+      "destination": 105,
+      "name": "602 N 5th St, Unit 9",
+      "kind": "아파트형",
+      "address": "North 5th Street 602, Philadelphia",
+      "latitude": 39.962331,
+      "longitude": -75.147538,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8786425646"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1410,
+    "fields": {
+      "destination": 105,
+      "name": "Wyndham Philadelphia Historic District",
+      "kind": "호텔",
+      "address": "Arch Street 400, Philadelphia",
+      "latitude": 39.952046,
+      "longitude": -75.147335,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/334665984"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1411,
+    "fields": {
+      "destination": 105,
+      "name": "Thomas Bond House",
+      "kind": "게스트하우스·호스텔",
+      "address": "South 2nd Street 129, Philadelphia",
+      "latitude": 39.947503,
+      "longitude": -75.144033,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/335689498"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1412,
+    "fields": {
+      "destination": 105,
+      "name": "The Logan Philadelphia, Curio Collection by Hilton",
+      "kind": "호텔",
+      "address": "Logan Square 1, Philadelphia",
+      "latitude": 39.956688,
+      "longitude": -75.170125,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/252221805"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1413,
+    "fields": {
+      "destination": 105,
+      "name": "La Reserve Bed and Breakfasst",
+      "kind": "게스트하우스·호스텔",
+      "address": "Pine Street 1804, Philadelphia",
+      "latitude": 39.9463,
+      "longitude": -75.171787,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12048922574"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1414,
+    "fields": {
+      "destination": 105,
+      "name": "Canopy by Hilton Philadelphia Center City",
+      "kind": "호텔",
+      "address": "Ludlow Street 1180, Philadelphia",
+      "latitude": 39.951117,
+      "longitude": -75.159787,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8410338677"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1415,
+    "fields": {
+      "destination": 105,
+      "name": "Henry",
+      "kind": "게스트하우스·호스텔",
+      "address": "North 10th Street 615 a2",
+      "latitude": 39.963123,
+      "longitude": -75.1541,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8122169017"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1416,
+    "fields": {
+      "destination": 107,
+      "name": "Phoenix Park Hotel",
+      "kind": "호텔",
+      "address": "North Capitol Street Northwest 520",
+      "latitude": 38.897085,
+      "longitude": -77.009469,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phoenix_Park_Hotel.jpg?width=800",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/48040920"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1417,
+    "fields": {
+      "destination": 107,
+      "name": "High Road Hostel DC",
+      "kind": "게스트하우스·호스텔",
+      "address": "Belmont Road Northwest 1804, Washington",
+      "latitude": 38.920407,
+      "longitude": -77.042278,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4148260489"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1418,
+    "fields": {
+      "destination": 107,
+      "name": "President Madison",
+      "kind": "아파트형",
+      "address": "Florida Avenue Northwest 1908",
+      "latitude": 38.915042,
+      "longitude": -77.044602,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5794202554"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1419,
+    "fields": {
+      "destination": 107,
+      "name": "Waldorf Astoria Washington DC",
+      "kind": "호텔",
+      "address": "Pennsylvania Avenue Northwest 1100, Washington",
+      "latitude": 38.894096,
+      "longitude": -77.027581,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/66418840"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1420,
+    "fields": {
+      "destination": 107,
+      "name": "DUO Housing",
+      "kind": "게스트하우스·호스텔",
+      "address": "11th Street Northwest 1223, Washington",
+      "latitude": 38.906466,
+      "longitude": -77.026732,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/55316319"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1421,
+    "fields": {
+      "destination": 107,
+      "name": "Vaughan Place at McLean Gardens",
+      "kind": "아파트형",
+      "address": "38th Street Northwest 3401, Washington",
+      "latitude": 38.935952,
+      "longitude": -77.073781,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1065889538"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1422,
+    "fields": {
+      "destination": 107,
+      "name": "AKA White House",
+      "kind": "호텔",
+      "address": "H Street Northwest 1710, Washington",
+      "latitude": 38.899927,
+      "longitude": -77.040355,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/66420126"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1423,
+    "fields": {
+      "destination": 107,
+      "name": "William Lewis House Bed & Breakfast",
+      "kind": "게스트하우스·호스텔",
+      "address": "R Street Northwest 1309",
+      "latitude": 38.912793,
+      "longitude": -77.030114,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/759624352"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1424,
+    "fields": {
+      "destination": 107,
+      "name": "Lloyd Apartments",
+      "kind": "아파트형",
+      "address": "",
+      "latitude": 38.841284,
+      "longitude": -77.073714,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7911181288"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1425,
+    "fields": {
+      "destination": 107,
+      "name": "Hyatt Place",
+      "kind": "호텔",
+      "address": "E Street Southwest 400, Washington",
+      "latitude": 38.882906,
+      "longitude": -77.017977,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/48085044"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1426,
+    "fields": {
+      "destination": 107,
+      "name": "Swann House",
+      "kind": "게스트하우스·호스텔",
+      "address": "New Hampshire Avenue Northwest 1808",
+      "latitude": 38.914558,
+      "longitude": -77.03928,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/759552817"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1427,
+    "fields": {
+      "destination": 107,
+      "name": "The Westin Washington, DC Downtown",
+      "kind": "호텔",
+      "address": "9th Street Northwest 999, Washington",
+      "latitude": 38.901508,
+      "longitude": -77.023693,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/754896185"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1428,
+    "fields": {
+      "destination": 107,
+      "name": "U Street Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "13th Street Northwest 1931",
+      "latitude": 38.916657,
+      "longitude": -77.029351,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/67133656"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1429,
+    "fields": {
+      "destination": 107,
+      "name": "State Plaza Hotel",
+      "kind": "호텔",
+      "address": "E Street Northwest 2117, Washington",
+      "latitude": 38.896684,
+      "longitude": -77.047515,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1020448074"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1430,
+    "fields": {
+      "destination": 107,
+      "name": "Capitol Comfort Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "7th Street Northwest 1610, Washington",
+      "latitude": 38.911552,
+      "longitude": -77.022232,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/55320075"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1431,
+    "fields": {
+      "destination": 94,
+      "name": "InterContinental Yokohama Grand Hotel",
+      "kind": "호텔",
+      "address": "1, 横浜市",
+      "latitude": 35.457688,
+      "longitude": 139.637397,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/57932445"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1432,
+    "fields": {
+      "destination": 94,
+      "name": "Oakwood Suites Yokohama",
+      "kind": "호텔",
+      "address": "2, 横浜市",
+      "latitude": 35.451092,
+      "longitude": 139.635919,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8189715553"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1433,
+    "fields": {
+      "destination": 94,
+      "name": "APA Hotel ＆ Resort Yokohama Bay Tower",
+      "kind": "리조트",
+      "address": "3, 横浜市",
+      "latitude": 35.451748,
+      "longitude": 139.638165,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/905909672"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1434,
+    "fields": {
+      "destination": 94,
+      "name": "global cabin Yokohama Chukagai",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 35.442031,
+      "longitude": 139.645326,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/89395772"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1435,
+    "fields": {
+      "destination": 94,
+      "name": "セレナハイム野毛山",
+      "kind": "아파트형",
+      "address": "西戸部町1-64-5",
+      "latitude": 35.446547,
+      "longitude": 139.622273,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6375805789"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1436,
+    "fields": {
+      "destination": 94,
+      "name": "Hilton Garden Inn Yokohama Minatomirai",
+      "kind": "호텔",
+      "address": "4, 横浜市",
+      "latitude": 35.463092,
+      "longitude": 139.632607,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/913875858"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1437,
+    "fields": {
+      "destination": 94,
+      "name": "Comfort Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.446728,
+      "longitude": 139.637003,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2319157147"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1438,
+    "fields": {
+      "destination": 94,
+      "name": "カプセルプラス",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 35.466359,
+      "longitude": 139.617821,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/159799613"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1439,
+    "fields": {
+      "destination": 94,
+      "name": "セレナハイム 野毛山公園",
+      "kind": "아파트형",
+      "address": "西戸部町1",
+      "latitude": 35.44651,
+      "longitude": 139.622008,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6375805788"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1440,
+    "fields": {
+      "destination": 94,
+      "name": "InterContinental Yokohama Pier 8",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.455702,
+      "longitude": 139.641845,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10772469116"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1441,
+    "fields": {
+      "destination": 94,
+      "name": "Guesthouse Futareno",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 35.448558,
+      "longitude": 139.627178,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/441382302"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1442,
+    "fields": {
+      "destination": 94,
+      "name": "横浜ウェイサイドマンション",
+      "kind": "아파트형",
+      "address": "神奈川区台町1-8",
+      "latitude": 35.470342,
+      "longitude": 139.625509,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6384700285"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1443,
+    "fields": {
+      "destination": 94,
+      "name": "FRESSA",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.449603,
+      "longitude": 139.636229,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5139091725"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1444,
+    "fields": {
+      "destination": 94,
+      "name": "Hiromas Hostel Chinatown",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 35.444204,
+      "longitude": 139.644533,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/11171145837"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1445,
+    "fields": {
+      "destination": 94,
+      "name": "ライオンズマンション台町第2",
+      "kind": "아파트형",
+      "address": "神奈川区台町1-4",
+      "latitude": 35.470428,
+      "longitude": 139.625685,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6384700385"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1446,
+    "fields": {
+      "destination": 95,
+      "name": "Toyoko Inn",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.702325,
+      "longitude": 139.952264,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/718766207"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1447,
+    "fields": {
+      "destination": 95,
+      "name": "Omotenashi LAB",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 35.719651,
+      "longitude": 140.233103,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6176419533"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1448,
+    "fields": {
+      "destination": 95,
+      "name": "Super Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.691631,
+      "longitude": 139.926597,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6618483217"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1449,
+    "fields": {
+      "destination": 95,
+      "name": "Hotel New Otani Makuhari",
+      "kind": "호텔",
+      "address": "3, 千葉市",
+      "latitude": 35.645038,
+      "longitude": 140.038895,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1191346737"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1450,
+    "fields": {
+      "destination": 95,
+      "name": "ホテルパーマン",
+      "kind": "호텔",
+      "address": "26-3, 千葉市",
+      "latitude": 35.613423,
+      "longitude": 140.121419,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7729483243"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1451,
+    "fields": {
+      "destination": 95,
+      "name": "The CUBE Hotel Chiba",
+      "kind": "호텔",
+      "address": "45, 千葉市",
+      "latitude": 35.602143,
+      "longitude": 140.110821,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2822168667"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1452,
+    "fields": {
+      "destination": 95,
+      "name": "HOTEL CENTURY",
+      "kind": "호텔",
+      "address": "8, 千葉市",
+      "latitude": 35.613639,
+      "longitude": 140.121517,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10733272398"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1453,
+    "fields": {
+      "destination": 95,
+      "name": "Hotel Sunroute Chiba",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.61314,
+      "longitude": 140.11244,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3655242525"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1454,
+    "fields": {
+      "destination": 95,
+      "name": "Matsui Garden Hotel Chiba",
+      "kind": "호텔",
+      "address": "1, 千葉市",
+      "latitude": 35.610368,
+      "longitude": 140.121777,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/24025559"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1455,
+    "fields": {
+      "destination": 95,
+      "name": "APA Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.605961,
+      "longitude": 140.119495,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/13604542626"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1456,
+    "fields": {
+      "destination": 95,
+      "name": "Dormy Inn Chiba City Soga",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.581267,
+      "longitude": 140.13285,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2681634301"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1457,
+    "fields": {
+      "destination": 95,
+      "name": "チサンイン千葉浜野R16",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 35.550346,
+      "longitude": 140.135701,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7237838666"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1458,
+    "fields": {
+      "destination": 99,
+      "name": "DoubleTree by Hilton Ankara Ankamall",
+      "kind": "호텔",
+      "address": "GaziMahallesi Mevlana Bulvari 2/F, Ankara",
+      "latitude": 39.951781,
+      "longitude": 32.832406,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/402225957"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1459,
+    "fields": {
+      "destination": 99,
+      "name": "Yeni Bahar Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.94423,
+      "longitude": 32.85432,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1352071322"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1460,
+    "fields": {
+      "destination": 99,
+      "name": "Canbek Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.944758,
+      "longitude": 32.853691,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1352071303"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1461,
+    "fields": {
+      "destination": 99,
+      "name": "Tandoğan Orduevi",
+      "kind": "게스트하우스·호스텔",
+      "address": "Gazi Mustafa Kemal Blv., Eti Mahallesi",
+      "latitude": 39.935595,
+      "longitude": 32.838549,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6553303185"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1462,
+    "fields": {
+      "destination": 99,
+      "name": "Cihan Palas",
+      "kind": "호텔",
+      "address": "Sanayi Caddesi 5",
+      "latitude": 39.940911,
+      "longitude": 32.85583,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12198620601"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1463,
+    "fields": {
+      "destination": 99,
+      "name": "Royal Carine Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.944961,
+      "longitude": 32.854438,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1352057623"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1464,
+    "fields": {
+      "destination": 99,
+      "name": "Asal Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.944441,
+      "longitude": 32.854329,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1352071319"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1465,
+    "fields": {
+      "destination": 99,
+      "name": "Elif Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.944877,
+      "longitude": 32.853775,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1352071304"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1466,
+    "fields": {
+      "destination": 99,
+      "name": "Özel Nurettin Topçu Erkek Öğrenci Yurdu",
+      "kind": "게스트하우스·호스텔",
+      "address": "757 Caddesi 1, Altındağ/Ankara",
+      "latitude": 39.939589,
+      "longitude": 32.87815,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/13569818873"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1467,
+    "fields": {
+      "destination": 99,
+      "name": "Yavuz hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.941155,
+      "longitude": 32.858989,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5119663222"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1468,
+    "fields": {
+      "destination": 99,
+      "name": "Turist Otel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 39.945186,
+      "longitude": 32.854395,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1272362442"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1469,
+    "fields": {
+      "destination": 99,
+      "name": "Deeps Hostel Ankara 2",
+      "kind": "게스트하우스·호스텔",
+      "address": "Libya Caddesi 70",
+      "latitude": 39.915405,
+      "longitude": 32.861864,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/13206506101"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1470,
+    "fields": {
+      "destination": 99,
+      "name": "Radisson Blu Hotel Ankara",
+      "kind": "호텔",
+      "address": "Istiklal Caddesi 20, Altındağ/Ankara",
+      "latitude": 39.939781,
+      "longitude": 32.851531,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/67624850"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1471,
+    "fields": {
+      "destination": 99,
+      "name": "Ankara HiltonSA",
+      "kind": "호텔",
+      "address": "Tahran Caddesi 12, Çankaya/Ankara",
+      "latitude": 39.901681,
+      "longitude": 32.864365,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/67522915"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1472,
+    "fields": {
+      "destination": 99,
+      "name": "Agate Hotel",
+      "kind": "게스트하우스·호스텔",
+      "address": "Silahtar Caddesi",
+      "latitude": 39.943691,
+      "longitude": 32.820163,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/8219390917"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1473,
+    "fields": {
+      "destination": 102,
+      "name": "Hotel an der Messe",
+      "kind": "호텔",
+      "address": "Westendstraße 104, Frankfurt am Main",
+      "latitude": 50.115694,
+      "longitude": 8.653313,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/632792271"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1474,
+    "fields": {
+      "destination": 102,
+      "name": "Hotel Miramar",
+      "kind": "호텔",
+      "address": "Berliner Straße 31",
+      "latitude": 50.111744,
+      "longitude": 8.68288,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2561866476"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1475,
+    "fields": {
+      "destination": 102,
+      "name": "Motel One Frankfurt-Römer",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 50.110304,
+      "longitude": 8.677909,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6069856780"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1476,
+    "fields": {
+      "destination": 102,
+      "name": "Ipartment Frankfurt-Bahnhofsviertel",
+      "kind": "아파트형",
+      "address": "Taunusstraße 33, Frankfurt am Main",
+      "latitude": 50.108958,
+      "longitude": 8.666594,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/157460704"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1477,
+    "fields": {
+      "destination": 102,
+      "name": "Five Elements Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "Moselstraße 40, Frankfurt am Main",
+      "latitude": 50.109089,
+      "longitude": 8.665472,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/157460719"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1478,
+    "fields": {
+      "destination": 102,
+      "name": "eurotel Haus 3",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 50.10281,
+      "longitude": 8.775917,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/172380555"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1479,
+    "fields": {
+      "destination": 102,
+      "name": "Lindner Hotel Frankfurt Main Plaza",
+      "kind": "호텔",
+      "address": "Walther-von-Cronberg-Platz 1, Frankfurt am Main",
+      "latitude": 50.106181,
+      "longitude": 8.695695,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/28269144"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1480,
+    "fields": {
+      "destination": 102,
+      "name": "Fair Hotel Villa Diana",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 50.115251,
+      "longitude": 8.657259,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1874139965"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1481,
+    "fields": {
+      "destination": 102,
+      "name": "Hyatt House Frankfurt Goetheplatz",
+      "kind": "호텔",
+      "address": "Große Gallusstraße 10, Frankfurt am Main",
+      "latitude": 50.112017,
+      "longitude": 8.674379,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/1364986121"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1482,
+    "fields": {
+      "destination": 102,
+      "name": "Brera Serviced Apartments Frankfurt-Oper",
+      "kind": "아파트형",
+      "address": "",
+      "latitude": 50.108352,
+      "longitude": 8.671257,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9884062744"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1483,
+    "fields": {
+      "destination": 102,
+      "name": "The Corner Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 50.109415,
+      "longitude": 8.661298,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2193241757"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1484,
+    "fields": {
+      "destination": 102,
+      "name": "IntercityHotel Frankfurt Hauptbahnhof Süd",
+      "kind": "호텔",
+      "address": "Mannheimer Straße 21, Frankfurt am Main",
+      "latitude": 50.104958,
+      "longitude": 8.662839,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/529500875"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1485,
+    "fields": {
+      "destination": 102,
+      "name": "Premier Inn Frankfurt City Centre",
+      "kind": "호텔",
+      "address": "Elbestraße 5, Frankfurt am Main",
+      "latitude": 50.107067,
+      "longitude": 8.669209,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/174140524"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1486,
+    "fields": {
+      "destination": 102,
+      "name": "Gekko House",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 50.106009,
+      "longitude": 8.652858,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12422865725"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1487,
+    "fields": {
+      "destination": 102,
+      "name": "Trip Inn Residence Frankfurt",
+      "kind": "아파트형",
+      "address": "",
+      "latitude": 50.108947,
+      "longitude": 8.695619,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9927446585"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1488,
+    "fields": {
+      "destination": 106,
+      "name": "Four Seasons Seattle",
+      "kind": "호텔",
+      "address": "Union Street 99, Seattle",
+      "latitude": 47.607381,
+      "longitude": -122.339165,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/357283830"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1489,
+    "fields": {
+      "destination": 106,
+      "name": "Green Tortoise Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "Pike Street 105, Seattle",
+      "latitude": 47.608835,
+      "longitude": -122.339592,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2397493407"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1490,
+    "fields": {
+      "destination": 106,
+      "name": "State Hotel Seattle",
+      "kind": "아파트형",
+      "address": "1st Avenue South 114 1/2, Seattle",
+      "latitude": 47.601154,
+      "longitude": -122.333896,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2357587274"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1491,
+    "fields": {
+      "destination": 106,
+      "name": "Seattle Marriott Waterfront",
+      "kind": "호텔",
+      "address": "Alaskan Way 2100, Seattle",
+      "latitude": 47.610692,
+      "longitude": -122.346593,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/223927903"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1492,
+    "fields": {
+      "destination": 106,
+      "name": "Pensione Nichols B&B",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 47.610594,
+      "longitude": -122.342327,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2169291695"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1493,
+    "fields": {
+      "destination": 106,
+      "name": "AMLI Arc",
+      "kind": "아파트형",
+      "address": "Boren Avenue 1800",
+      "latitude": 47.616524,
+      "longitude": -122.331373,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5800429953"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1494,
+    "fields": {
+      "destination": 106,
+      "name": "citizenM",
+      "kind": "호텔",
+      "address": "Westlake Avenue North 201, Seattle",
+      "latitude": 47.619967,
+      "longitude": -122.338878,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/492680045"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1495,
+    "fields": {
+      "destination": 106,
+      "name": "Hostel Fish",
+      "kind": "게스트하우스·호스텔",
+      "address": "2nd Avenue 2327, Seattle",
+      "latitude": 47.614467,
+      "longitude": -122.346725,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12790172987"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1496,
+    "fields": {
+      "destination": 106,
+      "name": "Hilton Garden Inn Seattle Downtown",
+      "kind": "호텔",
+      "address": "Boren Avenue 1821, Seattle",
+      "latitude": 47.616155,
+      "longitude": -122.331956,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/223937045"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1497,
+    "fields": {
+      "destination": 106,
+      "name": "The Corona",
+      "kind": "게스트하우스·호스텔",
+      "address": "2nd Avenue 606, Seattle",
+      "latitude": 47.602627,
+      "longitude": -122.332563,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1216904619"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1498,
+    "fields": {
+      "destination": 106,
+      "name": "Hilton Motif Seattle",
+      "kind": "호텔",
+      "address": "5th Avenue 1415, Seattle",
+      "latitude": 47.610015,
+      "longitude": -122.335535,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/232078049"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1499,
+    "fields": {
+      "destination": 106,
+      "name": "HI-Seattle at American Hotels",
+      "kind": "게스트하우스·호스텔",
+      "address": "South King Street 520, Seattle",
+      "latitude": 47.598462,
+      "longitude": -122.326729,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1730800434"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1500,
+    "fields": {
+      "destination": 106,
+      "name": "Travelodge Seattle by the Space Needle",
+      "kind": "호텔",
+      "address": "6th Avenue North 200, Seattle",
+      "latitude": 47.620143,
+      "longitude": -122.344622,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/217604426"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1501,
+    "fields": {
+      "destination": 106,
+      "name": "Adelaide Apartment",
+      "kind": "게스트하우스·호스텔",
+      "address": "Northeast 47th Street 1315, Seattle",
+      "latitude": 47.662938,
+      "longitude": -122.313568,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1158397876"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1502,
+    "fields": {
+      "destination": 106,
+      "name": "The Westin Seattle",
+      "kind": "호텔",
+      "address": "5th Avenue 1900, Seattle",
+      "latitude": 47.6137,
+      "longitude": -122.338271,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/331291911"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1503,
+    "fields": {
+      "destination": 101,
+      "name": "Culture Hotel Centro Storico",
+      "kind": "호텔",
+      "address": "Via Monteoliveto 15, Napoli",
+      "latitude": 40.84433,
+      "longitude": 14.251878,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3362140227"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1504,
+    "fields": {
+      "destination": 101,
+      "name": "B&B Luna Caprese",
+      "kind": "게스트하우스·호스텔",
+      "address": "Via Chiatamone 7, Napoli",
+      "latitude": 40.831077,
+      "longitude": 14.24493,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "pool": false,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3671547482"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1505,
+    "fields": {
+      "destination": 101,
+      "name": "MH Design Hotel",
+      "kind": "호텔",
+      "address": "Via Chiaia 245, Napoli",
+      "latitude": 40.836882,
+      "longitude": 14.247897,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4247003171"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1506,
+    "fields": {
+      "destination": 101,
+      "name": "B&B delle Palme",
+      "kind": "게스트하우스·호스텔",
+      "address": "Vico Vetriera 15",
+      "latitude": 40.837191,
+      "longitude": 14.239419,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9858224147"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1507,
+    "fields": {
+      "destination": 101,
+      "name": "Palazzo D'Auria",
+      "kind": "아파트형",
+      "address": "Via Nilo 20, Napoli",
+      "latitude": 40.849172,
+      "longitude": 14.256174,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9087609771"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1508,
+    "fields": {
+      "destination": 101,
+      "name": "Luxury Art Resort Galleria Umberto I",
+      "kind": "리조트",
+      "address": "Galleria Umberto I 83, Napoli",
+      "latitude": 40.83827,
+      "longitude": 14.24927,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5256502107"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1509,
+    "fields": {
+      "destination": 101,
+      "name": "Hotel Matilde",
+      "kind": "호텔",
+      "address": "Piazzetta Matilde Serao 7/piano 1 - interno 1, Napoli",
+      "latitude": 40.838232,
+      "longitude": 14.248943,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12455445942"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1510,
+    "fields": {
+      "destination": 101,
+      "name": "Melisurgo Property",
+      "kind": "아파트형",
+      "address": "Via Guglielmo Melisurgo 4",
+      "latitude": 40.84006,
+      "longitude": 14.255245,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/6943713459"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1511,
+    "fields": {
+      "destination": 101,
+      "name": "Hotel Casanova",
+      "kind": "호텔",
+      "address": "Corso Giuseppe Garibaldi 333, Napoli",
+      "latitude": 40.855202,
+      "longitude": 14.267753,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2145476924"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1512,
+    "fields": {
+      "destination": 101,
+      "name": "Hotel Royal Continental",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 40.83023,
+      "longitude": 14.24725,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "pool": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/4779351"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1513,
+    "fields": {
+      "destination": 101,
+      "name": "B&B A un passo da",
+      "kind": "게스트하우스·호스텔",
+      "address": "Via Nardones 8, Napoli",
+      "latitude": 40.837252,
+      "longitude": 14.247869,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4258814388"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1514,
+    "fields": {
+      "destination": 101,
+      "name": "Chiaia Hotel de Charme",
+      "kind": "호텔",
+      "address": "Via Chiaia 216, Napoli",
+      "latitude": 40.836595,
+      "longitude": 14.246505,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3501305732"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1515,
+    "fields": {
+      "destination": 101,
+      "name": "Hotel Santa Brigida",
+      "kind": "호텔",
+      "address": "Via Santa Brigida 6, Napoli",
+      "latitude": 40.839283,
+      "longitude": 14.2488,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5258115844"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1516,
+    "fields": {
+      "destination": 101,
+      "name": "IstayinToledo Luxury Guest House",
+      "kind": "아파트형",
+      "address": "Via Armando Diaz 8, Napoli",
+      "latitude": 40.842369,
+      "longitude": 14.249016,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/5584806350"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1517,
+    "fields": {
+      "destination": 101,
+      "name": "De Bonart Naples, Curio Collection by Hilton",
+      "kind": "호텔",
+      "address": "Corso Vittorio Emanuele 133, Napoli",
+      "latitude": 40.836855,
+      "longitude": 14.22946,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/417856731"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1518,
+    "fields": {
+      "destination": 103,
+      "name": "Elbflorenz",
+      "kind": "호텔",
+      "address": "Rosenstraße 36, Dresden",
+      "latitude": 51.047877,
+      "longitude": 13.722262,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true,
+        "elevator": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/277692451"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1519,
+    "fields": {
+      "destination": 103,
+      "name": "Premier Inn Dresden City Zentrum",
+      "kind": "호텔",
+      "address": "Dr.-Külz-Ring 15a, Dresden",
+      "latitude": 51.047705,
+      "longitude": 13.738102,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/171928281"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1520,
+    "fields": {
+      "destination": 103,
+      "name": "Meininger Hotel",
+      "kind": "호텔",
+      "address": "Wiener Platz 5, Dresden",
+      "latitude": 51.042367,
+      "longitude": 13.72969,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "breakfast": true,
+        "parking": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9223785747"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1521,
+    "fields": {
+      "destination": 103,
+      "name": "ibis budget Dresden City",
+      "kind": "호텔",
+      "address": "Wilsdruffer Straße 25, Dresden",
+      "latitude": 51.05047,
+      "longitude": 13.734786,
+      "image_url": "",
+      "grade": 1,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1594445676"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1522,
+    "fields": {
+      "destination": 103,
+      "name": "DJH Jugendgästehaus Dresden",
+      "kind": "게스트하우스·호스텔",
+      "address": "Maternistraße 22, Dresden",
+      "latitude": 51.048856,
+      "longitude": 13.724601,
+      "image_url": "",
+      "grade": 4,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/23005730"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1523,
+    "fields": {
+      "destination": 103,
+      "name": "Vacation rentals in Dresden Down Town",
+      "kind": "아파트형",
+      "address": "Rähnitzgasse 7, Dresden",
+      "latitude": 51.059275,
+      "longitude": 13.740608,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": false
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/235149491"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1524,
+    "fields": {
+      "destination": 103,
+      "name": "Gästezimmer im Hofgärtnerhaus",
+      "kind": "게스트하우스·호스텔",
+      "address": "Brühlscher Garten 4",
+      "latitude": 51.052093,
+      "longitude": 13.745409,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2751452914"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1525,
+    "fields": {
+      "destination": 103,
+      "name": "DJH Jugendherberge Dresden „Rudi Arndt“",
+      "kind": "게스트하우스·호스텔",
+      "address": "Hübnerstraße 11, Dresden",
+      "latitude": 51.034067,
+      "longitude": 13.725891,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/12802696348"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1526,
+    "fields": {
+      "destination": 103,
+      "name": "City Cottage Dresden",
+      "kind": "펜션·독채",
+      "address": "Louisenstraße 11 HH, Dresden",
+      "latitude": 51.067863,
+      "longitude": 13.749255,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3539477044"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1527,
+    "fields": {
+      "destination": 103,
+      "name": "Zimmervermietung Freudenthal",
+      "kind": "게스트하우스·호스텔",
+      "address": "Maxim-Gorki-Straße 4, Radebeul",
+      "latitude": 51.104382,
+      "longitude": 13.674605,
+      "image_url": "",
+      "grade": 1,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3779783548"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1528,
+    "fields": {
+      "destination": 103,
+      "name": "Ferienhaus Ryssel",
+      "kind": "펜션·독채",
+      "address": "Saalhausener Straße 4, Freital",
+      "latitude": 51.017719,
+      "longitude": 13.637748,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/3765403460"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1529,
+    "fields": {
+      "destination": 103,
+      "name": "Hotel Taschenbergpalais Kempinski",
+      "kind": "호텔",
+      "address": "Taschenberg 3, Dresden",
+      "latitude": 51.0519,
+      "longitude": 13.73577,
+      "image_url": "",
+      "grade": 5,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/5671"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1530,
+    "fields": {
+      "destination": 103,
+      "name": "Star G Hotel Premium",
+      "kind": "호텔",
+      "address": "Altmarkt 4, Dresden",
+      "latitude": 51.049809,
+      "longitude": 13.739163,
+      "image_url": "",
+      "grade": 3,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4991243810"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1531,
+    "fields": {
+      "destination": 103,
+      "name": "Hyperion Hotel Dresden am Schloss",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 51.05211,
+      "longitude": 13.737802,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/10123823177"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1532,
+    "fields": {
+      "destination": 103,
+      "name": "B&B Hotel Dresden",
+      "kind": "호텔",
+      "address": "Weißeritzstraße 10, Dresden",
+      "latitude": 51.058008,
+      "longitude": 13.72463,
+      "image_url": "",
+      "grade": 2,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/49341942"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1533,
+    "fields": {
+      "destination": 108,
+      "name": "The Colonnade Hotel",
+      "kind": "호텔",
+      "address": "Huntington Avenue 120, Boston",
+      "latitude": 42.345726,
+      "longitude": -71.080931,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "gym": true,
+        "parking": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1667360408"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1534,
+    "fields": {
+      "destination": 108,
+      "name": "Maverick Suites",
+      "kind": "아파트형",
+      "address": "Newbury Street 245, Boston",
+      "latitude": 42.349836,
+      "longitude": -71.08265,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7848512634"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1535,
+    "fields": {
+      "destination": 108,
+      "name": "Friend Street Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "Friend Street 234, Boston",
+      "latitude": 42.364327,
+      "longitude": -71.061148,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/29867722"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1536,
+    "fields": {
+      "destination": 108,
+      "name": "The Fairmont Copley Plaza Hotel",
+      "kind": "호텔",
+      "address": "Saint James Avenue 138, Boston",
+      "latitude": 42.349061,
+      "longitude": -71.076183,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "parking": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/816347916"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1537,
+    "fields": {
+      "destination": 108,
+      "name": "HI Boston",
+      "kind": "게스트하우스·호스텔",
+      "address": "Stuart Street 19",
+      "latitude": 42.351101,
+      "longitude": -71.063362,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2299050787"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1538,
+    "fields": {
+      "destination": 108,
+      "name": "Mandarin Oriental",
+      "kind": "호텔",
+      "address": "Boylston Street 776, Boston",
+      "latitude": 42.348687,
+      "longitude": -71.0816,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "gym": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7866671395"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1539,
+    "fields": {
+      "destination": 108,
+      "name": "The Bryant",
+      "kind": "아파트형",
+      "address": "Columbus Avenue 303, Boston",
+      "latitude": 42.34672,
+      "longitude": -71.074726,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7809990664"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1540,
+    "fields": {
+      "destination": 108,
+      "name": "Oasis Guest House",
+      "kind": "게스트하우스·호스텔",
+      "address": "Edgerly Road 22, Boston",
+      "latitude": 42.345855,
+      "longitude": -71.087779,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/9668869"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1541,
+    "fields": {
+      "destination": 108,
+      "name": "Hilton Boston Back Bay",
+      "kind": "호텔",
+      "address": "Dalton Street 40, Boston",
+      "latitude": 42.346357,
+      "longitude": -71.085151,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hilton_Boston_Back_Bay.jpg?width=800",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/3252402"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1542,
+    "fields": {
+      "destination": 108,
+      "name": "Our Lady's Guild House",
+      "kind": "아파트형",
+      "address": "Charlesgate West 20, Boston",
+      "latitude": 42.348199,
+      "longitude": -71.093267,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7775144120"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1543,
+    "fields": {
+      "destination": 108,
+      "name": "Adams Bed & Breakfast",
+      "kind": "게스트하우스·호스텔",
+      "address": "Edgerly Road 14, Boston",
+      "latitude": 42.346062,
+      "longitude": -71.087881,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "relation/9668865"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1544,
+    "fields": {
+      "destination": 108,
+      "name": "The Eliot Hotel",
+      "kind": "호텔",
+      "address": "Commonwealth Avenue 370, Boston",
+      "latitude": 42.348687,
+      "longitude": -71.088747,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "parking": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/2350330785"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1545,
+    "fields": {
+      "destination": 108,
+      "name": "J Vue at the LMA",
+      "kind": "아파트형",
+      "address": "Saint Alphonsus Street 75",
+      "latitude": 42.334267,
+      "longitude": -71.100926,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4396172590"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1546,
+    "fields": {
+      "destination": 108,
+      "name": "Irving House",
+      "kind": "게스트하우스·호스텔",
+      "address": "Irving Street 24;26",
+      "latitude": 42.375526,
+      "longitude": -71.11069,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/29628699"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1547,
+    "fields": {
+      "destination": 108,
+      "name": "Marriott Vacation Club Pulse® at Custom House",
+      "kind": "호텔",
+      "address": "McKinley Square 3, Boston",
+      "latitude": 42.35908,
+      "longitude": -71.05365,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/4130242617"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1548,
+    "fields": {
+      "destination": 96,
+      "name": "JR Kyushu Station Hotel Kokura",
+      "kind": "호텔",
+      "address": "1, 北九州市",
+      "latitude": 33.886396,
+      "longitude": 130.882258,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {
+        "wifi": true,
+        "climate_control": true
+      },
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/9610834689"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1549,
+    "fields": {
+      "destination": 96,
+      "name": "UZUハウス",
+      "kind": "게스트하우스·호스텔",
+      "address": "",
+      "latitude": 33.958975,
+      "longitude": 130.949632,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/269849746"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1550,
+    "fields": {
+      "destination": 96,
+      "name": "Grand Palace Vantean Tokuriki",
+      "kind": "아파트형",
+      "address": "4-4-7",
+      "latitude": 33.825517,
+      "longitude": 130.867994,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/7210879085"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1551,
+    "fields": {
+      "destination": 96,
+      "name": "APA Hotel",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 33.888319,
+      "longitude": 130.882363,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/288623833"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1552,
+    "fields": {
+      "destination": 96,
+      "name": "Hinoyama Youth Hostel",
+      "kind": "게스트하우스·호스텔",
+      "address": "Mimosusogawa-chō",
+      "latitude": 33.968439,
+      "longitude": 130.959181,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/430280778"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1553,
+    "fields": {
+      "destination": 96,
+      "name": "Toyoko Inn",
+      "kind": "호텔",
+      "address": "",
+      "latitude": 33.885046,
+      "longitude": 130.884842,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/289951835"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1554,
+    "fields": {
+      "destination": 96,
+      "name": "Shunpanro",
+      "kind": "호텔",
+      "address": "2, 下関市",
+      "latitude": 33.959144,
+      "longitude": 130.948101,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "way/269846700"
+    }
+  },
+  {
+    "model": "places.lodging",
+    "pk": 1555,
+    "fields": {
+      "destination": 96,
+      "name": "Toyoko Inn Kokura-eki Shinkansen-guchi",
+      "kind": "호텔",
+      "address": "18",
+      "latitude": 33.886104,
+      "longitude": 130.887418,
+      "image_url": "",
+      "grade": null,
+      "price": null,
+      "capacity": null,
+      "facilities": {},
+      "nearby": {},
+      "source": "OpenStreetMap",
+      "source_id": "node/1665553321"
+    }
   }
 ]
