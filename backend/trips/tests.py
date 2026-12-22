@@ -372,6 +372,8 @@ class TripDetailTests(TripTestCase):
         self.assertEqual(response.data['count'], 1)
         row = response.data['results'][0]
         self.assertEqual((row['id'], row['destination_name']), (mine.pk, '부산'))
+        # 여행 이름 예시를 만들 때 인원을 쓴다.
+        self.assertEqual(row['people'], mine.people)
         self.assertNotIn('preferences', row)
         self.assertNotIn('budget', row)
 
@@ -432,6 +434,29 @@ class TripDetailTests(TripTestCase):
         self.patch(trip_id, title='겨울 여행')
         response = self.patch(trip_id, destination=self.osaka.pk)
         self.assertEqual(response.data['title'], '겨울 여행')
+
+    def test_rename(self):
+        trip = self.trip(destination=self.busan, title='부산 여행')
+        Recommendation.objects.create(
+            trip=trip, destination=self.busan, rank=1, score=90,
+            score_detail={}, ai_reason='이유',
+        )
+        response = self.patch(trip.pk, title='  친구 셋이 떠나는 부산 먹방  ')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['title'], '친구 셋이 떠나는 부산 먹방')
+        # 이름만 바꾸면 추천 결과는 그대로 둔다.
+        self.assertTrue(Recommendation.objects.filter(trip=trip).exists())
+        for title, message in (
+            ('   ', '여행 이름을 입력해 주세요.'),
+            (None, '여행 이름을 입력해 주세요.'),
+            ('가' * 101, '여행 이름은 100자까지 쓸 수 있습니다.'),
+        ):
+            response = self.patch(trip.pk, title=title)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.data['title'], [message])
+        trip.refresh_from_db()
+        self.assertEqual(trip.title, '친구 셋이 떠나는 부산 먹방')
+        self.assertEqual(self.patch(trip.pk, title='가' * 100).status_code, 200)
 
     def test_old_recommendations_are_removed(self):
         trip = self.trip()

@@ -44,7 +44,7 @@ class TripListSerializer(serializers.ModelSerializer):
         model = Trip
         fields = [
             'id', 'title', 'destination', 'destination_name', 'cities',
-            'start_date', 'end_date', 'is_public', 'schedule_count',
+            'start_date', 'end_date', 'people', 'is_public', 'schedule_count',
         ]
 
     def get_cities(self, trip):
@@ -286,7 +286,12 @@ class TripSerializer(serializers.ModelSerializer):
             'preferences', 'copied_from',
         ]
         read_only_fields = ['copied_from']
-        extra_kwargs = {'title': {'required': False}}
+        # 여행 이름은 회원이 내 여행에서 자유롭게 바꿀 수 있다. 앞뒤 공백은 지운다.
+        extra_kwargs = {'title': {'required': False, 'error_messages': {
+            'blank': '여행 이름을 입력해 주세요.',
+            'null': '여행 이름을 입력해 주세요.',
+            'max_length': '여행 이름은 100자까지 쓸 수 있습니다.',
+        }}}
 
     def get_lodging_location(self, trip):
         lodging = trip.lodging
