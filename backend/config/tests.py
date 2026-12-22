@@ -3,6 +3,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from community.models import Post
+from config.cors import DEFAULT_ORIGINS, LOCAL_ORIGIN, allowed_origins, origin_regexes
 from config.exceptions import NOT_FOUND, PARSE_ERROR, TOKEN_INVALID
 
 
@@ -57,3 +58,41 @@ class KoreanErrorTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json(), {'detail': PARSE_ERROR})
+
+
+class CorsTests(TestCase):
+    """화면 주소가 API를 불러도 되는지 정한다."""
+
+    def test_default_and_extra_origins(self):
+        self.assertEqual(allowed_origins(''), DEFAULT_ORIGINS)
+        self.assertEqual(
+            allowed_origins(' https://pumja.example/ , http://localhost:5173'),
+            DEFAULT_ORIGINS + ['https://pumja.example'],
+        )
+
+    def test_local_ports_only_when_debug(self):
+        self.assertEqual(origin_regexes(False), [])
+        self.assertEqual(origin_regexes(True), [LOCAL_ORIGIN])
+
+    def allowed(self, origin):
+        response = self.client.options(
+            '/api/v1/destinations/',
+            HTTP_ORIGIN=origin,
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD='GET',
+        )
+        return response.headers.get('Access-Control-Allow-Origin') == origin
+
+    def test_vite_default_port_is_always_allowed(self):
+        with self.settings(CORS_ALLOWED_ORIGIN_REGEXES=origin_regexes(False)):
+            self.assertTrue(self.allowed('http://localhost:5173'))
+            self.assertFalse(self.allowed('http://localhost:5174'))
+
+    def test_other_local_ports_in_debug(self):
+        with self.settings(CORS_ALLOWED_ORIGIN_REGEXES=origin_regexes(True)):
+            for origin in ['http://localhost:5174', 'http://127.0.0.1:4173']:
+                with self.subTest(origin=origin):
+                    self.assertTrue(self.allowed(origin))
+            # 다른 컴퓨터나 인터넷 주소는 받지 않는다.
+            for origin in ['http://192.168.0.10:5173', 'http://localhost.evil.example:5173']:
+                with self.subTest(origin=origin):
+                    self.assertFalse(self.allowed(origin))

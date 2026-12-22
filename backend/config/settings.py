@@ -14,6 +14,8 @@ from datetime import timedelta
 from dotenv import load_dotenv
 from pathlib import Path
 
+from config.cors import allowed_origins, origin_regexes
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -163,8 +165,8 @@ SIMPLE_JWT = {
 }
 
 # CORS Settings
-# 프론트와 백 서로 다른 포트에서 실행되도록. 
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-]
+# 프론트와 백 서로 다른 포트에서 실행되도록.
+# 기본은 Vite 개발 서버(5173)이고, 개발할 때는 이 컴퓨터의 다른 포트(5174, 4173 등)도 받는다.
+# 다른 주소에서 화면을 열면 .env의 CORS_ALLOWED_ORIGINS에 쉼표로 나눠 적는다.
+CORS_ALLOWED_ORIGINS = allowed_origins(os.getenv('CORS_ALLOWED_ORIGINS', ''))
+CORS_ALLOWED_ORIGIN_REGEXES = origin_regexes(DEBUG)
