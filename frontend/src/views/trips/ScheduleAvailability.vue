@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import { scheduleCapacity } from './scheduleCapacity'
+import { startProblem, today } from './startDate.js'
 import { needsLodging } from './steps'
 import { cityNames, nightsOf, staysOf } from './stays'
 
@@ -21,6 +22,9 @@ const editing = ref(false)
 const start = ref('')
 const end = ref('')
 const error = ref('')
+const todayDate = today()
+// 지난 출발일로 바꾸면 바로 알린다. 이미 떠난 여행은 출발일을 그대로 두고 종료일만 바꿀 수 있다.
+const pastStart = computed(() => startProblem(start.value, props.trip.start_date, todayDate))
 const nearbySights = computed(() => nearby.value.reduce((total, city) => total + city.sights, 0))
 const nearbyNames = computed(() => nearby.value.map((city) => city.name).join(', '))
 const capacity = computed(
@@ -149,17 +153,25 @@ async function saveDates() {
       <p>저장된 일정의 날짜는 그대로 유지돼요. 기간을 바꾸면 기존 여행지 추천 결과가 초기화돼요.</p>
       <div class="dates">
         <label class="field"
-          >시작일<input v-model="start" type="date" required :disabled="busy"
+          >시작일<input
+            v-model="start"
+            type="date"
+            required
+            :min="start === trip.start_date ? undefined : todayDate"
+            :disabled="busy"
         /></label>
         <label class="field"
           >종료일<input v-model="end" type="date" required :min="start" :disabled="busy"
         /></label>
       </div>
+      <p v-if="pastStart" role="alert">{{ pastStart }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <div class="actions">
         <button
           class="primary"
-          :disabled="busy || (start === trip.start_date && end === trip.end_date)"
+          :disabled="
+            busy || Boolean(pastStart) || (start === trip.start_date && end === trip.end_date)
+          "
         >
           기간 저장
         </button>
