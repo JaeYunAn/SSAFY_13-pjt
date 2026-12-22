@@ -120,13 +120,13 @@ onMounted(() => load(1))
 
 <template>
   <section class="trip-page">
-    <header>
+    <header class="travel-log">
       <div>
         <small>MY TRAVEL LOG</small>
         <h1>내 여행</h1>
         <RouterLink :to="{ name: 'trip-new' }">＋ 새 여행 만들기</RouterLink>
       </div>
-      <BerryWalk class="landscape" />
+      <BerryWalk transparent class="landscape" />
     </header>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
     <p v-if="loading" role="status">여행을 불러오는 중입니다.</p>

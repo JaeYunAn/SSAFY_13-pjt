@@ -1,9 +1,11 @@
 <script setup>
 import BerryCat from '@/components/home/BerryCat.vue'
+
+defineProps({ transparent: Boolean })
 </script>
 <template>
-  <div class="trail" aria-hidden="true">
-    <svg class="hills" viewBox="0 0 440 112" shape-rendering="crispEdges">
+  <div class="trail" :class="{ transparent }" aria-hidden="true">
+    <svg v-if="!transparent" class="hills" viewBox="0 0 440 112" shape-rendering="crispEdges">
       <circle cx="345" cy="32" r="21" fill="#ffe29a" />
       <path fill="white" d="M46 31v-5h12v-6h20v6h9v5zm222 13v-5h15v-7h16v7h10v5z" />
       <path
@@ -31,6 +33,10 @@ import BerryCat from '@/components/home/BerryCat.vue'
   background: #e7f4f4;
   overflow: hidden;
   border-radius: 18px;
+}
+.trail.transparent {
+  background: transparent;
+  aspect-ratio: 440 / 112;
 }
 svg {
   display: block;
