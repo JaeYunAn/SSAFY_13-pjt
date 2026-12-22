@@ -8,6 +8,8 @@ import { stayEstimate } from './stayEstimate.js'
 import LodgingMedia from './LodgingMedia.vue'
 import { nextStep } from './steps'
 import { cityLabel, nightsOf, staysOf } from './stays'
+import { newKey, withStop, withoutStop } from './surveyStops.js'
+import { useRowDrag } from './rowDrag.js'
 import { ANY, CARDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
@@ -51,7 +53,7 @@ const draft = ref([])
 const cities = ref([])
 const planError = ref('')
 const planSaving = ref(false)
-let draftKey = 0
+const draftList = ref(null)
 
 const stays = computed(() => staysOf(trip.value))
 const activeStay = computed(() => stays.value[activeIndex.value] ?? stays.value[0])
@@ -64,6 +66,15 @@ const cityOptions = computed(() => [
     label: `${cityLabel(city, trip.value.country_code)} · ${city.distance_km}km · 관광지 ${city.sights}곳`,
   })),
 ])
+
+const cityName = (id) =>
+  id === trip.value.destination
+    ? trip.value.destination_name
+    : (cities.value.find((city) => city.id === id)?.name ?? '고른 도시')
+// 구간 줄의 손잡이를 끌어 순서를 바꾼다(rowDrag.js, 설문과 같음).
+const { dragKey, moveNotice, dragStart, dragKeys } = useRowDrag(draft, draftList, (row) =>
+  cityName(row.destination),
+)
 
 const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.params.id } }))
 const answers = computed(() => trip.value.preferences)
@@ -216,7 +227,7 @@ async function openEditor() {
           { destination: trip.value.destination, nights: half },
           { destination: trip.value.destination, nights: nights.value - half },
         ]
-  draft.value = rows.map((row) => ({ ...row, key: ++draftKey }))
+  draft.value = rows.map((row) => ({ ...row, key: newKey() }))
   editing.value = true
   if (!cities.value.length) {
     try {
@@ -232,10 +243,11 @@ async function openEditor() {
   }
 }
 
+// 구간을 더한다. 박 수가 맞으면 가장 오래 묵는 구간에서 1박을 떼어 준다(설문과 같음). 도시는 대표 여행지로 시작한다.
 function addRow() {
-  const last = draft.value.at(-1)
-  if (last.nights > 1) last.nights -= 1
-  draft.value.push({ key: ++draftKey, destination: trip.value.destination, nights: 1 })
+  const rows = withStop(draft.value, nights.value)
+  rows.at(-1).destination = trip.value.destination
+  draft.value = rows
 }
 
 // 구간을 저장한다. 빈 목록이면 한 숙소에만 묵는다. 같은 자리의 같은 도시는 고른 숙소를 그대로 둔다.
@@ -354,28 +366,62 @@ watch(
           여행 기간 {{ nights }}박을 나눠 주세요. 같은 도시에서 숙소만 바꿀 수도 있습니다. 같은
           나라의 도시를 고를 수 있고, 유럽 나라끼리와 홍콩·마카오는 다른 나라 도시도 고를 수
           있습니다(여행이 길수록 먼 도시까지). 대표 여행지({{ trip.destination_name }})는 한 구간에
-          넣어야 합니다. 숙소를 옮기는 날은 아침에 숙소를 옮기고 그 도시를 다닙니다.
+          넣어야 합니다. 숙소를 옮기는 날은 아침에 숙소를 옮기고 그 도시를 다닙니다. 왼쪽 손잡이를
+          끌어 순서를 바꿀 수 있습니다.
         </p>
-        <ol class="stay-draft">
-          <li v-for="(row, index) in draft" :key="row.key">
+        <ol ref="draftList" class="stop-list">
+          <li
+            v-for="(row, index) in draft"
+            :key="row.key"
+            :data-stop="row.key"
+            :class="{ dragging: dragKey === row.key }"
+          >
+            <button
+              type="button"
+              class="handle"
+              title="끌어서 순서 바꾸기"
+              :aria-label="`${index + 1}번째 구간 순서 바꾸기(위·아래 화살표 키)`"
+              @pointerdown="dragStart($event, row)"
+              @keydown="dragKeys($event, index)"
+            >
+              <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
+                <circle cx="2" cy="2" r="1.6" />
+                <circle cx="8" cy="2" r="1.6" />
+                <circle cx="2" cy="8" r="1.6" />
+                <circle cx="8" cy="8" r="1.6" />
+                <circle cx="2" cy="14" r="1.6" />
+                <circle cx="8" cy="14" r="1.6" />
+              </svg>
+            </button>
             <select v-model.number="row.destination" :aria-label="`${index + 1}번째 구간 도시`">
               <option v-for="city in cityOptions" :key="city.id" :value="city.id">
                 {{ city.label }}
               </option>
             </select>
-            <input
-              v-model.number="row.nights"
-              type="number"
-              min="1"
-              :max="nights"
-              :aria-label="`${index + 1}번째 구간 박 수`"
-            />
-            박
-            <button type="button" :disabled="draft.length <= 2" @click="draft.splice(index, 1)">
-              빼기
+            <span class="nights">
+              <input
+                v-model.number="row.nights"
+                type="number"
+                min="1"
+                :max="nights"
+                :aria-label="`${index + 1}번째 구간 박 수`"
+              />
+              박
+            </span>
+            <!-- 구간은 두 개 이상이어야 한다. 한 숙소로 돌아가려면 "한 숙소에만 묵기"를 누른다. -->
+            <button
+              type="button"
+              class="remove"
+              :title="draft.length <= 2 ? '구간은 두 개 이상이어야 합니다' : '빼기'"
+              :aria-label="`${index + 1}번째 구간 빼기`"
+              :disabled="draft.length <= 2"
+              @click="draft = withoutStop(draft, index)"
+            >
+              <span aria-hidden="true">×</span>
             </button>
           </li>
         </ol>
+        <p class="sr-only" aria-live="polite">{{ moveNotice }}</p>
         <p :class="draftNights === nights ? 'sub' : 'error'">
           합계 {{ draftNights }}박 / {{ nights }}박
         </p>
@@ -650,26 +696,5 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-}
-.stay-draft {
-  display: grid;
-  gap: 0.4rem;
-  padding-left: 1.2rem;
-}
-.stay-draft input {
-  width: 4.5rem;
-}
-/* 도시 이름이 길면(런던(영국) · 344km · …) 좁은 화면에서 박 수 칸을 다음 줄로 내린다. */
-.stay-draft li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.stay-draft select {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
 }
 </style>

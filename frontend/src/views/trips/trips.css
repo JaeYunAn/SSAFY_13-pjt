@@ -284,3 +284,97 @@
     align-self: start;
   }
 }
+
+/* 도시 줄(설문의 여러 도시, 숙소 화면의 숙소 옮기기): 손잡이, 도시, 박 수, 빼기(×)를 줄마다 같은 칸에
+   둔다(× 칸이 비는 줄도 칸은 그대로). 좁은 화면에서는 박 수를 도시 아래에 둔다. */
+.trip-page .stop-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+}
+.trip-page .stop-list li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 6.4rem 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.trip-page .stop-list li.dragging {
+  opacity: 0.55;
+}
+.trip-page .stop-list .handle,
+.trip-page .stop-list .remove {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 2.6rem;
+  padding: 0;
+}
+.trip-page .stop-list .handle {
+  grid-column: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.trip-page .stop-list li.dragging .handle {
+  cursor: grabbing;
+}
+.trip-page .stop-list .handle svg {
+  fill: currentColor;
+}
+.trip-page .stop-list select,
+.trip-page .stop-list .main-city {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+}
+.trip-page .stop-list .main-city {
+  font-weight: bold;
+}
+.trip-page .stop-list .nights {
+  display: inline-flex;
+  grid-column: 3;
+  align-items: center;
+  gap: 0.3rem;
+}
+.trip-page .stop-list .nights input {
+  width: 4.5rem;
+}
+.trip-page .stop-list .remove {
+  grid-column: 4;
+}
+.trip-page .stop-list .remove span {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+@media (max-width: 560px) {
+  .trip-page .stop-list li {
+    grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem;
+  }
+  .trip-page .stop-list li + li {
+    padding-top: 0.6rem;
+    border-top: 1px dashed #b9a37d;
+  }
+  .trip-page .stop-list .handle {
+    grid-row: 1 / span 2;
+  }
+  .trip-page .stop-list select,
+  .trip-page .stop-list .main-city,
+  .trip-page .stop-list .nights {
+    grid-column: 2;
+  }
+  .trip-page .stop-list .remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+.trip-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

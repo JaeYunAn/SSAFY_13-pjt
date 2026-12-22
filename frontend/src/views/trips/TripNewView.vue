@@ -1,11 +1,12 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import BerryCat from '@/components/home/BerryCat.vue'
 import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
+import { useRowDrag } from './rowDrag.js'
 import SurveyQuestion from './SurveyQuestion.vue'
 import { cityLabel } from './stays'
 import { needsLodging, nextStep } from './steps'
@@ -23,8 +24,6 @@ import {
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
 import {
   addNights,
-  dropIndex,
-  movedTo,
   nightsProblem,
   nightsReady,
   restoreStops,
@@ -328,53 +327,9 @@ function openStops() {
   stops.value = startStops(nights.value)
 }
 
-// 도시 줄의 손잡이를 끌어(마우스와 손가락 모두) 순서를 바꾼다. 손잡이에서 위·아래 화살표 키로도 옮긴다.
+// 도시 줄의 손잡이를 끌어 순서를 바꾼다(rowDrag.js).
 const stopList = ref(null)
-const dragKey = ref(null) // 끌고 있는 줄
-const moveNotice = ref('') // 화면 읽기 프로그램에 알리는 순서 변경
-
-function moveStop(from, to) {
-  const moved = movedTo(stops.value, from, to)
-  if (moved === stops.value) return false
-  stops.value = moved
-  moveNotice.value = `${stopName(moved[to])}을(를) ${to + 1}번째로 옮겼습니다.`
-  return true
-}
-
-function dragMove(event) {
-  const from = stops.value.findIndex((stop) => stop.key === dragKey.value)
-  if (from < 0 || !stopList.value) return
-  const rows = [...stopList.value.children].map((row) => row.getBoundingClientRect())
-  moveStop(from, dropIndex(rows, from, event.clientY))
-}
-
-function dragEnd() {
-  dragKey.value = null
-  window.removeEventListener('pointermove', dragMove)
-  window.removeEventListener('pointerup', dragEnd)
-  window.removeEventListener('pointercancel', dragEnd)
-}
-
-function dragStart(event, stop) {
-  if (event.button !== 0) return
-  event.preventDefault()
-  dragKey.value = stop.key
-  window.addEventListener('pointermove', dragMove)
-  window.addEventListener('pointerup', dragEnd)
-  window.addEventListener('pointercancel', dragEnd)
-}
-
-async function dragKeys(event, index) {
-  const to = { ArrowUp: index - 1, ArrowDown: index + 1 }[event.key]
-  if (to === undefined) return
-  event.preventDefault()
-  const { key } = stops.value[index]
-  if (!moveStop(index, to)) return
-  await nextTick()
-  stopList.value?.querySelector(`[data-stop="${key}"] .handle`)?.focus()
-}
-
-onBeforeUnmount(dragEnd)
+const { dragKey, moveNotice, dragStart, dragKeys } = useRowDrag(stops, stopList, stopName)
 const journeyBackgrounds = [
   '/siberia-snow-pixel.png',
   '/desert-pixel.png',
@@ -1147,101 +1102,8 @@ async function save() {
   </section>
 </template>
 <style scoped>
-/* 여러 도시: 손잡이, 도시, 박 수, 빼기(×)를 줄마다 같은 칸에 둔다(대표 여행지 줄은 × 칸이 빈다).
-   좁은 화면에서는 박 수를 도시 아래에 둔다. */
 .stops h2 {
   margin-top: 0;
-}
-.stop-list {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0.8rem 0;
-  padding: 0;
-  list-style: none;
-}
-.stop-list li {
-  display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr) 6.4rem 2.6rem;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.stop-list li.dragging {
-  opacity: 0.55;
-}
-.stop-list .handle,
-.stop-list .remove {
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  min-height: 2.6rem;
-  padding: 0;
-}
-.stop-list .handle {
-  grid-column: 1;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.stop-list li.dragging .handle {
-  cursor: grabbing;
-}
-.stop-list .handle svg {
-  fill: currentColor;
-}
-.stop-list select,
-.stop-list .main-city {
-  grid-column: 2;
-  min-width: 0;
-  max-width: 100%;
-}
-.stop-list .main-city {
-  font-weight: bold;
-}
-.stop-list .nights {
-  display: inline-flex;
-  grid-column: 3;
-  align-items: center;
-  gap: 0.3rem;
-}
-.stop-list .nights input {
-  width: 4.5rem;
-}
-.stop-list .remove {
-  grid-column: 4;
-}
-.stop-list .remove span {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-@media (max-width: 560px) {
-  .stop-list li {
-    grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem;
-  }
-  .stop-list li + li {
-    padding-top: 0.6rem;
-    border-top: 1px dashed #b9a37d;
-  }
-  .stop-list .handle {
-    grid-row: 1 / span 2;
-  }
-  .stop-list select,
-  .stop-list .main-city,
-  .stop-list .nights {
-    grid-column: 2;
-  }
-  .stop-list .remove {
-    grid-column: 3;
-    grid-row: 1;
-  }
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .stop-actions {
   display: flex;
