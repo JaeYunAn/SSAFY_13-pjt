@@ -24,6 +24,9 @@ export function exampleTripName(trip) {
   return [who, city, season, '여행'].filter(Boolean).join(' ')
 }
 
+// 이름을 바꾼 뒤 보여 줄 안내
+export const renamedNotice = (title) => `여행 이름을 "${title}"(으)로 바꿨습니다.`
+
 // 저장 전에 확인한다. 서버와 같은 규칙이다(앞뒤 공백을 지우고 1~100자).
 export function tripNameProblem(name) {
   const trimmed = name.trim()
