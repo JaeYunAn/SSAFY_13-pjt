@@ -1,3 +1,4 @@
+import { creditFromMetadata, secureUrl } from '../places/commonsCredit.js'
 import { distanceKm, normalizedPlaceName } from './placeIdentity.js'
 
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
@@ -75,31 +76,6 @@ function matchedEntity(lodging, candidates, entities) {
   return matches[0]?.entity ?? null
 }
 
-function text(value) {
-  if (!value) return ''
-  if (typeof DOMParser === 'undefined')
-    return String(value)
-      .replace(/<[^>]+>/g, '')
-      .trim()
-  return new DOMParser().parseFromString(String(value), 'text/html').body.textContent.trim()
-}
-
-function secureUrl(value, host) {
-  try {
-    const url = new URL(value)
-    if (
-      url.protocol === 'https:' &&
-      !url.username &&
-      !url.password &&
-      (!host || url.hostname === host)
-    )
-      return url.href
-  } catch {
-    // 알려진 HTTPS 주소만 표시한다.
-  }
-  return ''
-}
-
 function commonsPhoto(page) {
   const info = page.imageinfo?.[0]
   if (!info || !['image/jpeg', 'image/png', 'image/webp'].includes(info.mime)) return null
@@ -108,10 +84,7 @@ function commonsPhoto(page) {
     secureUrl(info.thumburl, 'thumb.wikimedia.org') ||
     secureUrl(info.url, 'upload.wikimedia.org')
   const sourceUrl = secureUrl(info.descriptionurl, 'commons.wikimedia.org')
-  const meta = info.extmetadata ?? {}
-  const license = text(meta.LicenseShortName?.value)
-  const author = text(meta.Attribution?.value) || text(meta.Artist?.value)
-  const licenseUrl = secureUrl(String(meta.LicenseUrl?.value ?? '').replace(/^http:/, 'https:'))
+  const { author, license, licenseUrl } = creditFromMetadata(info.extmetadata)
   // 저작자 표시가 가능한 재사용 허가 사진만 사용한다.
   const attributionLicense = /^CC BY(?:-SA)?\s[1-4]\.\d(?:\s|$)/i.test(license)
   const publicDomain = /^(CC0(?:\s|$)|Public domain$)/i.test(license)
