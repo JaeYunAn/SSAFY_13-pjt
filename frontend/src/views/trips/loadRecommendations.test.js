@@ -16,7 +16,7 @@ for (const minimum of [2000, 2800]) {
           return { data }
         },
       }
-      assert.equal(await loadRecommendations(client, '/', minimum, () => {}), data)
+      assert.equal(await loadRecommendations(client, '/', minimum), data)
       assert.deepEqual(
         timers.mock.calls.map((call) => call.arguments[1]),
         elapsed < minimum ? [minimum - elapsed] : [],

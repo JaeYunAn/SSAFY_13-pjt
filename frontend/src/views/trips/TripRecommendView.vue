@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { loadRecommendations } from './loadRecommendations.js'
+import { recommendationMessage } from './recommendationMessage.js'
+import ScoreCoverage from './ScoreCoverage.vue'
 import BerryWalk from './BerryWalk.vue'
 import BerryCat from '@/components/home/BerryCat.vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
@@ -27,7 +29,7 @@ const router = useRouter()
 const trip = ref(null)
 const places = ref([])
 const profile = ref(null)
-const status = ref('')
+const loading = ref(false)
 const error = ref('')
 const choosing = ref(null)
 const chooseError = ref('')
@@ -42,10 +44,13 @@ const skipped = computed(() => ({
   budget: trip.value.budget === null,
   hygiene: NEEDS.every(({ key }) => !trip.value[key]),
 }))
+const missingConditions = computed(() =>
+  SCORES.filter(({ key }) => skipped.value[key]).map(({ name }) => name),
+)
 
 function scoreText(place, { key, max }) {
-  const score = place.score_detail[key]
-  if (score !== null) return `${score} / ${max}점`
+  const score = place.score_detail?.[key]
+  if (Number.isFinite(score)) return `${score} / ${max}점`
   return skipped.value[key] ? '고르지 않음' : '확인 필요'
 }
 
@@ -86,7 +91,7 @@ const basicConditions = computed(() => {
     hygiene: needs.join(', '),
   }
 })
-const isChecked = (key) => places.value.some((place) => place.score_detail[key] !== null)
+const isChecked = (key) => places.value.some((place) => Number.isFinite(place.score_detail?.[key]))
 const answered = computed(() => SCORES.map(({ key }) => key).filter((key) => !skipped.value[key]))
 const checked = computed(() =>
   answered.value.filter(isChecked).map((key) => basicConditions.value[key]),
@@ -127,20 +132,17 @@ async function load() {
   error.value = ''
   chooseError.value = ''
   showAll.value = false
-  status.value = '추천 결과를 불러오는 중입니다.'
+  loading.value = true
   try {
     trip.value = (await client.get(url)).data
-    const data = await loadRecommendations(client, `${url}recommendations/`, 2000, () => {
-      status.value =
-        '여행지 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.'
-    })
+    const data = await loadRecommendations(client, `${url}recommendations/`, 2000)
     if (url === `/trips/${route.params.id}/`) places.value = data
   } catch (failure) {
     error.value =
       { 403: '내 여행이 아닙니다.', 404: '여행을 찾을 수 없습니다.' }[failure.response?.status] ??
       '여행지를 추천하지 못했습니다.'
   } finally {
-    if (url === `/trips/${route.params.id}/`) status.value = ''
+    if (url === `/trips/${route.params.id}/`) loading.value = false
   }
 }
 
@@ -191,9 +193,9 @@ watch(
         <span class="eyebrow">✦　YOUR NEXT ADVENTURE</span>
         <h1>
           나에게 맞는 여행지
-          <em v-if="!status && !error && shown.length">Top {{ shown.length }}</em>
+          <em v-if="!loading && !error && shown.length">Top {{ shown.length }}</em>
         </h1>
-        <div v-if="trip && !status && !error" class="summary">
+        <div v-if="trip && !loading && !error" class="summary">
           <span
             >{{ trip.start_date.replaceAll('-', '.') }} –
             {{ trip.end_date.replaceAll('-', '.') }}</span
@@ -203,15 +205,15 @@ watch(
           <RouterLink :to="editRoute">조건 수정</RouterLink>
         </div>
       </div>
-      <aside v-if="!error && !status && places.length">
+      <aside v-if="!error && !loading && places.length">
         <p>추천 점수와 예상 경비를<br />함께 비교해 보세요.</p>
         <BerryCat curious class="berry" />
       </aside>
     </header>
 
-    <div v-if="status" class="waiting" role="status">
+    <div v-if="loading" class="waiting" role="status">
       <BerryWalk />
-      <p>{{ status }}</p>
+      <p>{{ recommendationMessage(profile?.nickname, 'destination') }}</p>
     </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load">다시 시도</button>
@@ -227,6 +229,17 @@ watch(
       </div>
     </template>
     <template v-else>
+      <section class="coverage-notice" aria-label="추천 조건 안내">
+        <div>
+          <strong>추천 점수와 반영 항목을 함께 확인해 보세요.</strong>
+          <p>반영 항목은 취향과 여행지 자료를 바탕으로 실제 점수를 계산한 항목의 수예요.</p>
+          <p v-if="missingConditions.length" class="coverage-tip">
+            베리의 팁 · {{ missingConditions.join(', ') }} 조건을 더 알려 주면 취향에 맞는 여행지를
+            찾는 데 도움이 돼요!
+          </p>
+        </div>
+        <RouterLink v-if="missingConditions.length" :to="editRoute">조건 더 입력하기 →</RouterLink>
+      </section>
       <p v-if="places.length < TOP_COUNT" class="notice" role="status">
         조건에 맞는 여행지가 {{ places.length }}곳입니다. 예산이나 날짜를 바꾸면 더 볼 수 있습니다.
       </p>
@@ -311,6 +324,7 @@ watch(
             <div class="bar" aria-hidden="true">
               <div :style="{ width: place.score + '%' }"></div>
             </div>
+            <ScoreCoverage :detail="place.score_detail" :items="SCORES" />
             <button
               type="button"
               class="primary"
