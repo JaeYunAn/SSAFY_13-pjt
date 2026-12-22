@@ -32,7 +32,7 @@ PROMPT = '''당신은 여행 상담가입니다. 아래 회원이 고른 숙소 
 
 지킬 것
 - 주어지지 않은 내용은 쓰지 마세요. 치안, 청결, 방음, 전망, 서비스, 평판은 자료가 없으므로 쓰지 마세요.
-- 숙소 이름만 보고 특징을 짐작하지 마세요.
+- 숙소 이름은 주지 않습니다. 이름을 짐작해 쓰지 말고 "이 숙소"라고 쓰세요.
 - "확인 필요"인 것과 회원이 고르지 않은 것은 쓰지 마세요. 화면에 따로 보여 줍니다.
 - 조건에 맞는 점을 먼저 쓰고, 맞지 않는 점이 있으면 짧게 덧붙이세요.
 - 거리는 모두 직선거리입니다. 걷는 시간으로 바꾸지 말고 "직선거리"라고 쓰세요.
@@ -122,7 +122,7 @@ def _describe_trip(trip):
 
 
 def _describe_result(trip, result):
-    """AI에 보낼 숙소 정보"""
+    """AI에 보낼 숙소 정보. 숙소 이름과 주소는 넣지 않고 번호로만 구분한다."""
     lodging, distances = result['lodging'], result['distances']
     unknown = _unknown_scores(trip, result)
     scores = {}
@@ -134,7 +134,6 @@ def _describe_result(trip, result):
     price = total_price(trip, lodging)
     return {
         '번호': lodging.pk,
-        '이름': lodging.name,
         '종류': lodging.kind,
         '등급': f'{lodging.grade}성' if lodging.grade else '확인 필요',
         '직선거리': {
