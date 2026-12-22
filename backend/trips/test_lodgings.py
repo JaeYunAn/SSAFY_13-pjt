@@ -245,15 +245,19 @@ class LodgingReasonTests(LodgingTestCase):
 
     def test_what_is_sent_to_ai(self):
         self.my_trip.wanted_attractions.set([self.beach])
+        Lodging.objects.filter(pk=self.near.pk).update(address='부산 비밀로 1')
         self.recommend(
             lodging_facilities=['wifi', 'parking'], city_center=2, lodging_area_safety=2,
             lodging_anchor={'name': '비밀숙소', 'address': '비밀주소'},
             lodging_status='정했어요', meal_preferences=['한식'],
         )
         prompt = self.ask.call_args.args[0]
-        for text in ('가까운 호텔', '도심', '무료 Wi-Fi', '500m', '확인 필요'):
+        for text in ('도심', '무료 Wi-Fi', '500m', '확인 필요', f'"번호": {self.near.pk}'):
             self.assertIn(text, prompt)
         for text in ('me-secret-id', '내비밀별명', '비밀숙소', '비밀주소', '한식', '오사카 호텔'):
+            self.assertNotIn(text, prompt)
+        # 숙소 이름과 주소는 보내지 않고 번호로만 구분한다(설계 6장).
+        for text in ('가까운 호텔', '중간 펜션', '먼 호텔', '부산 비밀로 1'):
             self.assertNotIn(text, prompt)
 
 
