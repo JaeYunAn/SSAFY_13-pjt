@@ -66,6 +66,9 @@ class LodgingRecommendationTests(LodgingTestCase):
         self.assertEqual([row['score'] for row in rows], [100, 50, 0])
         first = rows[0]
         self.assertEqual(first['lodging'], self.near.pk)
+        self.assertEqual(
+            (first['latitude'], first['longitude']), (self.near.latitude, self.near.longitude),
+        )
         self.assertEqual(first['facilities'], {'parking': True})
         self.assertEqual(
             first['score_detail'],

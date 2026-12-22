@@ -118,13 +118,13 @@ em {
   background: #ffcf61;
   color: #273b32;
 }
-.discovery .result-photo :deep(img),
+.discovery .result-photo :deep(.place-image),
 .discovery :deep(.place-photo-empty) {
   border-radius: 14px;
   aspect-ratio: 1.65;
   background: #e6eee9;
 }
-.first .result-photo :deep(img),
+.first .result-photo :deep(.place-image),
 .first :deep(.place-photo-empty) {
   aspect-ratio: 1.38;
 }
