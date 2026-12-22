@@ -12,7 +12,6 @@ import { ANY, CARDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
 const TOP_COUNT = 5
-const MAX_STAYS = 10
 const SCORES = [
   { key: 'location', name: '위치', max: 45 },
   { key: 'kind', name: '종류·등급', max: 20 },
@@ -382,11 +381,7 @@ watch(
         </p>
         <p v-if="planError" class="error" role="alert">{{ planError }}</p>
         <div class="actions left">
-          <button
-            type="button"
-            :disabled="draft.length >= Math.min(MAX_STAYS, nights)"
-            @click="addRow"
-          >
+          <button type="button" :disabled="draft.length >= nights" @click="addRow">
             구간 더하기
           </button>
           <button type="submit" class="primary" :disabled="planSaving || draftNights !== nights">

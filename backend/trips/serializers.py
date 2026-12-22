@@ -14,7 +14,9 @@ from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip, T
 from .preferences import PreferencesSerializer, StrictIntegerField
 from .schedule_ai import REASONS
 from .scoring import expected_cost
-from .stays import MAX_STAYS, cities, fit_stays, own_lodging, stays_of, trip_destination_ids
+from .stays import (
+    cities, fit_stays, own_lodging, save_stays, stays_of, trip_destination_ids,
+)
 
 # 일정에는 여행지(숙소를 옮기면 구간의 도시들)와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
 PLACE_OUTSIDE = '이 여행지나 근교 도시의 관광지를 골라 주세요.'
@@ -188,6 +190,58 @@ class RescheduleRequestSerializer(serializers.Serializer):
         return attrs
 
 
+class StayInputSerializer(serializers.Serializer):
+    destination = serializers.PrimaryKeyRelatedField(queryset=Destination.objects.all())
+    nights = StrictIntegerField(min_value=1, max_value=365)
+    lodging = serializers.PrimaryKeyRelatedField(
+        queryset=Lodging.objects.all(), allow_null=True, required=False
+    )
+
+
+def check_stays(main, nights, value):
+    """숙소 구간(도시와 박 수)을 확인한다. API 47과 설문의 여러 도시(API 17·20의 stay_plan)가 함께 쓴다.
+
+    main은 대표 여행지, nights는 여행의 박 수다. 빈 목록은 한 숙소에 묵는다는 뜻이다.
+    """
+    if not value:
+        return
+    if main is None:
+        raise serializers.ValidationError('여행지를 먼저 골라 주세요.')
+    if len(value) < 2:
+        raise serializers.ValidationError(
+            '숙소를 옮기려면 구간을 두 개 이상 넣어 주세요. 한 숙소에만 묵으려면 빈 목록을 보내 주세요.'
+        )
+    if nights < 2:
+        raise serializers.ValidationError('여러 도시에 묵으려면 2박 이상인 여행이어야 합니다.')
+    if sum(stay['nights'] for stay in value) != nights:
+        raise serializers.ValidationError(f'구간의 박 수를 더하면 {nights}박이 되어야 합니다.')
+    for stay in value:
+        city = stay['destination']
+        if city.country_code != main.country_code:
+            _check_abroad(main, city, nights)
+        lodging = stay.get('lodging')
+        if lodging and lodging.destination_id != city.pk:
+            raise serializers.ValidationError(f'{city.name}에 있는 숙소를 골라 주세요.')
+    if all(stay['destination'] != main for stay in value):
+        raise serializers.ValidationError(f'대표 여행지인 {main.name}을(를) 한 구간에 넣어 주세요.')
+
+
+def _check_abroad(main, city, nights):
+    """다른 나라 도시는 묶인 지역(유럽, 홍콩·마카오)이고, 여행 길이에 맞는 거리 안이어야 한다."""
+    if city.country_code not in region_codes(main.country_code):
+        raise serializers.ValidationError(
+            f'{main.name}와(과) 같은 나라의 여행지만 고를 수 있습니다. '
+            '유럽 나라끼리, 홍콩과 마카오는 함께 고를 수 있습니다.'
+        )
+    limit = stay_km(nights, abroad=True)
+    far = distance_km(main.latitude, main.longitude, city.latitude, city.longitude)
+    if far > limit:
+        raise serializers.ValidationError(
+            f'{city.name}은(는) {main.name}에서 {round(far):,}km 떨어져 있어 {nights}박 여행에는 '
+            f'너무 멉니다. 다른 나라 도시는 {limit:,}km 안에서 골라 주세요.'
+        )
+
+
 class TripSerializer(serializers.ModelSerializer):
     """여행 조건. 설문 답변이 들어 있으므로 본인에게만 보여 준다."""
 
@@ -216,6 +270,9 @@ class TripSerializer(serializers.ModelSerializer):
     preferences = PreferencesSerializer(required=False, write_only=True)
     # 숙소 구간(API 46). 숙소를 옮기지 않으면 빈 목록이다.
     stays = serializers.SerializerMethodField()
+    # 설문에서 고른 여러 도시와 박 수. 저장하면 숙소 구간이 된다(API 47과 같은 규칙). 빈 목록이면 구간을 지운다.
+    # 도시 수는 따로 막지 않는다. 구간마다 1박 이상이라 여행의 박 수만큼까지 나눌 수 있다.
+    stay_plan = StayInputSerializer(many=True, write_only=True, required=False, allow_empty=True)
 
     class Meta:
         model = Trip
@@ -223,7 +280,7 @@ class TripSerializer(serializers.ModelSerializer):
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
             'transport', 'destination', 'destination_name', 'country_code',
             'lodging', 'lodging_name', 'lodging_location', 'lodging_address', 'stays',
-            'wanted_attractions', 'excluded_attractions', 'need_water', 'need_toilet',
+            'stay_plan', 'wanted_attractions', 'excluded_attractions', 'need_water', 'need_toilet',
             'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
@@ -248,11 +305,20 @@ class TripSerializer(serializers.ModelSerializer):
         self._check_existing_schedules(attrs)
         self._check_public(attrs)
         self._check_extra_purposes(attrs)
-        if 'destination' in attrs or 'wanted_attractions' in attrs:
+        if {'destination', 'wanted_attractions', 'stay_plan'} & set(attrs):
             self._check_city(attrs)
         if attrs.get('lodging'):
             self._check_lodging(attrs)
+        if attrs.get('stay_plan'):
+            self._check_stay_plan(attrs)
         return attrs
+
+    def _check_stay_plan(self, attrs):
+        nights = (self._value(attrs, 'end_date') - self._value(attrs, 'start_date')).days
+        try:
+            check_stays(self._value(attrs, 'destination'), nights, attrs['stay_plan'])
+        except serializers.ValidationError as error:
+            raise serializers.ValidationError({'stay_plan': error.detail}) from error
 
     def _value(self, attrs, name):
         """보낸 값. 보내지 않았으면 저장된 값"""
@@ -309,14 +375,16 @@ class TripSerializer(serializers.ModelSerializer):
         cities = {attraction.destination for attraction in attractions}
         if destination:
             allowed = {destination}
-            if self.instance and destination == self.instance.destination:
+            if 'stay_plan' in attrs:
+                # 설문에서 고른 여러 도시. 빈 목록이면 대표 여행지 한 곳이다.
+                allowed |= {stay['destination'] for stay in attrs['stay_plan']}
+            elif self.instance and destination == self.instance.destination:
                 # 숙소를 옮기는 여행은 묵는 도시의 관광지도 넣을 수 있다 (동행인 의견 모으기).
                 allowed |= {stay.destination for stay in stays_of(self.instance)}
             if cities - allowed:
+                names = ', '.join(sorted({city.name for city in allowed}))
                 raise serializers.ValidationError({
-                    'wanted_attractions': [
-                        f'여행지로 고른 {destination.name}의 관광지만 고를 수 있습니다.'
-                    ]
+                    'wanted_attractions': [f'여행지로 고른 {names}의 관광지만 고를 수 있습니다.']
                 })
         elif len(cities) > 1:
             raise serializers.ValidationError({
@@ -346,18 +414,22 @@ class TripSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         attractions = validated_data.pop('wanted_attractions', [])
         excluded = validated_data.pop('excluded_attractions', [])
+        plan = validated_data.pop('stay_plan', None)
         trip = Trip(**validated_data)
         trip.title = trip.title or self._make_title(trip)
         trip.lodging = trip.lodging or own_lodging(trip, trip.destination)
         trip.save()
         trip.wanted_attractions.set(attractions)
         trip.excluded_attractions.set(set(excluded) - set(attractions))
+        if plan:
+            save_stays(trip, plan)
         return trip
 
     @transaction.atomic
     def update(self, trip, validated_data):
         attractions = validated_data.pop('wanted_attractions', None)
         excluded = validated_data.pop('excluded_attractions', None)
+        plan = validated_data.pop('stay_plan', None)
         before = {
             name: getattr(trip, name) for name in (*SCORE_FIELDS, *LODGING_SCORE_FIELDS)
         }
@@ -391,6 +463,8 @@ class TripSerializer(serializers.ModelSerializer):
                 stay.save(update_fields=['lodging'])
         if {'start_date', 'end_date'} & changed:
             fit_stays(trip)
+        if plan is not None:
+            save_stays(trip, plan)
         if attractions is not None:
             trip.wanted_attractions.set(attractions)
             if set(attractions) != before_attractions:
@@ -492,59 +566,15 @@ class StaySerializer(serializers.ModelSerializer):
         return {'lat': lodging.latitude, 'lng': lodging.longitude} if lodging else None
 
 
-class StayInputSerializer(serializers.Serializer):
-    destination = serializers.PrimaryKeyRelatedField(queryset=Destination.objects.all())
-    nights = StrictIntegerField(min_value=1, max_value=365)
-    lodging = serializers.PrimaryKeyRelatedField(
-        queryset=Lodging.objects.all(), allow_null=True, required=False
-    )
-
-
 class StayPlanSerializer(serializers.Serializer):
     """API 47 요청. 구간을 통째로 바꾼다. 빈 목록이면 구간을 지우고 한 숙소에 묵는다."""
 
-    stays = StayInputSerializer(many=True, max_length=MAX_STAYS, allow_empty=True)
+    stays = StayInputSerializer(many=True, allow_empty=True)
 
     def validate_stays(self, value):
         trip = self.context['trip']
-        if not value:
-            return value
-        main = trip.destination
-        if main is None:
-            raise serializers.ValidationError('여행지를 먼저 골라 주세요.')
-        if len(value) < 2:
-            raise serializers.ValidationError(
-                '숙소를 옮기려면 구간을 두 개 이상 넣어 주세요. 한 숙소에만 묵으려면 빈 목록을 보내 주세요.'
-            )
-        nights = trip.days - 1
-        if sum(stay['nights'] for stay in value) != nights:
-            raise serializers.ValidationError(f'구간의 박 수를 더하면 {nights}박이 되어야 합니다.')
-        for stay in value:
-            city = stay['destination']
-            if city.country_code != main.country_code:
-                self._check_abroad(main, city, nights)
-            lodging = stay.get('lodging')
-            if lodging and lodging.destination_id != city.pk:
-                raise serializers.ValidationError(f'{city.name}에 있는 숙소를 골라 주세요.')
-        if all(stay['destination'] != main for stay in value):
-            raise serializers.ValidationError(f'대표 여행지인 {main.name}을(를) 한 구간에 넣어 주세요.')
+        check_stays(trip.destination, trip.days - 1, value)
         return value
-
-    @staticmethod
-    def _check_abroad(main, city, nights):
-        """다른 나라 도시는 묶인 지역(유럽, 홍콩·마카오)이고, 여행 길이에 맞는 거리 안이어야 한다."""
-        if city.country_code not in region_codes(main.country_code):
-            raise serializers.ValidationError(
-                f'{main.name}와(과) 같은 나라의 여행지만 고를 수 있습니다. '
-                '유럽 나라끼리, 홍콩과 마카오는 함께 고를 수 있습니다.'
-            )
-        limit = stay_km(nights, abroad=True)
-        far = distance_km(main.latitude, main.longitude, city.latitude, city.longitude)
-        if far > limit:
-            raise serializers.ValidationError(
-                f'{city.name}은(는) {main.name}에서 {round(far):,}km 떨어져 있어 {nights}박 여행에는 '
-                f'너무 멉니다. 다른 나라 도시는 {limit:,}km 안에서 골라 주세요.'
-            )
 
 
 class StayLodgingSerializer(serializers.ModelSerializer):
