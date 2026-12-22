@@ -38356,5 +38356,85 @@
       "source": "TourAPI",
       "source_id": "2751586"
     }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2205,
+    "fields": {
+      "destination": 48,
+      "address": "상하이시",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Promenade%20du%20Bund.jpg?width=800",
+      "name": "와이탄",
+      "category": "문화",
+      "latitude": 31.238028,
+      "longitude": 121.486139,
+      "source": "Wikidata",
+      "source_id": "Q125474"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2206,
+    "fields": {
+      "destination": 48,
+      "address": "황푸구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Xintiandi6.jpg?width=800",
+      "name": "신톈디",
+      "category": "쇼핑",
+      "latitude": 31.2226,
+      "longitude": 121.47,
+      "source": "Wikidata",
+      "source_id": "Q1326515"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2207,
+    "fields": {
+      "destination": 48,
+      "address": "칭푸구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zhujiajiao%20canal%204.JPG?width=800",
+      "name": "주자자오",
+      "category": "문화",
+      "latitude": 31.11164,
+      "longitude": 121.05176,
+      "source": "Wikidata",
+      "source_id": "Q198220"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2208,
+    "fields": {
+      "destination": 48,
+      "address": "황푸구",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance%20of%20Provisional%20Government%20of%20ROK%20in%20Shanghai.JPG?width=800",
+      "name": "상하이 대한민국 임시정부 청사",
+      "category": "문화",
+      "latitude": 31.2172,
+      "longitude": 121.4746,
+      "source": "Wikidata",
+      "source_id": "Q27967278"
+    }
+  },
+  {
+    "model": "places.attraction",
+    "pk": 2209,
+    "fields": {
+      "destination": 48,
+      "address": "상하이",
+      "open_hours": "",
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tianzifangbyday.jpg?width=800",
+      "name": "톈쯔팡",
+      "category": "쇼핑",
+      "latitude": 31.210228,
+      "longitude": 121.46413,
+      "source": "Wikidata",
+      "source_id": "Q7800264"
+    }
   }
 ]

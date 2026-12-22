@@ -248,6 +248,60 @@ class WikidataTests(BookTestCase):
         self.assertEqual([call.args[1] for call in find.call_args_list], [3, 1])
         self.assertEqual(counts['추가'], 3)
 
+    def test_picked_places_are_added_without_collecting_again(self):
+        shanghai = self.add_city('상하이', 'CN')
+        self.book.add_attraction(shanghai['pk'], **place('예원', source_id='Q1'))
+        picked = {
+            'Q10': ('상하이', '문화', '와이탄'),
+            'Q11': ('상하이', '쇼핑', '닫은 거리'),
+            'Q12': ('도쿄', '문화', '없는 도시의 곳'),
+        }
+        points = self.answer([
+            {'item': self.entity('Q10'), 'xy': 'Point(121.486 31.238)'},
+            {'item': self.entity('Q11'), 'xy': 'Point(121.47 31.22)'},
+        ])
+        details = self.answer([
+            {'item': self.entity('Q10'), 'area': '상하이', 'country': 'CN',
+             'image': 'http://commons.wikimedia.org/wiki/Special:FilePath/Bund.jpg'},
+            {'item': self.entity('Q11'), 'closed': '2020-01-01'},
+        ])
+        logs = []
+        with (
+            patch.object(wikidata, 'PICKED', picked),
+            patch.object(wikidata, 'fetch_json', side_effect=[points, details]) as fetch,
+            patch.object(wikidata, 'WAIT_SECONDS', 0),
+        ):
+            counts = wikidata.collect_picked(self.book, logs.append)
+        # 주변 장소는 다시 찾지 않고, 고른 곳의 좌표와 사진만 묻는다.
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(counts, {'추가': 1, '중복': 0, '빠진 값': 0})
+        self.assertIn('닫은 거리: 문을 닫았거나 나라가 달라 넣지 않습니다.', logs)
+        rows = {row['fields']['name']: row['fields'] for row in self.book.attractions}
+        self.assertEqual(set(rows), {'예원', '와이탄'})
+        bund = rows['와이탄']
+        self.assertEqual(
+            (bund['category'], bund['address'], bund['source_id']), ('문화', '상하이', 'Q10')
+        )
+        self.assertEqual((bund['latitude'], bund['longitude']), (31.238, 121.486))
+        self.assertTrue(bund['image_url'].endswith('Bund.jpg?width=800'))
+
+        # 다시 실행해도 같은 곳을 두 번 넣지 않는다.
+        with (
+            patch.object(wikidata, 'PICKED', picked),
+            patch.object(wikidata, 'fetch_json', side_effect=[points, details]),
+            patch.object(wikidata, 'WAIT_SECONDS', 0),
+        ):
+            self.assertEqual(wikidata.collect_picked(self.book, logs.append)['중복'], 1)
+
+    def test_picked_places_are_not_counted_in_the_limit(self):
+        nearby = self.answer([
+            *self.near('Q1', '해변', 'Q40080'),
+            *self.near('Q27967278', '임시정부 유적지', 'Q10300916'),
+        ])
+        with patch.object(wikidata, 'fetch_json', return_value=nearby):
+            found = wikidata._find_places(self.CITY, 1)
+        self.assertEqual([p['source_id'] for p in found], ['Q1'])
+
     def test_one_failed_city_does_not_stop_the_rest(self):
         logs = []
         other = {**self.CITY, 'pk': 2, 'name': '대구'}
@@ -813,6 +867,13 @@ class FixtureTests(TestCase):
     def test_every_destination_has_attractions(self):
         empty = Destination.objects.filter(attractions=None)
         self.assertEqual(list(empty), [])
+
+    def test_picked_places_are_in_the_fixture(self):
+        for wikidata_id, (city, category, name) in wikidata.PICKED.items():
+            found = Attraction.objects.get(source='Wikidata', source_id=wikidata_id)
+            self.assertEqual(
+                (found.destination.name, found.category, found.name), (city, category, name)
+            )
 
 
 class OnlyTests(BookTestCase):

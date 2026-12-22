@@ -118,6 +118,17 @@ EXCLUDED_IDS = {
     'Q943209': '솔파타라산: 화산 활동으로 출입을 막음(2026-12-21 확인)',
 }
 
+# 사람이 골라 더한 곳: 장소 번호 → (여행지, 분류, 이름)
+# 모으는 종류가 아니거나, 수집 반경 밖이거나, 도시마다 15곳 한도에 걸려 빠진 이름난 곳이다.
+# 한도와 상관없이 넣고, 이름은 한국에서 흔히 쓰는 표기로 정한다(2026-12-22).
+PICKED = {
+    'Q125474': ('상하이', '문화', '와이탄'),  # 강변 산책로라서 모으는 종류가 아님
+    'Q1326515': ('상하이', '쇼핑', '신톈디'),  # 동네라서 모으는 종류가 아님
+    'Q7800264': ('상하이', '쇼핑', '톈쯔팡'),  # 동네라서 모으는 종류가 아님
+    'Q198220': ('상하이', '문화', '주자자오'),  # 물의 마을. 도심에서 40km쯤이라 반경 밖
+    'Q27967278': ('상하이', '문화', '상하이 대한민국 임시정부 청사'),  # 15곳 한도에 걸림
+}
+
 # 종류만으로는 분류가 어색한 곳
 FIXED_CATEGORIES = {
     'Q3113345': '문화',  # 하회마을과 양동마을
@@ -184,8 +195,54 @@ def collect(book, log):
             source_id=place['source_id'],
         )
         counts[result] += 1
+    for key, value in _add_picked(book, cities, log).items():
+        counts[key] += value
     if failed:
         log('실패한 여행지: ' + ', '.join(failed))
+    return counts
+
+
+def collect_picked(book, log):
+    """사람이 골라 더한 곳(PICKED)만 넣는다. 다른 관광지는 다시 모으지 않는다."""
+    cities = [
+        {'pk': row['pk'], 'name': row['fields']['name'],
+         'country_code': row['fields']['country_code']}
+        for row in book.targets()
+    ]
+    return _add_picked(book, cities, log)
+
+
+def _add_picked(book, cities, log):
+    counts = {'추가': 0, '중복': 0, '빠진 값': 0}
+    by_name = {city['name']: city for city in cities}
+    wanted = {i: picked for i, picked in PICKED.items() if picked[0] in by_name}
+    if not wanted:
+        return counts
+    log(f'골라 더한 관광지 {len(wanted)}곳을 넣습니다.')
+    ids = ' '.join(f'wd:{i}' for i in sorted(wanted))
+    points = {}
+    for row in _ask(f'SELECT ?item ?xy WHERE {{ VALUES ?item {{ {ids} }} ?item wdt:P625 ?xy . }}'):
+        points.setdefault(_wikidata_id(row['item']), []).append(row['xy'])
+    details = _find_details(list(wanted))
+    for wikidata_id, (city_name, category, name) in sorted(wanted.items()):
+        city, detail = by_name[city_name], details[wikidata_id]
+        if detail['closed'] or not _same_country(city, detail['countries']):
+            log(f'{name}: 문을 닫았거나 나라가 달라 넣지 않습니다.')
+            continue
+        xy = points.get(wikidata_id)
+        latitude, longitude = _point(min(xy)) if xy else (None, None)
+        result = book.add_attraction(
+            city['pk'],
+            name=name,
+            category=category,
+            address=detail['street'] or detail['area'] or city_name,
+            latitude=latitude,
+            longitude=longitude,
+            image_url=commons_photo_url(detail['image']),
+            source=SOURCE,
+            source_id=wikidata_id,
+        )
+        counts[result] += 1
     return counts
 
 
@@ -299,7 +356,8 @@ def _find_places(city, min_links):
         known = {CATEGORY_OF[kind] for kind in kinds if kind in CATEGORY_OF}
         if not known or kinds.intersection(EXCLUDED_KINDS):
             continue
-        if wikidata_id in EXCLUDED_IDS:
+        # 골라 더한 곳은 15곳 한도에 세지 않고 따로 넣는다.
+        if wikidata_id in EXCLUDED_IDS or wikidata_id in PICKED:
             continue
         category = min(known, key=PRIORITY.index)
         latitude, longitude = _point(min(row['xy'] for row in same))
