@@ -1,9 +1,10 @@
 ﻿<script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BerryWalk from './BerryWalk.vue'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
+import { exampleTripName, tripNameProblem } from './tripName'
 import './trips.css'
 
 const trips = ref([])
@@ -66,8 +67,50 @@ async function setPublic(trip, event) {
   }
 }
 
+// 여행 이름 바꾸기. 한 번에 한 여행만 고친다.
+const renaming = ref(null) // { id, title, saving, error }
+const focusById = async (id, select = false) => {
+  await nextTick()
+  const element = document.getElementById(id)
+  if (select) element?.select()
+  else element?.focus()
+}
+function startRename(trip) {
+  renaming.value = { id: trip.id, title: trip.title, saving: false, error: '' }
+  notice.value = ''
+  focusById(`rename-${trip.id}`, true)
+}
+function cancelRename(trip) {
+  if (renaming.value?.saving) return
+  renaming.value = null
+  focusById(`rename-button-${trip.id}`)
+}
+async function saveRename(trip) {
+  const state = renaming.value
+  if (!state || state.saving) return
+  state.error = tripNameProblem(state.title)
+  if (state.error) return
+  const title = state.title.trim()
+  if (title === trip.title) {
+    cancelRename(trip)
+    return
+  }
+  state.saving = true
+  try {
+    const { data } = await client.patch(`/trips/${trip.id}/`, { title })
+    trip.title = data.title
+    renaming.value = null
+    notice.value = `여행 이름을 "${data.title}"(으)로 바꿨습니다.`
+    focusById(`rename-button-${trip.id}`)
+  } catch (err) {
+    state.error = accountError(err, '여행 이름을 바꾸지 못했습니다. 다시 시도해 주세요.')
+  } finally {
+    state.saving = false
+  }
+}
+
 async function removeTrip(trip) {
-  if (deletingId.value !== null || publicSaving.value) return
+  if (deletingId.value !== null || publicSaving.value || renaming.value?.saving) return
 
   const message =
     `"${trip.title}" 여행을 삭제할까요?\n` +
@@ -125,11 +168,55 @@ onMounted(() => load(1))
             <span>{{ trip.start_date }} ~ {{ trip.end_date }}</span
             ><strong>일정 {{ trip.schedule_count }}개</strong>
           </div>
-          <h2>
-            <RouterLink :to="{ name: 'trip-schedule', params: { id: trip.id } }">
-              {{ trip.title }}
-            </RouterLink>
-          </h2>
+          <form
+            v-if="renaming?.id === trip.id"
+            class="rename"
+            novalidate
+            @submit.prevent="saveRename(trip)"
+          >
+            <label :for="`rename-${trip.id}`">여행 이름</label>
+            <div class="rename-row">
+              <input
+                :id="`rename-${trip.id}`"
+                v-model="renaming.title"
+                maxlength="100"
+                autocomplete="off"
+                :placeholder="exampleTripName(trip)"
+                :aria-describedby="`rename-help-${trip.id}`"
+                :aria-invalid="Boolean(renaming.error)"
+                :disabled="renaming.saving"
+                @keydown.esc.prevent="cancelRename(trip)"
+              />
+              <button class="primary" :disabled="renaming.saving">
+                {{ renaming.saving ? '저장 중…' : '저장' }}
+              </button>
+              <button type="button" :disabled="renaming.saving" @click="cancelRename(trip)">
+                취소
+              </button>
+            </div>
+            <small :id="`rename-help-${trip.id}`" class="sub">
+              누구와, 어떤 여행인지 담아 보세요. 예: {{ exampleTripName(trip) }}
+              <template v-if="trip.is_public"><br />공개한 코스에도 이 이름이 보입니다.</template>
+            </small>
+            <p v-if="renaming.error" role="alert">{{ renaming.error }}</p>
+          </form>
+          <div v-else class="trip-title">
+            <h2>
+              <RouterLink :to="{ name: 'trip-schedule', params: { id: trip.id } }">
+                {{ trip.title }}
+              </RouterLink>
+            </h2>
+            <button
+              :id="`rename-button-${trip.id}`"
+              type="button"
+              class="rename-open"
+              :aria-label="`${trip.title} 이름 바꾸기`"
+              :disabled="deletingId !== null || renaming?.saving"
+              @click="startRename(trip)"
+            >
+              ✎ 이름 바꾸기
+            </button>
+          </div>
           <p>
             {{
               trip.cities?.length > 1
@@ -148,7 +235,7 @@ onMounted(() => load(1))
             <button
               class="delete-trip"
               type="button"
-              :disabled="deletingId !== null || publicSaving"
+              :disabled="deletingId !== null || publicSaving || renaming?.saving"
               :aria-label="`${trip.title} 삭제`"
               @click="removeTrip(trip)"
             >
@@ -317,6 +404,64 @@ header .landscape {
 }
 .my-trips h2 a {
   text-decoration: none;
+}
+.trip-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.trip-title .rename-open {
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  color: #4e675b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.trip-title .rename-open:hover:not(:disabled) {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+.rename {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+}
+.rename label {
+  font-weight: 700;
+}
+.rename-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rename-row input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: 18px;
+}
+/* 공통 단추 색(theme.css)보다 앞서도록 .my-trips를 붙인다. */
+.my-trips .rename .primary {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: white;
+}
+.my-trips .rename .primary:hover:not(:disabled) {
+  background: #2f5d4a;
+}
+.rename .sub,
+.rename p {
+  margin: 0;
+}
+/* 휴대폰: 입력칸을 한 줄로 쓰고, 단추는 그 아래에 나란히 둔다. */
+@media (max-width: 560px) {
+  .rename-row input {
+    flex-basis: 100%;
+  }
+  .rename-row button {
+    flex: 1;
+  }
 }
 .my-trips h2 a:hover {
   text-decoration: underline;
