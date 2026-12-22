@@ -18,6 +18,16 @@ const DETAIL_FIELDS = [
   'reviews',
   'googleMapsURI',
 ]
+// 해외 관광지 상세에서 쓰는 영업 요일·시간과 영업 상태
+const HOURS_FIELDS = [
+  'displayName',
+  'location',
+  'regularOpeningHours',
+  'businessStatus',
+  'googleMapsURI',
+]
+// 구글 영업 상태 가운데 방문 전에 알려야 하는 것
+export const CLOSED_STATUS = { CLOSED_TEMPORARILY: '임시 휴업', CLOSED_PERMANENTLY: '폐업' }
 const LODGING_FIELDS = ['displayName', 'location', 'types', 'photos', 'websiteURI', 'googleMapsURI']
 const LODGING_TYPES = new Set([
   'lodging',
@@ -121,6 +131,21 @@ export async function findPlace(
   const { place } = await places[0].fetchFields({ fields })
   if (!place.location || distanceKm(point(place.location), location) > maxDistance) return null
   return place
+}
+
+// 구글 장소에서 영업 요일·시간(요일마다 한 줄), 영업 상태, 장소 링크만 꺼낸다. 저장하지 않는다.
+export function hoursSummary(found) {
+  return {
+    hours: found.regularOpeningHours?.weekdayDescriptions ?? [],
+    closed: CLOSED_STATUS[found.businessStatus] ?? '',
+    uri: httpUrl(found.googleMapsURI),
+  }
+}
+
+// 해외 관광지의 영업 요일·시간을 구글에서 찾는다. 1km 안에서 찾지 못하면 null
+export async function findPlaceHours(maps, name, location) {
+  const found = await findPlace(maps, name, location, { fields: HOURS_FIELDS })
+  return found ? hoursSummary(found) : null
 }
 
 // 같은 이름의 다른 지점이나 근처 호텔 사진을 쓰지 않도록 이름과 좌표를 확인한다.

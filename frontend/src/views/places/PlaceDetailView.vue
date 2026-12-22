@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import PlaceMap from './PlaceMap.vue'
 import AddToTrip from './AddToTrip.vue'
+import GoogleHours from './GoogleHours.vue'
 import PlacePhoto from './PlacePhoto.vue'
 import './places.css'
 
@@ -118,7 +119,16 @@ async function toggleLike() {
             <dt>주소</dt>
             <dd>{{ place.address?.trim() || '확인 필요' }}</dd>
             <dt>영업시간</dt>
-            <dd>{{ place.open_hours?.trim() || '확인 필요' }}</dd>
+            <!-- 해외는 구글 지도에서 영업 요일·시간을 받고, 국내는 TourAPI 영업시간을 쓴다. -->
+            <dd v-if="place.country_code !== 'KR' && location">
+              <GoogleHours
+                :key="place.id"
+                :name="place.name"
+                :location="location"
+                :fallback="place.open_hours?.trim()"
+              />
+            </dd>
+            <dd v-else>{{ place.open_hours?.trim() || '확인 필요' }}</dd>
             <dt>위치</dt>
             <dd>
               <template v-if="location">
