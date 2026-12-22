@@ -588,6 +588,155 @@ class PublicDataTests(BookTestCase):
         self.assertEqual(calls.count('areaBasedList2'), 2)
         self.assertTrue(any('내일 다시' in text for text in logs))
 
+    def collect_hours(self, search, hours=None, logs=None):
+        """search: 검색어별 키워드 검색 결과, hours: 장소 번호별 영업시간. 가짜 응답을 쓴다."""
+        calls = []
+
+        def fake(url, params):
+            operation = url.rsplit('/', 1)[1]
+            self.assertEqual(params['serviceKey'], 'test+key')
+            if operation == 'searchKeyword2':
+                self.assertEqual(params['numOfRows'], 30)
+                calls.append((operation, params['keyword']))
+                found = search.get(params['keyword'], [])
+            else:
+                calls.append((operation, params['contentId']))
+                found = (hours or {}).get(params['contentId'], [])
+            if isinstance(found, Exception):
+                raise found
+            return self.answer(found if isinstance(found, list) else [found])
+
+        with patch.object(public_data, 'fetch_json', side_effect=fake):
+            counts = public_data.collect_hours(
+                self.book, (logs if logs is not None else []).append
+            )
+        return counts, calls
+
+    def hours(self):
+        return {row['fields']['name']: row['fields']['open_hours'] for row in self.book.attractions}
+
+    def test_hours_by_keyword(self):
+        busan, seoul = self.add_city()['pk'], self.add_city('서울')['pk']
+        yeosu = self.add_city('여수')['pk']
+        for name in ('자갈치시장', '부산아쿠아리움'):
+            self.book.add_attraction(busan, **place(name))
+        self.book.add_attraction(yeosu, **place('여수 고락산성'))
+        self.book.add_attraction(seoul, **place('서울랜드'))
+        logs = []
+        counts, calls = self.collect_hours({
+            '자갈치시장': [
+                self.spot('1', '자갈치시장 회센터', mapy='35.101'),
+                # 앞의 도시 이름과 괄호를 떼면 이름이 같아서, 더 가까운 회센터보다 먼저 고른다.
+                self.spot('2', '부산 자갈치시장(자갈치어시장)', mapy='35.14'),
+            ],
+            # 이름 앞뒤만 같으면 가까운 곳부터 고른다.
+            '부산아쿠아리움': [
+                self.spot('3', '씨라이프부산아쿠아리움', mapy='35.11'),
+                self.spot('4', '부산아쿠아리움 매표소', mapy='35.105'),
+            ],
+            # 관광지 이름에도 도시 이름이 붙어 있으면 뗀 이름과 같지 않아도 찾는다.
+            '여수 고락산성': [self.spot('5', '여수 고락산성')],
+            # '서울랜드'의 '서울'은 도시 이름이 아니라 이름의 일부다.
+            '서울랜드': [self.spot('6', '서울랜드', contenttypeid='28', mapy='35.13')],
+        }, hours={
+            '2': {'usetime': '05:00~22:00'},
+            '4': {'usetime': '10:00~20:00'},
+            '5': {'usetime': '상시 개방'},
+            '6': {'usetimeleports': '09:30~18:00', 'restdateleports': '연중무휴'},
+        }, logs=logs)
+        self.assertEqual(counts, {'채움': 4, '같은 곳 없음': 0, '영업시간 글 없음': 0})
+        self.assertEqual(self.hours(), {
+            '자갈치시장': '05:00~22:00',
+            '부산아쿠아리움': '10:00~20:00',
+            '여수 고락산성': '상시 개방',
+            '서울랜드': '09:30~18:00\n쉬는 날: 연중무휴',
+        })
+        self.assertEqual([call for call in calls if call[0] == 'detailIntro2'], [
+            ('detailIntro2', '2'), ('detailIntro2', '4'),
+            ('detailIntro2', '5'), ('detailIntro2', '6'),
+        ])
+        self.assertIn('자갈치시장 → 부산 자갈치시장(자갈치어시장) (4.45km)', logs)
+        self.assertEqual(logs[-1], 'TourAPI를 8번 불렀습니다.')
+
+    def test_keyword_titles(self):
+        cities = ['부산', '서울']
+        self.assertEqual(
+            public_data._keyword_titles('부산 자갈치시장(자갈치어시장)', cities),
+            ['부산자갈치시장', '자갈치시장'],
+        )
+        # 도시 이름 뒤에 띄어쓰기가 없으면 이름의 일부다.
+        self.assertEqual(public_data._keyword_titles('서울랜드', cities), ['서울랜드'])
+        self.assertEqual(
+            public_data._keyword_titles('창덕궁 [유네스코 세계유산] 인정문', cities),
+            ['창덕궁인정문'],
+        )
+        self.assertEqual(public_data._keyword_titles('(휴업)', cities), [])
+
+    def test_hours_distance_and_branch_stores(self):
+        pk = self.add_city()['pk']
+        for name in ('청계천', '남산', '동백섬', '코엑스몰', '해맞이 전망점'):
+            self.book.add_attraction(pk, **place(name))
+        counts, calls = self.collect_hours({
+            # 이름이 같아도 5km 밖이면, 앞뒤만 같으면 2km 밖이면 다른 곳으로 본다.
+            '청계천': [
+                self.spot('1', '청계천', mapy='35.15'),
+                self.spot('2', '청계천 광장', mapy='35.12'),
+            ],
+            '남산': [
+                self.spot('3', '남산공원', mapy='35.12'),
+                self.spot('4', '부산 남산 팔각정', mapy='35.115'),
+            ],
+            '동백섬': [self.spot('5', '해운대 동백섬', mapy='35.11')],
+            '코엑스몰': [
+                self.spot('6', '코엑스몰 아쿠아리움점'),             # 몰 안의 가게
+                self.spot('7', '코엑스몰', contenttypeid='32'),      # 영업시간이 없는 종류
+                self.spot('8', '코엑스몰', mapx=''),                 # 좌표 없음
+                # 레포츠로 나오지만 분류가 숙박인 캠핑장
+                self.spot('10', '코엑스몰 캠핑장', contenttypeid='28', lclsSystm3='AC050100'),
+                self.spot('3032487', '코엑스몰호'),                   # 보고 뺀 곳
+            ],
+            # 관광지 이름이 '점'으로 끝나면 '…점'도 본다.
+            '해맞이 전망점': [self.spot('9', '해맞이전망점')],
+        }, hours={'4': {'usetime': '상시 개방'}, '5': {'usetime': '상시'}, '9': {}})
+        self.assertEqual(counts, {'채움': 2, '같은 곳 없음': 2, '영업시간 글 없음': 1})
+        self.assertEqual(self.hours(), {
+            '청계천': '', '남산': '상시 개방', '동백섬': '상시', '코엑스몰': '', '해맞이 전망점': '',
+        })
+        self.assertIn(('detailIntro2', '9'), calls)
+
+    def test_hours_skip_filled_places(self):
+        busan, daegu = self.add_city()['pk'], self.add_city('대구')['pk']
+        osaka = self.add_city('오사카', 'JP')['pk']
+        self.book.add_attraction(busan, **place('해운대', open_hours='상시 개방'))
+        self.book.add_attraction(busan, **place('광안리'))
+        self.book.add_attraction(daegu, **place('동성로'))
+        self.book.add_attraction(osaka, **place('오사카성'))
+        self.book.only = {'부산', '오사카'}  # --only 부산 오사카
+        search = {'광안리': [self.spot('1', '광안리')]}
+        _, calls = self.collect_hours(search, hours={'1': {'usetime': '상시 개방'}})
+        # 해외, --only에 없는 여행지, 이미 채운 곳은 찾지 않는다.
+        self.assertEqual(calls, [('searchKeyword2', '광안리'), ('detailIntro2', '1')])
+        self.assertEqual(self.hours()['광안리'], '상시 개방')
+        # 다시 실행해도 채운 곳은 부르지 않는다.
+        _, calls = self.collect_hours(search)
+        self.assertEqual(calls, [])
+
+    def test_hours_stop_when_tour_fails(self):
+        pk = self.add_city()['pk']
+        for name in ('광안리', '송정', '다대포'):
+            self.book.add_attraction(pk, **place(name))
+        logs = []
+        counts, calls = self.collect_hours({
+            '광안리': [self.spot('1', '광안리')],
+            '송정': common.CollectError('하루 호출 수를 넘음'),
+        }, hours={'1': {'usetime': '상시 개방'}}, logs=logs)
+        # 실패하면 남은 곳은 부르지 않고, 채운 곳은 남긴다.
+        self.assertNotIn(('searchKeyword2', '다대포'), calls)
+        self.assertEqual(counts['채움'], 1)
+        self.assertEqual(counts['남은 곳'], 2)
+        self.assertEqual(self.hours()['광안리'], '상시 개방')
+        self.assertTrue(any('내일 다시' in text for text in logs))
+
     def test_every_domestic_city_has_area_code(self):
         domestic = {name for name, code, *_ in CITIES if code == 'KR'}
         self.assertEqual(set(TOUR_AREAS), domestic)
@@ -801,7 +950,7 @@ class CommandTests(BookTestCase):
 
     @patch.dict('os.environ', {'PUBLIC_DATA_API_KEY': ''})
     def test_without_key(self):
-        for source in ('tourapi', 'alerts'):
+        for source in ('tourapi', 'alerts', 'hours'):
             with patch('urllib.request.urlopen') as urlopen:
                 message = self.run_command(source)
             self.assertIn('PUBLIC_DATA_API_KEY', message)

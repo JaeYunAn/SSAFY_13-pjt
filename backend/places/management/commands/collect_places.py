@@ -6,6 +6,7 @@
     python manage.py collect_places costs       하루 경비 (Key 필요 없음)
     python manage.py collect_places tourapi     국내 관광지 (Key 필요)
     python manage.py collect_places alerts      나라별 여행경보 (Key 필요)
+    python manage.py collect_places hours       영업시간이 빈 국내 관광지 (Key 필요)
     python manage.py collect_places photos      사진 없는 관광지의 사진 (국내는 Key 필요)
     python manage.py collect_places picked      사람이 골라 더한 관광지만 (Key 필요 없음)
 
@@ -28,6 +29,7 @@ COLLECTORS = {
     'costs': travel_costs.collect,
     'tourapi': public_data.collect_tour,
     'alerts': public_data.collect_alerts,
+    'hours': public_data.collect_hours,
     'photos': photos.collect,
     'picked': wikidata.collect_picked,
 }
