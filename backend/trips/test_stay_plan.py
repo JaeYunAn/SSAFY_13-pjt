@@ -45,6 +45,21 @@ class StayPlanTests(TripTestCase):
         listed = self.client.get(TRIPS).data['results'][0]
         self.assertEqual(listed['cities'], ['홍콩', '마카오'])
 
+    def test_no_limit_on_city_count(self):
+        # 10곳을 넘어도 된다. 구간마다 1박 이상이라 12박이면 12구간까지다.
+        rows = [(self.hongkong, 1), (self.macau, 1)] * 6
+        response = self.hongkong_trip(*rows)
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(len(response.data['stays']), 12)
+        trip_id = response.data['id']
+        response = self.client.put(
+            f'{TRIPS}{trip_id}/stays/', {'stays': self.plan(*rows)}, format='json'
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        response = self.hongkong_trip(*rows, (self.macau, 1))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('12박이 되어야', str(response.data['stay_plan']))
+
     def test_one_city_has_no_stays(self):
         response = self.create(destination=self.hongkong.pk, end_date='2027-01-22', stay_plan=[])
         self.assertEqual(response.status_code, 201, response.data)

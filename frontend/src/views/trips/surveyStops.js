@@ -1,9 +1,7 @@
 // 설문에서 고르는 여러 도시와 박 수(API 17·20의 stay_plan). 저장하면 숙소 구간이 된다.
 // 도시 줄은 { key, destination, nights, main }이다. main인 줄은 대표 여행지 줄이고, 도시는 위의
 // 여행지 칸을 따른다(destination은 비워 둔다). 줄이 없으면 대표 여행지 한 곳에만 묵는다.
-// 날짜는 'YYYY-MM-DD' 글자다.
-
-export const MAX_STOPS = 10 // 서버의 MAX_STAYS와 같다.
+// 날짜는 'YYYY-MM-DD' 글자다. 도시 수는 따로 막지 않는다(도시마다 1박 이상이라 여행의 박 수만큼까지).
 
 const DAY = 24 * 60 * 60 * 1000
 let lastKey = 0
@@ -34,7 +32,7 @@ export function restoreStops(saved) {
     0,
     saved.findIndex((stop) => stop?.main),
   )
-  return saved.slice(0, MAX_STOPS).map((stop, index) => ({
+  return saved.map((stop, index) => ({
     key: newKey(),
     destination: index !== mainAt && Number.isInteger(stop?.destination) ? stop.destination : null,
     nights: isNights(stop?.nights) ? stop.nights : '',
@@ -85,12 +83,21 @@ export function withoutStop(stops, index) {
   return rest
 }
 
-// 줄을 한 칸 앞으로 옮긴다. 다니는 순서가 바뀐다.
-export function movedUp(stops, index) {
-  if (index < 1) return stops
-  const moved = [...stops]
-  ;[moved[index - 1], moved[index]] = [moved[index], moved[index - 1]]
+// from번째 줄을 to번째 자리로 옮긴다(끌어서 순서 바꾸기). 다니는 순서가 바뀐다.
+export function movedTo(stops, from, to) {
+  if (from === to || to < 0 || to >= stops.length) return stops
+  const moved = stops.filter((_, index) => index !== from)
+  moved.splice(to, 0, stops[from])
   return moved
+}
+
+// 끌고 있는 줄이 갈 자리. 이웃 줄의 가운데를 넘어야 자리를 바꾼다(줄 높이가 달라도 흔들리지 않는다).
+// rows는 지금 순서대로 줄의 { top, height }다.
+export function dropIndex(rows, from, y) {
+  let to = from
+  while (to > 0 && y < rows[to - 1].top + rows[to - 1].height / 2) to -= 1
+  while (to < rows.length - 1 && y > rows[to + 1].top + rows[to + 1].height / 2) to += 1
+  return to
 }
 
 // 여행지 칸(1단계)에서 고칠 곳. 없으면 ''.

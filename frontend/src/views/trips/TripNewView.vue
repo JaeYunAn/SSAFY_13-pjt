@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
@@ -22,9 +22,9 @@ import {
 } from './survey'
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
 import {
-  MAX_STOPS,
   addNights,
-  movedUp,
+  dropIndex,
+  movedTo,
   nightsProblem,
   nightsReady,
   restoreStops,
@@ -327,6 +327,54 @@ watch([multiCity, wantNearKey], loadNear)
 function openStops() {
   stops.value = startStops(nights.value)
 }
+
+// 도시 줄의 손잡이를 끌어(마우스와 손가락 모두) 순서를 바꾼다. 손잡이에서 위·아래 화살표 키로도 옮긴다.
+const stopList = ref(null)
+const dragKey = ref(null) // 끌고 있는 줄
+const moveNotice = ref('') // 화면 읽기 프로그램에 알리는 순서 변경
+
+function moveStop(from, to) {
+  const moved = movedTo(stops.value, from, to)
+  if (moved === stops.value) return false
+  stops.value = moved
+  moveNotice.value = `${stopName(moved[to])}을(를) ${to + 1}번째로 옮겼습니다.`
+  return true
+}
+
+function dragMove(event) {
+  const from = stops.value.findIndex((stop) => stop.key === dragKey.value)
+  if (from < 0 || !stopList.value) return
+  const rows = [...stopList.value.children].map((row) => row.getBoundingClientRect())
+  moveStop(from, dropIndex(rows, from, event.clientY))
+}
+
+function dragEnd() {
+  dragKey.value = null
+  window.removeEventListener('pointermove', dragMove)
+  window.removeEventListener('pointerup', dragEnd)
+  window.removeEventListener('pointercancel', dragEnd)
+}
+
+function dragStart(event, stop) {
+  if (event.button !== 0) return
+  event.preventDefault()
+  dragKey.value = stop.key
+  window.addEventListener('pointermove', dragMove)
+  window.addEventListener('pointerup', dragEnd)
+  window.addEventListener('pointercancel', dragEnd)
+}
+
+async function dragKeys(event, index) {
+  const to = { ArrowUp: index - 1, ArrowDown: index + 1 }[event.key]
+  if (to === undefined) return
+  event.preventDefault()
+  const { key } = stops.value[index]
+  if (!moveStop(index, to)) return
+  await nextTick()
+  stopList.value?.querySelector(`[data-stop="${key}"] .handle`)?.focus()
+}
+
+onBeforeUnmount(dragEnd)
 const journeyBackgrounds = [
   '/siberia-snow-pixel.png',
   '/desert-pixel.png',
@@ -543,6 +591,16 @@ watch(tripId, load, { immediate: true })
 watch([form, hasDestination, wanted, fixedSchedule, preferences, anchor, stops], saveDraft, {
   deep: true,
 })
+// 도시 줄이나 날짜를 고치면 지난 도시·박 수 오류를 지운다. "다음"을 누르면 다시 확인한다.
+watch(
+  [stops, () => form.start_date, () => form.end_date],
+  () => {
+    if (errors.value.stay_plan || errors.value.stay_nights) {
+      errors.value = { ...errors.value, stay_plan: undefined, stay_nights: undefined }
+    }
+  },
+  { deep: true },
+)
 // 도시별 박 수를 정해 두었으면 시작일을 고를 때 종료일을 채운다.
 watch(
   () => form.start_date,
@@ -770,12 +828,35 @@ async function save() {
             </template>
             <template v-else>
               <p class="sub">
-                다니는 순서대로 도시와 박 수를 적어 주세요. 같은 나라의 도시를 고를 수 있고, 유럽
-                나라끼리와 홍콩·마카오는 다른 나라 도시도 고를 수 있습니다(여행이 길수록 먼
-                도시까지). 대표 여행지는 위에서 고른 {{ mainCity?.name }}입니다.
+                다니는 순서대로 도시와 박 수를 적어 주세요. 왼쪽 손잡이를 끌어 순서를 바꿀 수
+                있습니다. 같은 나라의 도시를 고를 수 있고, 유럽 나라끼리와 홍콩·마카오는 다른 나라
+                도시도 고를 수 있습니다(여행이 길수록 먼 도시까지). 대표 여행지는 위에서 고른
+                {{ mainCity?.name }}입니다.
               </p>
-              <ol class="stop-list">
-                <li v-for="(stop, index) in stops" :key="stop.key">
+              <ol ref="stopList" class="stop-list">
+                <li
+                  v-for="(stop, index) in stops"
+                  :key="stop.key"
+                  :data-stop="stop.key"
+                  :class="{ dragging: dragKey === stop.key }"
+                >
+                  <button
+                    type="button"
+                    class="handle"
+                    title="끌어서 순서 바꾸기"
+                    :aria-label="`${index + 1}번째 도시 순서 바꾸기(위·아래 화살표 키)`"
+                    @pointerdown="dragStart($event, stop)"
+                    @keydown="dragKeys($event, index)"
+                  >
+                    <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
+                      <circle cx="2" cy="2" r="1.6" />
+                      <circle cx="8" cy="2" r="1.6" />
+                      <circle cx="2" cy="8" r="1.6" />
+                      <circle cx="8" cy="8" r="1.6" />
+                      <circle cx="2" cy="14" r="1.6" />
+                      <circle cx="8" cy="14" r="1.6" />
+                    </svg>
+                  </button>
                   <span v-if="stop.main" class="main-city">
                     {{ mainCity?.name }} (대표 여행지)
                   </span>
@@ -806,25 +887,18 @@ async function save() {
                     박
                   </span>
                   <button
-                    v-if="index"
-                    type="button"
-                    class="up"
-                    :aria-label="`${index + 1}번째 도시를 앞으로`"
-                    @click="stops = movedUp(stops, index)"
-                  >
-                    앞으로
-                  </button>
-                  <button
                     v-if="!stop.main"
                     type="button"
                     class="remove"
+                    title="빼기"
                     :aria-label="`${index + 1}번째 도시 빼기`"
                     @click="stops = withoutStop(stops, index)"
                   >
-                    빼기
+                    <span aria-hidden="true">×</span>
                   </button>
                 </li>
               </ol>
+              <p class="sr-only" aria-live="polite">{{ moveNotice }}</p>
               <p class="sub">
                 합계 {{ stopsTotal(stops) }}박<template v-if="nights !== null">
                   / 여행 기간 {{ nights }}박</template
@@ -835,13 +909,7 @@ async function save() {
                 <button type="button" @click="loadNear">다시 시도</button>
               </p>
               <div class="stop-actions">
-                <button
-                  type="button"
-                  :disabled="stops.length >= MAX_STOPS"
-                  @click="stops = withStop(stops, nights)"
-                >
-                  도시 더하기
-                </button>
+                <button type="button" @click="stops = withStop(stops, nights)">도시 더하기</button>
                 <button type="button" @click="stops = []">한 도시에만 묵기</button>
               </div>
             </template>
@@ -1079,7 +1147,8 @@ async function save() {
   </section>
 </template>
 <style scoped>
-/* 여러 도시: 도시, 박 수, 앞으로, 빼기를 칸에 맞춰 줄 세운다. 좁은 화면에서는 도시를 한 줄에 둔다. */
+/* 여러 도시: 손잡이, 도시, 박 수, 빼기(×)를 줄마다 같은 칸에 둔다(대표 여행지 줄은 × 칸이 빈다).
+   좁은 화면에서는 박 수를 도시 아래에 둔다. */
 .stops h2 {
   margin-top: 0;
 }
@@ -1087,18 +1156,42 @@ async function save() {
   display: grid;
   gap: 0.6rem;
   margin: 0.8rem 0;
-  padding-left: 1.4rem;
+  padding: 0;
+  list-style: none;
 }
 .stop-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 6.4rem 2.6rem;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-width: 0;
+}
+.stop-list li.dragging {
+  opacity: 0.55;
+}
+.stop-list .handle,
+.stop-list .remove {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 2.6rem;
+  padding: 0;
+}
+.stop-list .handle {
+  grid-column: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.stop-list li.dragging .handle {
+  cursor: grabbing;
+}
+.stop-list .handle svg {
+  fill: currentColor;
 }
 .stop-list select,
 .stop-list .main-city {
-  grid-column: 1;
+  grid-column: 2;
   min-width: 0;
   max-width: 100%;
 }
@@ -1107,44 +1200,48 @@ async function save() {
 }
 .stop-list .nights {
   display: inline-flex;
-  grid-column: 2;
+  grid-column: 3;
   align-items: center;
   gap: 0.3rem;
 }
-.stop-list .up {
-  grid-column: 3;
+.stop-list .nights input {
+  width: 4.5rem;
 }
 .stop-list .remove {
   grid-column: 4;
 }
-.stop-list button {
-  white-space: nowrap;
+.stop-list .remove span {
+  font-size: 1.5rem;
+  line-height: 1;
 }
 @media (max-width: 560px) {
   .stop-list li {
-    grid-template-columns: auto auto auto;
-    justify-content: start;
+    grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem;
   }
   .stop-list li + li {
     padding-top: 0.6rem;
     border-top: 1px dashed #b9a37d;
   }
+  .stop-list .handle {
+    grid-row: 1 / span 2;
+  }
   .stop-list select,
-  .stop-list .main-city {
-    grid-column: 1 / -1;
-  }
+  .stop-list .main-city,
   .stop-list .nights {
-    grid-column: 1;
-  }
-  .stop-list .up {
     grid-column: 2;
   }
   .stop-list .remove {
     grid-column: 3;
+    grid-row: 1;
   }
 }
-.stop-list .nights input {
-  width: 4.5rem;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .stop-actions {
   display: flex;

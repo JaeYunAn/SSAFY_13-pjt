@@ -14,8 +14,6 @@ from places.nearby import schedule_destination_ids
 
 from .models import TripStay
 
-MAX_STAYS = 10
-
 
 def stays_of(trip):
     """여행의 숙소 구간을 순서대로 돌려준다. 구간마다 check_in, check_out(날짜)을 붙인다."""

@@ -15,7 +15,7 @@ from .preferences import PreferencesSerializer, StrictIntegerField
 from .schedule_ai import REASONS
 from .scoring import expected_cost
 from .stays import (
-    MAX_STAYS, cities, fit_stays, own_lodging, save_stays, stays_of, trip_destination_ids,
+    cities, fit_stays, own_lodging, save_stays, stays_of, trip_destination_ids,
 )
 
 # 일정에는 여행지(숙소를 옮기면 구간의 도시들)와 근교(같은 나라, 100km 안) 도시의 관광지를 넣을 수 있다.
@@ -271,9 +271,8 @@ class TripSerializer(serializers.ModelSerializer):
     # 숙소 구간(API 46). 숙소를 옮기지 않으면 빈 목록이다.
     stays = serializers.SerializerMethodField()
     # 설문에서 고른 여러 도시와 박 수. 저장하면 숙소 구간이 된다(API 47과 같은 규칙). 빈 목록이면 구간을 지운다.
-    stay_plan = StayInputSerializer(
-        many=True, write_only=True, required=False, max_length=MAX_STAYS, allow_empty=True
-    )
+    # 도시 수는 따로 막지 않는다. 구간마다 1박 이상이라 여행의 박 수만큼까지 나눌 수 있다.
+    stay_plan = StayInputSerializer(many=True, write_only=True, required=False, allow_empty=True)
 
     class Meta:
         model = Trip
@@ -570,7 +569,7 @@ class StaySerializer(serializers.ModelSerializer):
 class StayPlanSerializer(serializers.Serializer):
     """API 47 요청. 구간을 통째로 바꾼다. 빈 목록이면 구간을 지우고 한 숙소에 묵는다."""
 
-    stays = StayInputSerializer(many=True, max_length=MAX_STAYS, allow_empty=True)
+    stays = StayInputSerializer(many=True, allow_empty=True)
 
     def validate_stays(self, value):
         trip = self.context['trip']

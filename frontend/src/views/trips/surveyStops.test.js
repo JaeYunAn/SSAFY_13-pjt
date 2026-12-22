@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   addNights,
-  movedUp,
+  dropIndex,
+  movedTo,
   nightsProblem,
   restoreStops,
   startStops,
@@ -58,14 +59,32 @@ test('날짜를 모르면 박 수 칸을 비워 둔다', () => {
   assert.equal(withStop(startStops(null), null).at(-1).nights, '')
 })
 
-test('앞으로 옮기면 다니는 순서가 바뀐다', () => {
-  const stops = startStops(12)
-  const moved = movedUp(stops, 1)
-  assert.deepEqual(
-    moved.map((stop) => stop.main),
-    [false, true],
-  )
-  assert.equal(movedUp(stops, 0), stops)
+test('끌어서 옮기면 다니는 순서가 바뀐다', () => {
+  const stops = ['가', '나', '다', '라'].map((name) => ({ name }))
+  const names = (rows) => rows.map(({ name }) => name).join('')
+  assert.equal(names(movedTo(stops, 0, 2)), '나다가라')
+  assert.equal(names(movedTo(stops, 3, 0)), '라가나다')
+  assert.equal(movedTo(stops, 1, 1), stops)
+  assert.equal(movedTo(stops, 1, 9), stops)
+})
+
+test('이웃 줄의 가운데를 넘어야 자리를 바꾼다', () => {
+  // 높이가 다른 줄: 0~50, 60~160, 170~220
+  const rows = [
+    { top: 0, height: 50 },
+    { top: 60, height: 100 },
+    { top: 170, height: 50 },
+  ]
+  assert.equal(dropIndex(rows, 1, 30), 1)
+  assert.equal(dropIndex(rows, 1, 20), 0)
+  assert.equal(dropIndex(rows, 0, 115), 1)
+  assert.equal(dropIndex(rows, 0, 300), 2)
+  assert.equal(dropIndex(rows, 2, -40), 0)
+})
+
+test('10곳보다 많은 도시도 되살린다', () => {
+  const saved = Array.from({ length: 12 }, (_, index) => ({ destination: index + 1, nights: 1 }))
+  assert.equal(restoreStops(saved).length, 12)
 })
 
 test('저장한 구간과 임시 저장을 줄로 되살린다', () => {
