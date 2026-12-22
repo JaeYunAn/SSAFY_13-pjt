@@ -116,7 +116,7 @@ npm run share
 |---|---|---|
 | `ODSAY_API_KEY` | `backend/.env` | [ODsay LAB](https://lab.odsay.com)에서 서버용 Key를 받고 서버 IP를 등록. 무료는 하루 30번이라 걸어갈 구간은 부르지 않음. 없으면 대중교통 시간을 거리로 추정 |
 | `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET` | `backend/.env` | 네이버 클라우드 콘솔의 Maps Application에서 Directions 5를 켜고 Client ID와 Client Secret을 적음. 없으면 택시 시간을 거리로 추정 |
-| `VITE_GOOGLE_MAP_KEY` | `frontend/.env` | Google Cloud에서 Maps JavaScript API, Places API (New), Routes API를 켬. 해외 일정의 평점·영업시간·경로에 씀 |
+| `VITE_GOOGLE_MAP_KEY` | `frontend/.env` | Google Cloud에서 Maps JavaScript API, Places API (New), Places UI Kit, Routes API를 켬. 해외 일정의 평점·영업시간·경로와 국내외 추천 숙소의 사진·홈페이지에 씀 |
 
 ### 4. 여행지 데이터 다시 모으기 (필요할 때만)
 
@@ -153,7 +153,9 @@ python manage.py loaddata places lodgings   # 모은 데이터를 DB에 넣기
 - [공무원 여비 규정](https://www.law.go.kr/법령/공무원여비규정) (법령): 여행지별 하루 경비
 - [ODsay LAB](https://lab.odsay.com): 국내 대중교통 경로와 요금. 약관상 저장하지 않고 그때그때 조회. 결과 옆에 "powered by www.ODsay.com" 표시
 - [네이버 클라우드 Maps Directions 5](https://www.ncloud.com/product/applicationService/maps): 국내 자동차 경로와 택시 요금. 저장하지 않고 그때그때 조회
-- [Google Maps Platform](https://cloud.google.com/maps-platform/terms) (Places API, Routes API): 해외 장소의 평점·리뷰·영업시간과 경로. 화면에서 그때그때 받아 구글 지도 위에만 보여 주고 저장하지 않음
+- [Google Maps Platform](https://cloud.google.com/maps-platform/terms) (Places API, Routes API): 해외 장소의 평점·리뷰·영업시간과 경로, 국내외 추천 숙소 사진·홈페이지. 추천 숙소는 화면에 보이는 카드만 조회하고 Google Maps와 사진 작성자를 표시하며, 받은 자료는 저장하지 않음. 홈페이지 조회와 사진 표시에는 [Places API 사용 요금](https://developers.google.com/maps/billing-and-pricing/pricing)이 적용됨
+- 추천 숙소의 저장된 사진과 Google 사진을 표시할 수 없으면 [Wikidata](https://www.wikidata.org)에서 숙소 이름·종류·좌표를 확인하고 [Wikimedia Commons](https://commons.wikimedia.org)의 해당 숙소 사진을 조회함. 재사용 가능한 사진만 표시하며 원본 링크, 저작자와 이용 조건을 함께 표시함.
+- 이 경로로 사진을 확보하지 못하면 일치한 Google 장소 ID로 [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/place-details)의 사진 위젯을 카드에 표시함. Google에서 제공하는 사진·출처와 사진 확대 기능을 함께 표시하며, 위젯 조회에는 Places UI Kit Query 사용 요금이 적용됨.
 - [NASA POWER](https://power.larc.nasa.gov): 여행하기 좋은 달. The data was obtained from the National Aeronautics and Space Administration (NASA) Langley Research Center's Prediction Of Worldwide Energy Resources (POWER) project funded through the NASA Earth Science Division. (POWER Project's Daily 2.10.5 version, 2026/12/11)
 
 ## 개발 서버

@@ -436,6 +436,8 @@ class LodgingRecommendationSerializer(serializers.ModelSerializer):
     facilities = serializers.JSONField(source='lodging.facilities')
     distances = serializers.SerializerMethodField()
     image_url = serializers.CharField(source='lodging.image_url')
+    latitude = serializers.FloatField(source='lodging.latitude')
+    longitude = serializers.FloatField(source='lodging.longitude')
     source = serializers.CharField(source='lodging.source')
     source_id = serializers.CharField(source='lodging.source_id')
 
@@ -444,7 +446,7 @@ class LodgingRecommendationSerializer(serializers.ModelSerializer):
         fields = [
             'rank', 'lodging', 'name', 'kind', 'address', 'grade',
             'price', 'rooms', 'total_price', 'facilities', 'distances',
-            'image_url', 'source', 'source_id',
+            'image_url', 'latitude', 'longitude', 'source', 'source_id',
             'score', 'score_detail', 'ai_reason',
         ]
 
