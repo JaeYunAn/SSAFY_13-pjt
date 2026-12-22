@@ -1,5 +1,9 @@
+import re
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import URLPattern, URLResolver, get_resolver
 from rest_framework.test import APIClient
 
 from community.models import Post
@@ -96,3 +100,41 @@ class CorsTests(TestCase):
             for origin in ['http://192.168.0.10:5173', 'http://localhost.evil.example:5173']:
                 with self.subTest(origin=origin):
                     self.assertFalse(self.allowed(origin))
+
+
+class ApiListTests(TestCase):
+    """docs/spec.md 10번의 API 60개와 서버의 실제 주소·메서드가 같다."""
+
+    def documented(self):
+        path = settings.BASE_DIR.parent / 'docs' / 'spec.md'
+        if not path.exists():
+            self.skipTest('docs/spec.md가 없습니다.')
+        spec = path.read_text(encoding='utf-8')
+        section = spec[spec.index('\n## 10. API'):spec.index('\n## 11. ')]
+        found = re.findall(r'^#### \d+\..*\n+`(GET|POST|PUT|PATCH|DELETE) (/api/v1/[^` ?]+)', section, re.M)
+        return {(method, re.sub(r'\{[^}]+\}', '{}', url)) for method, url in found}
+
+    def served(self):
+        def walk(patterns, prefix=''):
+            for pattern in patterns:
+                if isinstance(pattern, URLResolver):
+                    yield from walk(pattern.url_patterns, prefix + str(pattern.pattern))
+                elif isinstance(pattern, URLPattern):
+                    yield prefix + str(pattern.pattern), pattern.callback
+
+        found = set()
+        for route, view in walk(get_resolver().url_patterns):
+            view_class = getattr(view, 'view_class', None)
+            if not route.startswith('api/v1/') or view_class is None:
+                continue
+            for method in view_class.http_method_names:
+                if method not in ('head', 'options') and hasattr(view_class, method):
+                    found.add((method.upper(), '/' + re.sub(r'<[^>]+>', '{}', route)))
+        return found
+
+    def test_spec_matches_server(self):
+        documented = self.documented()
+        self.assertEqual(len(documented), 60)
+        served = self.served()
+        self.assertEqual(sorted(documented - served), [], '문서에는 있는데 서버에 없는 API')
+        self.assertEqual(sorted(served - documented), [], '서버에는 있는데 문서에 없는 API')
