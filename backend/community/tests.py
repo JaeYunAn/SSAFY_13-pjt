@@ -93,6 +93,21 @@ class PostApiTests(APITestCase):
         self.trip.save()
         self.assertEqual(self.client.patch(self.detail, review).status_code, 400)
 
+    def test_course_post_links_only_a_public_course(self):
+        course = {**self.data, 'category': '코스', 'trip': self.trip.pk}
+        self.client.force_authenticate(self.writer)
+        response = self.client.post(self.url, course)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['trip'], ['공개한 코스를 골라 주세요.'])
+        Trip.objects.filter(pk=self.trip.pk).update(is_public=True)
+        response = self.client.post(self.url, course)
+        self.assertEqual(response.status_code, 201)
+        # 나중에 코스를 비공개로 돌려도 글의 제목과 내용은 고칠 수 있다.
+        Trip.objects.filter(pk=self.trip.pk).update(is_public=False)
+        url = f"{self.url}{response.data['id']}/"
+        self.assertEqual(self.client.patch(url, {'title': '고친 제목'}).status_code, 200)
+        self.assertEqual(self.client.patch(url, {'trip': self.trip.pk}).status_code, 400)
+
     def test_review_does_not_expose_private_trip_data(self):
         self.client.force_authenticate(self.writer)
         result = self.client.post(self.url, {
