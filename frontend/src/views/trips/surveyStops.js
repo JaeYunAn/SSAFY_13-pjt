@@ -1,11 +1,12 @@
 // 설문에서 고르는 여러 도시와 박 수(API 17·20의 stay_plan). 저장하면 숙소 구간이 된다.
+// 숙소 화면의 숙소 옮기기(API 47)도 줄 key, 더하기, 빼기, 순서 바꾸기를 함께 쓴다.
 // 도시 줄은 { key, destination, nights, main }이다. main인 줄은 대표 여행지 줄이고, 도시는 위의
 // 여행지 칸을 따른다(destination은 비워 둔다). 줄이 없으면 대표 여행지 한 곳에만 묵는다.
 // 날짜는 'YYYY-MM-DD' 글자다. 도시 수는 따로 막지 않는다(도시마다 1박 이상이라 여행의 박 수만큼까지).
 
 const DAY = 24 * 60 * 60 * 1000
 let lastKey = 0
-const newKey = () => ++lastKey
+export const newKey = () => ++lastKey
 
 const isNights = (value) => Number.isInteger(value) && value >= 1
 
