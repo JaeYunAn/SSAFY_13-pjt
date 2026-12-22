@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from 
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
+import { accountError } from '@/views/accounts/accountForm'
 import BerryCat from '@/components/home/BerryCat.vue'
 import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
@@ -97,6 +98,12 @@ const activeDraftId = ref(null)
 const draftListOpen = ref(false)
 const draftError = ref('')
 const profile = ref(null)
+const licenseEditing = ref(false)
+const licenseChoice = ref(false)
+const licenseSaving = ref(false)
+const licenseError = ref('')
+const licenseSaved = ref(false)
+const licenseInput = ref(null)
 const destinations = ref([])
 const destinationError = ref(false)
 const openCards = reactive({})
@@ -204,6 +211,7 @@ watch(
 async function moveTo(index) {
   if (
     saving.value ||
+    licenseSaving.value ||
     walking.value ||
     index > unlocked.value ||
     (props.immersive && Math.abs(index - step.value) > 1)
@@ -235,7 +243,7 @@ async function moveTo(index) {
 }
 
 function advance() {
-  if (saving.value) return
+  if (saving.value || licenseSaving.value) return
   if (step.value === last) return save()
   const found = stageErrors(step.value, findMissing(), hasDestination.value)
   if (Object.keys(found).length) return showErrors(found)
@@ -468,7 +476,40 @@ async function loadProfile() {
   }
 }
 
+async function toggleLicenseEditor() {
+  if (licenseSaving.value) return
+  licenseEditing.value = !licenseEditing.value
+  licenseError.value = ''
+  if (licenseEditing.value) {
+    licenseChoice.value = profile.value.has_license
+    await nextTick()
+    licenseInput.value?.focus()
+  }
+}
+
+async function saveLicense() {
+  if (licenseSaving.value || licenseChoice.value === profile.value.has_license) return
+  licenseSaving.value = true
+  licenseError.value = ''
+  try {
+    const { data } = await client.patch('/accounts/me/', { has_license: licenseChoice.value })
+    profile.value = data
+    licenseSaved.value = true
+    licenseEditing.value = false
+  } catch (error) {
+    licenseError.value = accountError(
+      error,
+      '운전면허 정보를 저장하지 못했습니다. 다시 시도해 주세요.',
+    )
+  } finally {
+    licenseSaving.value = false
+  }
+}
+
 function fill(saved) {
+  licenseEditing.value = false
+  licenseError.value = ''
+  licenseSaved.value = false
   Object.assign(form, emptyForm())
   for (const key of Object.keys(form)) if (key in saved) form[key] = saved[key]
   hasDestination.value = saved.decided ?? (saved.destination ? true : saved.purpose ? false : null)
@@ -991,7 +1032,7 @@ async function save() {
         :key="name"
         type="button"
         :aria-current="step === index ? 'step' : undefined"
-        :disabled="saving || loading || !!loadError || index > unlocked"
+        :disabled="saving || licenseSaving || loading || !!loadError || index > unlocked"
         @click="moveTo(index)"
       >
         <span v-if="index < unlocked" class="done" aria-label="완료">✓ </span>{{ name }}
@@ -1223,9 +1264,54 @@ async function save() {
             :question="TRANSPORT"
             :error="errorOf('transport')"
           />
-          <p v-if="form.transport === '렌터카' && profile && !profile.has_license" class="sub">
-            프로필에 운전면허가 없어서 교통 점수가 0점이 됩니다.
-          </p>
+          <div
+            v-if="form.transport === '렌터카' && profile && (!profile.has_license || licenseSaved)"
+            class="license-panel"
+            :class="{ 'license-confirmed': profile.has_license }"
+          >
+            <template v-if="!profile.has_license">
+              <div class="license-warning">
+                <p>프로필에 운전면허가 없어서 교통 점수가 0점이 됩니다.</p>
+                <button
+                  type="button"
+                  class="license-edit-button"
+                  :aria-expanded="licenseEditing"
+                  aria-controls="license-profile-editor"
+                  :disabled="licenseSaving"
+                  @click="toggleLicenseEditor"
+                >
+                  {{ licenseEditing ? '닫기' : '프로필 수정' }}
+                </button>
+              </div>
+              <div v-if="licenseEditing" id="license-profile-editor" class="license-editor">
+                <label>
+                  <input
+                    ref="licenseInput"
+                    v-model="licenseChoice"
+                    type="checkbox"
+                    :disabled="licenseSaving"
+                  />
+                  운전면허가 있어요
+                </label>
+                <p class="license-help">실제 면허 보유 여부를 확인하고 저장해 주세요.</p>
+                <p v-if="licenseError" class="error" role="alert">{{ licenseError }}</p>
+                <div class="license-editor-actions">
+                  <button type="button" :disabled="licenseSaving" @click="toggleLicenseEditor">
+                    취소
+                  </button>
+                  <button
+                    type="button"
+                    class="primary"
+                    :disabled="licenseSaving || licenseChoice === profile.has_license"
+                    @click="saveLicense"
+                  >
+                    {{ licenseSaving ? '저장 중' : '프로필 저장' }}
+                  </button>
+                </div>
+              </div>
+            </template>
+            <p v-else role="status">✓ 운전면허 정보를 저장했어요. 렌터카 교통 점수에 반영돼요.</p>
+          </div>
 
           <SurveyQuestion
             v-for="question in NEEDS"
@@ -1339,19 +1425,24 @@ async function save() {
           <small>모르는 항목은 비워 두고 계속 진행해도 괜찮아.</small>
         </div>
         <div class="actions">
-          <button v-if="step" type="button" :disabled="saving || walking" @click="moveTo(step - 1)">
+          <button
+            v-if="step"
+            type="button"
+            :disabled="saving || licenseSaving || walking"
+            @click="moveTo(step - 1)"
+          >
             ← 이전
           </button>
           <button
             v-if="step >= required.length && step < last"
             class="skip-step"
             type="button"
-            :disabled="saving || walking"
+            :disabled="saving || licenseSaving || walking"
             @click="advance"
           >
             건너뛰기
           </button>
-          <button class="primary" :disabled="saving || walking">
+          <button class="primary" :disabled="saving || licenseSaving || walking">
             {{ step === last ? submitText : '다음 →' }}
           </button>
         </div>
@@ -1365,6 +1456,7 @@ async function save() {
         :aria-current="step === index ? 'step' : undefined"
         :disabled="
           saving ||
+          licenseSaving ||
           walking ||
           loading ||
           !!loadError ||
@@ -1516,6 +1608,82 @@ async function save() {
   display: block;
   font-size: 12px;
   color: #49564f;
+}
+.license-panel {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #b98c4a;
+  border-radius: 12px;
+  background: #fff4d8;
+  color: #493b27;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.license-warning,
+.license-editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.license-warning p {
+  flex: 1 1 210px;
+  margin: 0;
+  min-width: 0;
+}
+.license-panel .license-edit-button {
+  background: #fffdf5;
+  color: #50391e;
+  border: 1px solid #aa8148;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.license-editor {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d7bb86;
+}
+.license-editor label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.license-editor input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: #244c3d;
+}
+.license-editor .license-help {
+  margin: 6px 0 12px;
+  color: #594a34;
+  font-size: 13px;
+}
+.license-editor-actions {
+  justify-content: flex-end;
+}
+.license-editor-actions .primary {
+  background: #244c3d;
+  color: white;
+}
+.license-confirmed {
+  background: #e5f3df;
+  border-color: #7ba475;
+  color: #274c37;
+}
+.license-confirmed p {
+  margin: 0;
+}
+.conversation.immersive .license-panel {
+  box-shadow: 0 3px 0 #1d263c3b;
+  border: 2px solid #1d263c;
+}
+.conversation.immersive .license-editor-actions .primary {
+  background: #e8b933;
+  color: #1d263c;
 }
 .conversation.immersive .survey-progress {
   border-color: #1d263c;
