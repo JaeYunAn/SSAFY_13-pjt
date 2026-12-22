@@ -9,6 +9,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from community.models import Post
+
 from .dates import check_start
 from .models import CourseComment, CourseLike, ScheduleItem, Trip, TripStay
 
@@ -76,13 +78,23 @@ class CourseCommentSerializer(serializers.ModelSerializer):
         return self.context['request'].user.pk == obj.user_id
 
 
+class CourseIntroSerializer(serializers.ModelSerializer):
+    """이 코스를 소개한 커뮤니티 글("코스" 분류). 제목과 작성자 별명만 보낸다."""
+    nickname = serializers.CharField(source='user.nickname', read_only=True)
+
+    class Meta:
+        model = Post
+        fields = ('id', 'title', 'nickname', 'created_at')
+
+
 class CourseDetailSerializer(CourseSerializer):
     schedules = PublicScheduleSerializer(many=True, read_only=True)
     comments = CourseCommentSerializer(source='course_comments', many=True, read_only=True)
     liked = serializers.SerializerMethodField()
+    posts = CourseIntroSerializer(source='intro_posts', many=True, read_only=True)
 
     class Meta(CourseSerializer.Meta):
-        fields = CourseSerializer.Meta.fields + ('schedules', 'comments', 'liked')
+        fields = CourseSerializer.Meta.fields + ('schedules', 'comments', 'liked', 'posts')
 
     def get_liked(self, obj):
         user = self.context['request'].user
@@ -118,6 +130,10 @@ class CourseDetailView(generics.RetrieveAPIView):
     queryset = courses_with_counts().select_related('user', 'destination').prefetch_related(
         'schedules__attraction', 'stays__destination',
         Prefetch('course_comments', queryset=CourseComment.objects.select_related('user')),
+        Prefetch(
+            'posts', to_attr='intro_posts',
+            queryset=Post.objects.filter(category='코스').select_related('user').order_by('-created_at', '-id'),
+        ),
     )
 
 

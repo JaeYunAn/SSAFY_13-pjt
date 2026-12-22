@@ -25,13 +25,6 @@ function inSection(path) {
       >
       <RouterLink
         :aria-current="
-          inSection('/courses') ? 'location' : route.path === '/courses' ? 'page' : undefined
-        "
-        :to="{ name: 'courses' }"
-        >여행 코스</RouterLink
-      >
-      <RouterLink
-        :aria-current="
           inSection('/community') ? 'location' : route.path === '/community' ? 'page' : undefined
         "
         :to="{ name: 'community' }"

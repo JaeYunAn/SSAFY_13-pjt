@@ -674,7 +674,7 @@ flowchart TD
 | 관련 기능 | 지도 |
 | 이용 상황 | 1~5번, 7번, 8번 |
 | 명세서 번호 | F1202, F1203, F1206, F1207, F1208, NF1202 |
-| Vue 페이지 | `/places/:id`, `/trips/:id/schedule`, `/courses/:id` |
+| Vue 페이지 | `/places/:id`, `/trips/:id/schedule`, `/community/courses/:id` |
 | API | `GET /api/v1/attractions/{id}/`, `GET /api/v1/trips/{id}/schedules/`, `GET /api/v1/trips/{id}/routes/`, `GET /api/v1/courses/{id}/`, 외부 지도·경로·장소 API |
 | DB 모델 | Attraction, Destination, ScheduleItem |
 
@@ -773,7 +773,7 @@ flowchart TD
     public82{"다른 사람에게 공개할까요?"}
     yes82[("공개로 저장")]
     no82[("비공개로 저장")]
-    list82[/"공개 코스 목록 화면<br/>(추천 많은 순)"/]
+    list82[/"커뮤니티의 여행 코스 칸<br/>(추천 많은 순)"/]
     found82{"공개된 코스가 있나요?"}
     none82[/"볼 수 있는 코스 없음 안내"/]
     detail82[/"코스 상세 화면"/]
@@ -827,7 +827,7 @@ flowchart TD
 | 관련 기능 | 여행 코스 공유 |
 | 이용 상황 | 7번 |
 | 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
-| Vue 페이지 | `/trips`, `/courses`, `/courses/:id`, `/trips/:id/schedule` |
+| Vue 페이지 | `/trips`, `/community/courses`, `/community/courses/:id`, `/trips/:id/schedule` |
 | API | `PATCH /api/v1/trips/{id}/`, `GET /api/v1/courses/`, `GET /api/v1/courses/{id}/`, `POST /api/v1/courses/{id}/copies/`, `POST·DELETE /api/v1/courses/{id}/likes/`, `POST /api/v1/courses/{id}/comments/`, `PATCH·DELETE /api/v1/course-comments/{id}/` |
 | DB 모델 | Trip, TripStay, ScheduleItem, CourseLike, CourseComment |
 
@@ -837,6 +837,8 @@ flowchart TD
 - 복제한 코스는 비공개로 시작하고, 고쳐도 원래 코스는 바뀌지 않습니다.
 - 설문 답변과 숙소 위치는 공개 코스에 보이지 않고, 복제할 때도 넘어가지 않습니다.
 - 숙소를 옮기며 여러 도시를 다닌 코스는 목록과 상세에 도시와 박 수(예: 서울 2박 → 부산 2박)와 날마다 묵는 도시를 보여 줍니다. 여행지로 찾으면 그 도시에 묵은 코스도 나옵니다. 복제하면 도시와 박 수만 가져오고 숙소는 비웁니다.
+- 여행 코스는 따로 메뉴를 두지 않고 커뮤니티 안의 "여행 코스" 칸에 있습니다. 커뮤니티 위쪽 분류 칸은 전체·자유·후기·여행 코스이고, 주소는 `/community/courses`입니다. 예전 주소 `/courses`로 들어와도 새 주소로 넘깁니다(2026-12-22).
+- "코스" 분류 글은 계속 쓸 수 있고 전체에서 보입니다. 그 코스의 상세 아래에 "이 코스를 소개한 글"로 이어지고, 글에서는 "여행 코스 보기 →"로 코스에 갑니다.
 - 코스 상세에서 **추천**을 누르면 추천이 1 오르고, 한 번 더 누르면 취소됩니다. 한 회원은 한 코스에 한 번만 셉니다. 본인 코스도 추천할 수 있습니다(커뮤니티 좋아요와 같음).
 - 코스 목록은 추천을 많이 받은 코스부터 보여 주고, 추천 수가 같으면 최근 코스가 먼저입니다. 카드마다 추천 수와 댓글 수가 보입니다.
 - 코스 상세 아래에 댓글을 달 수 있습니다. 수정과 삭제는 작성자만 합니다. 로그인하지 않으면 추천을 누를 때 로그인 화면으로 갑니다.
@@ -1077,7 +1079,7 @@ flowchart TD
 |---|---|---|
 | 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
 | Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
-| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/courses`, `/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule`, `/trips/:id/votes`, `/votes/:token` |
+| Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/community/courses`, `/community/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule`, `/trips/:id/votes`, `/votes/:token` |
 | API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/`, `votes/` |
 | 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4-1, 4-2, 5, 9-1, 9-2, 10 |
 | 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/lodging`, `feature/schedule` |

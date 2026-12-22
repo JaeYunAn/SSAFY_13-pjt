@@ -1,33 +1,4 @@
-﻿.board.posts .journal {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin: 0 0 26px;
-  padding: 18px 4%;
-  border-radius: 22px;
-  background: linear-gradient(105deg, #fff0d2, #f7edd9);
-}
-.journal small {
-  font: 700 13px var(--site-font);
-  letter-spacing: 0.15em;
-  color: #79572e;
-}
-.page .posts .journal h1 {
-  margin: 2px 0;
-}
-.journal-art {
-  display: flex;
-  align-items: flex-start;
-  margin-left: auto;
-}
-.journal-art svg:first-child {
-  width: 70px;
-  margin: 4px -6px 0 0;
-}
-.journal-art svg:last-child {
-  width: 82px;
-}
-.posts .filters form {
+﻿.posts .filters form {
   max-width: 100%;
 }
 .page .posts .filters button {
@@ -162,13 +133,6 @@
   .stats {
     grid-column: 2;
     flex-wrap: wrap;
-  }
-  .journal-art {
-    display: none;
-  }
-  .posts .journal {
-    justify-content: space-between;
-    gap: 6px;
   }
   .page .posts .filters button {
     min-width: 0;

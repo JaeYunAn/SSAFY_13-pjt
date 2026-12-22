@@ -97,7 +97,9 @@ function remove(comment) {
           <button class="heart" :aria-pressed="post.liked" :disabled="pending" @click="like">
             {{ post.liked ? '♥' : '♡' }} 좋아요 {{ post.like_count }}
           </button>
-          <RouterLink v-if="post.category === '코스' && post.trip" :to="'/courses/' + post.trip"
+          <RouterLink
+            v-if="post.category === '코스' && post.trip"
+            :to="{ name: 'course-detail', params: { id: post.trip } }"
             >여행 코스 보기 →</RouterLink
           >
         </div>

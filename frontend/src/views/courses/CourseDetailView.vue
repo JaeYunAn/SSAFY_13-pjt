@@ -121,7 +121,7 @@ function copy() {
 </script>
 <template>
   <section class="board">
-    <RouterLink to="/courses">← 여행 코스</RouterLink>
+    <RouterLink :to="{ name: 'courses' }">← 여행 코스</RouterLink>
     <p v-if="loading">불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <template v-else-if="course">
@@ -195,6 +195,19 @@ function copy() {
           >
         </aside>
       </div>
+      <section v-if="course.posts.length" class="intro-posts">
+        <h2>이 코스를 소개한 글</h2>
+        <ul>
+          <li v-for="post in course.posts" :key="post.id">
+            <RouterLink :to="{ name: 'post-detail', params: { id: post.id } }">{{
+              post.title
+            }}</RouterLink>
+            <span class="muted"
+              >{{ post.nickname || '여행자' }} · {{ koreanDate(post.created_at) }}</span
+            >
+          </li>
+        </ul>
+      </section>
       <p v-if="feedbackError" role="alert">{{ feedbackError }}</p>
       <section id="course-comments" class="replies">
         <h2>댓글 {{ course.comments.length }}</h2>
@@ -252,15 +265,34 @@ function copy() {
   color: #1d4636;
   font-weight: 700;
 }
+.intro-posts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.intro-posts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px dashed var(--line);
+}
+.intro-posts a {
+  font-weight: 700;
+}
+.intro-posts h2,
+.replies h2 {
+  margin: 0 0 14px;
+}
+.intro-posts,
 .replies {
   margin-top: 28px;
   padding: clamp(20px, 4vw, 34px);
   background: white;
   border: 1px solid var(--line);
   border-radius: 20px;
-}
-.replies h2 {
-  margin: 0 0 14px;
 }
 .replies form.row {
   align-items: stretch;
