@@ -15,7 +15,7 @@ from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip
 from .reasons import make_reasons
 from .routes import route_options, walk_limit
 from .schedule_ai import NoTimeLeft, make_reschedule, make_schedule, split_at
-from .scoring import SAVED_COUNT, rank_destinations
+from .scoring import SAVED_COUNT, rank_destinations, transport_score
 from .serializers import (
     LodgingRecommendationSerializer,
     RecommendationSerializer,
@@ -362,7 +362,14 @@ class RecommendationView(generics.GenericAPIView):
     serializer_class = RecommendationSerializer
 
     def get(self, request, pk):
-        return self.respond(self.get_trip(pk), status.HTTP_200_OK)
+        trip = self.get_trip(pk)
+        # 면허 정보는 프로필에서 바꿀 수 있다. 이전 교통 점수로 저장한 추천은 다시 계산한다.
+        if trip.transport == '렌터카':
+            score = transport_score(trip)
+            details = trip.recommendations.values_list('score_detail', flat=True)
+            if any(detail.get('transport') != score for detail in details):
+                return Response([], status=status.HTTP_200_OK)
+        return self.respond(trip, status.HTTP_200_OK)
 
     def post(self, request, pk):
         trip = self.get_trip(pk)

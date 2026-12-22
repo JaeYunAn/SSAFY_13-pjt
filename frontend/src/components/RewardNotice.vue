@@ -63,6 +63,9 @@ onBeforeUnmount(() => {
         <div>
           <small>★ {{ reward.title }} 달성</small>
           <strong>{{ message || reward.name + ' 획득!' }}</strong>
+          <small v-if="reward.extraCount && !applied" class="reward-extra"
+            >옷장에 아이템 {{ reward.extraCount }}종도 함께 열렸어요.</small
+          >
           <button v-if="!applied" type="button" class="wear" @click="equip">바로 착용</button>
         </div>
         <button type="button" class="close" aria-label="업적 알림 닫기" @click="dismiss">×</button>
@@ -102,6 +105,14 @@ dialog .notices {
 .reward small {
   color: #825212;
   font-weight: 700;
+}
+.reward .reward-extra {
+  display: block;
+  max-width: 185px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #53675e;
 }
 .reward strong {
   display: block;

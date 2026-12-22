@@ -540,6 +540,30 @@ class RecommendationTests(TripTestCase):
         self.client.post(url)
         self.assertEqual(Recommendation.objects.count(), 2)
 
+    def test_rental_recommendations_use_saved_license_change(self):
+        rental = self.trip(transport='렌터카')
+        transit = self.trip(transport='대중교통')
+        rental_url = f'{TRIPS}{rental.pk}/recommendations/'
+        transit_url = f'{TRIPS}{transit.pk}/recommendations/'
+        before = self.recommend(rental).data
+        transit_before = self.recommend(transit).data
+        self.assertTrue(before)
+        self.assertTrue(all(row['score_detail']['transport'] == 0 for row in before))
+
+        profile = self.client.patch('/api/v1/accounts/me/', {'has_license': True}, format='json')
+        self.assertEqual(profile.status_code, 200)
+        self.assertTrue(profile.data['has_license'])
+        self.assertEqual(profile.data['nickname'], self.me.nickname)
+        self.assertEqual(self.client.get(rental_url).data, [])
+        self.assertEqual(self.client.get(transit_url).data, transit_before)
+
+        after = self.recommend(rental).data
+        self.assertTrue(after)
+        self.assertTrue(all(row['score_detail']['transport'] == 15 for row in after))
+        self.assertEqual(self.client.get(rental_url).data, after)
+        self.client.patch('/api/v1/accounts/me/', {'has_license': False}, format='json')
+        self.assertEqual(self.client.get(rental_url).data, [])
+
     def test_cost_and_season(self):
         self.city('대구', '자연', daily_cost=100_000, best_months=[1, 5])
         # 2명이 3일 동안, 1월에 여행한다.

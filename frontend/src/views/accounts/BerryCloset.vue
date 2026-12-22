@@ -2,20 +2,25 @@
 import { computed, ref } from 'vue'
 import BerryCat from '@/components/home/BerryCat.vue'
 import { useWardrobe } from '@/stores/wardrobe'
-import { rewards, available } from './rewards'
+import { rewards, available, rewardCondition, rewardSlots } from './rewards'
 const wardrobe = useWardrobe()
 const slot = ref('머리')
 const selected = ref({ ...wardrobe.outfit })
 const notice = ref('')
-const choices = computed(() => rewards.filter((r) => r.slot === slot.value))
 const unlocked = (id) => available(wardrobe.badges, id)
-const locked = computed(() =>
-  rewards.find((r) => selected.value[r.slot] === r.id && !unlocked(r.id)),
+const choices = computed(() =>
+  rewards
+    .filter((r) => r.slot === slot.value)
+    .sort((a, b) => Number(unlocked(b.id)) - Number(unlocked(a.id))),
 )
-function condition(id) {
-  if (id === 'crown') return '업적 8개 모두 달성'
-  return wardrobe.badges.find((b) => b.id === id)?.goal
-}
+const unlockedCount = computed(() => rewards.filter((r) => unlocked(r.id)).length)
+const lockedItems = computed(() =>
+  rewards.filter((r) => selected.value[r.slot] === r.id && !unlocked(r.id)),
+)
+const locked = computed(
+  () => lockedItems.value.find((r) => r.slot === slot.value) ?? lockedItems.value[0],
+)
+const condition = (id) => rewardCondition(wardrobe.badges, id)
 function pick(id) {
   selected.value[slot.value] = id
   notice.value = ''
@@ -30,18 +35,27 @@ function reset() {
   selected.value = {}
   notice.value = ''
 }
+function removeLocked() {
+  for (const item of lockedItems.value) delete selected.value[item.slot]
+  notice.value = ''
+}
 </script>
 <template>
   <section class="closet">
     <div class="preview">
-      <BerryCat :preview="selected" curious /><span>{{ locked ? '미리보기 전용' : 'BERRY' }}</span>
+      <BerryCat :preview="selected" curious /><span>{{
+        locked ? `미리보기 · ${lockedItems.length}종 잠김` : 'BERRY'
+      }}</span>
     </div>
     <div class="controls">
-      <h3>베리 꾸미기</h3>
+      <div class="closet-heading">
+        <h3>베리 꾸미기</h3>
+        <span>아이템 {{ unlockedCount }} / {{ rewards.length }}종 보유</span>
+      </div>
       <div class="slots">
         <button
           type="button"
-          v-for="s in ['머리', '얼굴', '목', '가방']"
+          v-for="s in rewardSlots"
           :key="s"
           :aria-pressed="slot === s"
           @click="slot = s"
@@ -50,16 +64,28 @@ function reset() {
         </button>
       </div>
       <div class="choices">
-        <button type="button" :aria-pressed="!selected[slot]" @click="pick(null)">기본</button>
+        <button type="button" :aria-pressed="!selected[slot]" @click="pick(null)">
+          <BerryCat :preview="{}" still class="item-preview" />
+          <strong>기본</strong>
+          <small>장식 해제</small>
+        </button>
         <button
           type="button"
           v-for="r in choices"
           :key="r.id"
           :aria-pressed="selected[slot] === r.id"
+          :class="{ 'locked-item': !unlocked(r.id) }"
           @click="pick(r.id)"
         >
-          {{ r.name
-          }}<small>{{ unlocked(r.id) ? '착용 가능' : '잠김 · ' + condition(r.id) }}</small>
+          <BerryCat :preview="{ [slot]: r.id }" still class="item-preview" />
+          <strong>{{ r.name }}</strong>
+          <small>{{
+            r.unlock === null
+              ? '기본 제공'
+              : unlocked(r.id)
+                ? '착용 가능'
+                : '잠김 · ' + condition(r.id)
+          }}</small>
         </button>
       </div>
       <p role="status">
@@ -71,6 +97,7 @@ function reset() {
       </p>
       <div class="actions">
         <button type="button" @click="reset">전체 해제</button>
+        <button v-if="locked" type="button" @click="removeLocked">잠긴 아이템 해제</button>
         <button type="button" class="apply" :disabled="!!locked" @click="save">착용하기</button>
       </div>
     </div>
@@ -101,7 +128,8 @@ function reset() {
 .preview span {
   color: var(--pine);
   font: 700 13px var(--site-font);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
+  text-align: center;
   padding: 4px 14px;
   background: #fff9de;
   border-radius: 10px;
@@ -110,8 +138,21 @@ function reset() {
   padding: 18px;
 }
 h3 {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 20px;
+}
+.closet-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.closet-heading span {
+  color: #53675e;
+  font-size: 12px;
+  font-weight: 700;
 }
 .slots,
 .choices,
@@ -135,11 +176,37 @@ h3 {
   color: white;
 }
 .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
   margin-top: 12px;
+  gap: 8px;
 }
 .page .choices button {
-  min-height: 58px;
-  flex: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 126px;
+  padding: 9px 6px;
+  background: #f9fbf7;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.item-preview {
+  display: block;
+  width: 62px;
+  height: 68px;
+  filter: drop-shadow(0 2px 0 #45612a20);
+}
+.choices strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.choices .locked-item small {
+  color: #745526;
 }
 .page .choices button[aria-pressed='true'] {
   background: #fff4d6;
@@ -150,6 +217,7 @@ small {
   display: block;
   font-size: 11px;
   font-weight: 400;
+  line-height: 1.4;
 }
 p {
   font-size: 13px;
@@ -167,7 +235,7 @@ p {
     padding: 12px;
   }
   .preview svg {
-    width: 106px;
+    width: 136px;
   }
 }
 </style>
