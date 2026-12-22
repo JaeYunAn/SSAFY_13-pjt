@@ -8,6 +8,7 @@ ODsay는 무료로 하루 30번만 부를 수 있고, 약관(4.5.10)상 결과�
 """
 import http.client
 import json
+import logging
 import math
 import os
 import urllib.error
@@ -15,6 +16,8 @@ import urllib.parse
 import urllib.request
 
 from places.collectors.common import distance_km
+
+logger = logging.getLogger(__name__)
 
 MODES = ['walk', 'bicycle', 'transit', 'taxi']
 DETOUR = 1.3  # 실제 길은 직선보다 이만큼 길다고 본다.
@@ -118,6 +121,7 @@ def _replace(options, mode, load):
     except KeyMissing:
         options[mode]['note'] = 'Key가 없어 거리로 추정했습니다.'
     except RouteError as error:
+        logger.warning('%s 경로를 받지 못해 거리로 추정합니다: %s', mode, error)
         options[mode]['note'] = f'{error} 거리로 추정했습니다.'
 
 
@@ -138,6 +142,8 @@ def _transit(start, goal, people):
                 'mode': 'transit', 'minutes': None, 'fare': None, 'source': 'ODsay',
                 'detail': '', 'note': TOO_CLOSE_NOTE,
             }
+        # Key 인증 실패(서버 IP를 ODsay LAB에 등록하지 않음)도 여기로 온다. 까닭은 서버 기록에만 남긴다.
+        logger.warning('ODsay 오류: %s', _without_keys(json.dumps(error, ensure_ascii=False))[:300])
         raise RouteError('대중교통 경로를 찾지 못했습니다.')
     try:
         path = data['result']['path'][0]
@@ -202,6 +208,13 @@ def _taxi(start, goal, people):
         'mode': 'taxi', 'minutes': minutes, 'fare': fare, 'source': '네이버',
         'detail': detail, 'note': '',
     }
+
+
+def _without_keys(text):
+    for name in ('ODSAY_API_KEY', 'NAVER_MAP_CLIENT_ID', 'NAVER_MAP_CLIENT_SECRET'):
+        if key := os.getenv(name, '').strip():
+            text = text.replace(key, '…')
+    return text
 
 
 def _get_json(url, params, headers=None):
