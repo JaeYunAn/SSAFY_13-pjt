@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   REVIEW_LIMIT,
   findLodgingDetails,
+  findPlaceHours,
+  hoursSummary,
   googleRouteOptions,
   httpUrl,
   placeSummary,
@@ -179,4 +181,64 @@ test('구글로 바꾼 이동 시간에는 출처를 번역하지 않은 Google 
   assert.equal(walk.source, 'Google Maps')
   assert.equal(walk.minutes, 10)
   assert.equal(taxi.source, '추정')
+})
+
+const week = ['월요일: 오전 9:00~오후 5:00', '화요일: 휴무일']
+
+test('영업 요일·시간은 요일마다 한 줄로, 임시 휴업과 폐업은 알림 글로 바꾼다', () => {
+  assert.deepEqual(
+    hoursSummary({
+      regularOpeningHours: { weekdayDescriptions: week },
+      businessStatus: 'OPERATIONAL',
+      googleMapsURI: 'https://maps.google.com/?cid=9',
+    }),
+    { hours: week, closed: '', uri: 'https://maps.google.com/?cid=9' },
+  )
+  assert.equal(hoursSummary({ businessStatus: 'CLOSED_TEMPORARILY' }).closed, '임시 휴업')
+  assert.equal(hoursSummary({ businessStatus: 'CLOSED_PERMANENTLY' }).closed, '폐업')
+  assert.deepEqual(hoursSummary({ googleMapsURI: 'javascript:alert(1)' }), {
+    hours: [],
+    closed: '',
+    uri: '',
+  })
+})
+
+test('관광지 영업시간은 필요한 칸만 받고, 1km 밖에서 찾은 곳은 쓰지 않는다', async () => {
+  const asked = []
+  const maps = (latitude) => ({
+    importLibrary: async () => ({
+      Place: {
+        searchByText: async (request) => {
+          asked.push(request.fields)
+          return {
+            places: [
+              {
+                fetchFields: async ({ fields }) => {
+                  asked.push(fields)
+                  return {
+                    place: {
+                      location: { lat: () => latitude, lng: () => 2.2945 },
+                      regularOpeningHours: { weekdayDescriptions: week },
+                      businessStatus: 'CLOSED_TEMPORARILY',
+                    },
+                  }
+                },
+              },
+            ],
+          }
+        },
+      },
+    }),
+  })
+  const near = await findPlaceHours(maps(48.8584), '에펠탑', { lat: 48.8584, lng: 2.2945 })
+  assert.deepEqual(near, { hours: week, closed: '임시 휴업', uri: '' })
+  assert.deepEqual(asked[0], ['id'])
+  assert.deepEqual(asked[1], [
+    'displayName',
+    'location',
+    'regularOpeningHours',
+    'businessStatus',
+    'googleMapsURI',
+  ])
+  assert.equal(await findPlaceHours(maps(48.9), '에펠탑', { lat: 48.8584, lng: 2.2945 }), null)
 })
