@@ -1,4 +1,6 @@
 <script setup>
+import ScheduleDays from './ScheduleDays.vue'
+import { travelDates, routeStyle } from './travelDates.js'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
@@ -121,7 +123,7 @@ const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
 const replan = computed(() => changed.value && schedules.value.length > 0 && !planning.value)
 const planLabel = computed(() => {
   if (!schedules.value.length) return ''
-  return changed.value ? '고친 내용으로 다시 짜기' : 'AI로 다시 짜기'
+  return changed.value ? '고친 내용으로 다시 짜기' : 'AI 일정 재추천'
 })
 // 숙소 구간. 숙소를 옮기며 여러 도시에 묵으면 관광지를 찾을 도시를 고를 수 있다.
 const missingLodging = computed(() => staysOf(trip.value).some((stay) => !stay.lodging))
@@ -133,12 +135,7 @@ const ownLodging = computed(() => trip.value.preferences.lodging_anchor?.name ??
 const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.params.id } }))
 const cities = computed(() => citiesOf(trip.value))
 
-const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
-const routeColors = ['#28654d', '#325d94', '#924925', '#75518e', '#096870']
-function routeStyle(date) {
-  const index = Math.max(0, scheduleDates.value.indexOf(date))
-  return { '--route-color': routeColors[index % routeColors.length] }
-}
+const scheduleDates = computed(() => travelDates(trip.value))
 const schedulesOn = (date) =>
   schedules.value
     .filter((item) => item.date === date)
@@ -593,7 +590,7 @@ async function remove(item) {
           직접 일정 추가
         </button>
         <button type="button" aria-haspopup="dialog" @click="showSheet('timeline')">
-          날짜별 일정 · {{ selectedSchedules.length }}개
+          선택일 일정 보기 ({{ selectedSchedules.length }}개)
         </button>
         <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
@@ -608,7 +605,7 @@ async function remove(item) {
         <div class="plan-title">
           <BerryCat v-if="planning !== 'ai-schedules'" curious class="guide" />
           <div>
-            <h2>{{ schedules.length ? 'AI로 다시 짜기' : 'AI로 일정 짜기' }}</h2>
+            <h2>{{ schedules.length ? 'AI 일정 재추천' : 'AI로 일정 짜기' }}</h2>
             <p class="sub">가까운 장소끼리 묶고 영업시간과 휴무일, 식사와 이동 시간을 고려해요.</p>
           </div>
         </div>
@@ -665,7 +662,7 @@ async function remove(item) {
           </details>
         </fieldset>
         <p v-if="schedules.length" class="sub">
-          고정한 일정은 그대로 둡니다. AI가 바꿔도 되는 일정은 <b>고정 풀기</b>를 눌러 주세요.
+          고정한 일정은 그대로 둡니다. AI가 바꿔도 되는 일정은 <b>고정 해제</b>를 눌러 주세요.
         </p>
         <ScheduleAvailability
           :trip="trip"
@@ -740,13 +737,23 @@ async function remove(item) {
           </div>
         </div>
       </details>
-      <ScheduleMap
-        v-if="trip.destination && schedules.length"
-        v-model:selected-date="selectedDate"
-        :trip="trip"
-        :schedules="schedules"
-        :dates="scheduleDates"
-      />
+      <section v-if="trip.destination && schedules.length" class="box">
+        <h2>동선 지도</h2>
+        <ScheduleDays v-model="selectedDate" :dates="scheduleDates" />
+        <ScheduleMap
+          v-if="selectedSchedules.length"
+          :selected-date="selectedDate"
+          :trip="trip"
+          :schedules="schedules"
+          :style="routeStyle(scheduleDates.indexOf(selectedDate))"
+        />
+        <div v-else class="empty-day">
+          <p>{{ selectedDate }}에 등록된 일정이 없어요.</p>
+          <button type="button" class="primary" :disabled="busy" @click="addOn(selectedDate)">
+            ＋ 일정 추가
+          </button>
+        </div>
+      </section>
       <dialog
         ref="editorSheet"
         class="sheet wide"
@@ -830,7 +837,7 @@ async function remove(item) {
             <ScheduleDayList
               v-else
               :items="formDaySchedules"
-              :style="routeStyle(form.date)"
+              :style="routeStyle(scheduleDates.indexOf(form.date))"
               :busy="busy"
               :editing-id="editingId"
               :overlaps="overlapIds"
@@ -865,20 +872,8 @@ async function remove(item) {
           <p v-if="deleteError" role="alert">{{ deleteError }}</p>
           <p v-if="notice" role="status">{{ notice }}</p>
           <p v-if="planning === 'ai-schedules'" role="status">AI가 일정을 짜고 있어요.</p>
-          <p v-else-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
-          <div v-if="scheduleDates.length > 1" class="day-tabs" role="group" aria-label="날짜 선택">
-            <button
-              v-for="(date, index) in scheduleDates"
-              :style="routeStyle(date)"
-              :key="date"
-              type="button"
-              :class="{ primary: date === selectedDate }"
-              :aria-pressed="date === selectedDate"
-              @click="selectedDate = date"
-            >
-              {{ index + 1 }}일차 · {{ date.slice(5) }}
-            </button>
-          </div>
+
+          <ScheduleDays v-model="selectedDate" :dates="scheduleDates" />
           <p v-if="selectedDate">선택한 날짜의 일정 비용 {{ formatCost(selectedCost) }}</p>
           <p v-if="trip.budget !== null && plannedCost > trip.budget" role="status">
             전체 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
@@ -887,24 +882,23 @@ async function remove(item) {
             <h3>
               {{ selectedDate }} <span>{{ selectedSchedules.length }}개 일정</span>
               <button type="button" :disabled="busy" @click="addOn(selectedDate)">
-                ＋ 이 날짜에 추가
+                ＋ 일정 추가
               </button>
             </h3>
             <ScheduleDayList
+              v-if="selectedSchedules.length"
               :items="selectedSchedules"
-              :style="routeStyle(selectedDate)"
+              :style="routeStyle(scheduleDates.indexOf(selectedDate))"
               :busy="busy"
               :editing-id="editingId"
               @toggle="toggleFixed"
               @edit="edit"
               @remove="remove"
             />
+            <p v-if="!selectedSchedules.length && !planning" class="empty-day">
+              이 날짜에는 아직 일정이 없어요.
+            </p>
           </section>
-          <p v-if="!schedules.length">
-            <button type="button" :disabled="busy" @click="addOn(trip.start_date)">
-              ＋ 일정 추가
-            </button>
-          </p>
         </div>
       </dialog>
     </template>
@@ -973,21 +967,11 @@ async function remove(item) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.day-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
-}
-.day-tabs button {
-  border-bottom: 4px solid var(--route-color);
-  font-size: 14px;
-  min-height: 34px;
-  padding: 5px 12px;
-}
-.day-tabs button[aria-pressed='true'] {
-  background: var(--route-color);
-  color: white;
+.empty-day {
+  padding: 24px 12px;
+  text-align: center;
+  background: var(--sage);
+  border-radius: 16px;
 }
 .page-notice {
   margin: -12px 0 20px;

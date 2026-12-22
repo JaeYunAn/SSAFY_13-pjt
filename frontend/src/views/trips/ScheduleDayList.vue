@@ -30,7 +30,7 @@ const formatCost = (cost) => new Intl.NumberFormat('ko-KR').format(cost) + '원'
       </ul>
       <div class="item-actions">
         <button type="button" :disabled="busy" @click="$emit('toggle', item)">
-          {{ item.is_fixed ? '고정 풀기' : '고정' }}
+          {{ item.is_fixed ? '고정 해제' : '고정' }}
         </button>
         <button
           type="button"
