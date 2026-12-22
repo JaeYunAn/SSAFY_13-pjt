@@ -222,7 +222,8 @@ class TripSerializer(serializers.ModelSerializer):
             'id', 'title', 'purpose', 'start_date', 'end_date', 'people', 'budget',
             'transport', 'destination', 'destination_name', 'country_code',
             'lodging', 'lodging_name', 'lodging_location', 'lodging_address', 'stays',
-            'wanted_attractions', 'need_water', 'need_toilet', 'need_internet', 'is_public',
+            'wanted_attractions', 'excluded_attractions', 'need_water', 'need_toilet',
+            'need_internet', 'is_public',
             'preferences', 'copied_from',
         ]
         read_only_fields = ['copied_from']
@@ -343,16 +344,19 @@ class TripSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         attractions = validated_data.pop('wanted_attractions', [])
+        excluded = validated_data.pop('excluded_attractions', [])
         trip = Trip(**validated_data)
         trip.title = trip.title or self._make_title(trip)
         trip.lodging = trip.lodging or own_lodging(trip, trip.destination)
         trip.save()
         trip.wanted_attractions.set(attractions)
+        trip.excluded_attractions.set(set(excluded) - set(attractions))
         return trip
 
     @transaction.atomic
     def update(self, trip, validated_data):
         attractions = validated_data.pop('wanted_attractions', None)
+        excluded = validated_data.pop('excluded_attractions', None)
         before = {
             name: getattr(trip, name) for name in (*SCORE_FIELDS, *LODGING_SCORE_FIELDS)
         }
@@ -390,6 +394,11 @@ class TripSerializer(serializers.ModelSerializer):
             trip.wanted_attractions.set(attractions)
             if set(attractions) != before_attractions:
                 changed.add('wanted_attractions')
+        if excluded is not None:
+            trip.excluded_attractions.set(excluded)
+        if attractions is not None:
+            # 지웠던 관광지를 다시 가고 싶은 곳으로 고르면 뺀 목록에서 꺼낸다.
+            trip.excluded_attractions.remove(*(set(attractions) - before_attractions))
         # 함께 다닐 도시(Q41)도 추천 결과에 들어 있다.
         moves = before['preferences'].get('day_trip') != trip.preferences.get('day_trip')
         if changed & set(SCORE_FIELDS) or moves:

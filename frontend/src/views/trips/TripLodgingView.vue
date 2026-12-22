@@ -274,7 +274,12 @@ async function choose(lodging) {
     } else if (trip.value.lodging !== lodging) {
       await client.patch(`/trips/${trip.value.id}/`, { lodging })
     }
-    await router.push({ name: 'trip-schedule', params: { id: trip.value.id } })
+    // 숙소를 모두 골랐으면 일정 화면에서 AI가 바로 일정을 짠다.
+    await router.push({
+      name: 'trip-schedule',
+      params: { id: trip.value.id },
+      query: { auto: '1' },
+    })
   } catch (failure) {
     saveError.value =
       failure.response?.data?.lodging?.[0] ?? '숙소를 저장하지 못했습니다. 다시 시도해 주세요.'

@@ -104,9 +104,13 @@ class NoTimeLeft(Exception):
 def make_schedule(trip, must_visit=(), keep_fixed=True):
     """AI에게 물어 저장할 일정을 만든다. 아직 저장하지 않는다."""
     fixed = list(trip.schedules.filter(is_fixed=True).select_related('attraction')) if keep_fixed else []
-    must = {*trip.wanted_attractions.values_list('pk', flat=True), *must_visit}
+    # 고정한 일정에 이미 있는 곳과 회원이 지운 곳은 다시 넣지 않는다. 꼭 갈 곳으로 고르면 넣는다.
+    taken = {item.attraction_id for item in fixed if item.attraction_id}
+    excluded = set(trip.excluded_attractions.values_list('pk', flat=True)) - set(must_visit)
+    wanted = set(trip.wanted_attractions.values_list('pk', flat=True))
+    must = ((wanted - excluded) | set(must_visit)) - taken
     stays = stays_of(trip)
-    candidates = pick_candidates(trip, must, stays=stays)
+    candidates = pick_candidates(trip, must, skip=taken | excluded, stays=stays)
     answer = ai.ask(fill_prompt(
         _with_city_rules(PROMPT, stays, candidates),
         PLACES_PER_DAY[_pace(trip)],
@@ -135,9 +139,10 @@ def make_reschedule(trip, begin, reason, kept, remaining):
         raise NoTimeLeft
     visited = {item.attraction_id for item in kept if item.attraction_id}
     planned = [item.attraction_id for item in remaining if item.attraction_id]
-    must = set(trip.wanted_attractions.values_list('pk', flat=True)) - visited
+    excluded = set(trip.excluded_attractions.values_list('pk', flat=True))
+    must = set(trip.wanted_attractions.values_list('pk', flat=True)) - visited - excluded
     candidates = pick_candidates(
-        trip, must, skip=visited, keep=set(planned), indoor=reason in INDOOR_REASONS,
+        trip, must, skip=visited | excluded, keep=set(planned), indoor=reason in INDOOR_REASONS,
         stays=stays,
     )
     found = {place.pk for place in candidates}

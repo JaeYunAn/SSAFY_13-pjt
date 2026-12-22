@@ -163,17 +163,22 @@ function clearOverlays() {
   overlays = []
 }
 
+// 지도 Key가 이 주소에서 막혀도(인증 실패) 일정 화면은 그대로 움직이도록, 지도 오류는 여기서 멈춘다.
 function draw() {
   if (!map) return
-  clearOverlays()
-  for (const segment of segments.value) addLine(segment)
-  const seen = new Set()
-  for (const stop of path.value) {
-    if (seen.has(stop.key)) continue
-    seen.add(stop.key)
-    addMarker(stop)
+  try {
+    clearOverlays()
+    for (const segment of segments.value) addLine(segment)
+    const seen = new Set()
+    for (const stop of path.value) {
+      if (seen.has(stop.key)) continue
+      seen.add(stop.key)
+      addMarker(stop)
+    }
+    fit()
+  } catch {
+    showFallback()
   }
-  fit()
 }
 
 function addLine(segment) {
@@ -382,7 +387,11 @@ async function findRestaurants(stop) {
 }
 
 function showFallback() {
-  clearOverlays()
+  try {
+    clearOverlays()
+  } catch {
+    overlays = []
+  }
   map = undefined
   status.value = 'unavailable'
 }

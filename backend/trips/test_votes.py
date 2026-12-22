@@ -172,11 +172,14 @@ class VoteTests(TripTestCase):
         LodgingRecommendation.objects.create(
             trip=self.trip, lodging=self.hotel, rank=1, score=80, score_detail={}, ai_reason='',
         )
+        self.trip.excluded_attractions.set([self.beach, self.park])  # 일정에서 지웠던 곳
         self.start()
         self.vote(self.me, {self.temple: False})
         self.vote(self.other, {self.beach: True, self.park: False, self.temple: True})
         response = self.apply(self.temple)
         self.assertEqual(response.status_code, 200)
+        # 함께 가기로 한 곳은 다시 넣고, 반대한 곳은 계속 뺀다.
+        self.assertEqual(list(self.trip.excluded_attractions.all()), [self.park])
         self.assertEqual(set(response.data['chosen']), {self.beach.pk, self.temple.pk})
         # 반대가 많은 곳은 빠지고, 후보가 아니었던 곳은 남는다.
         self.assertEqual(self.wanted(), {kept, self.beach, self.temple})

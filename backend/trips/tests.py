@@ -111,6 +111,38 @@ class ScheduleListTests(TripTestCase):
         self.assertEqual(self.client.get(url).status_code, 401)
 
 
+class ExcludedAttractionTests(TripTestCase):
+    """회원이 일정에서 지운 관광지는 AI가 다시 짤 때 넣지 않는다."""
+
+    def test_deleting_and_adding_again(self):
+        trip = self.trip(destination=self.busan)
+        url = f'{TRIPS}{trip.pk}/schedules/'
+        body = {'date': '2027-01-10', 'start_time': '10:00', 'end_time': '11:00'}
+        made = self.client.post(url, {**body, 'attraction': self.beach.pk}, format='json').data
+        meal = self.client.post(url, {**body, 'start_time': '12:00', 'end_time': '13:00',
+                                      'title': '점심'}, format='json').data
+        for item in (made, meal):
+            self.assertEqual(self.client.delete(f"{url}{item['id']}/").status_code, 204)
+        self.assertEqual(list(trip.excluded_attractions.all()), [self.beach])
+        trip_url = f'{TRIPS}{trip.pk}/'
+        self.assertEqual(self.client.get(trip_url).data['excluded_attractions'], [self.beach.pk])
+
+        # 직접 다시 넣으면 꺼낸다.
+        self.client.post(url, {**body, 'attraction': self.beach.pk}, format='json')
+        self.assertFalse(trip.excluded_attractions.exists())
+
+        # 여행 조건에서 되돌리거나, 가고 싶은 곳으로 다시 고르면 꺼낸다.
+        response = self.client.patch(
+            trip_url, {'excluded_attractions': [self.beach.pk, self.temple.pk]}, format='json'
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(set(trip.excluded_attractions.all()), {self.beach, self.temple})
+        self.client.patch(trip_url, {'wanted_attractions': [self.temple.pk]}, format='json')
+        self.assertEqual(list(trip.excluded_attractions.all()), [self.beach])
+        self.client.patch(trip_url, {'excluded_attractions': []}, format='json')
+        self.assertFalse(trip.excluded_attractions.exists())
+
+
 class ScheduleWriteTests(TripTestCase):
     def setUp(self):
         super().setUp()
