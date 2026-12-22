@@ -3275,7 +3275,7 @@
     "fields": {
       "destination": 1,
       "address": "서울특별시 종로구 율곡로 99",
-      "open_hours": "",
+      "open_hours": "[2월~5월] 09:00~18:00 (입장마감 17:00)\n[6월~8월] 09:00~18:30 (입장마감 17:30)\n[9월~10월] 09:00~18:00 (입장마감 17:00)\n[11월~1월] 09:00~17:30 (입장마감 16:30)\n쉬는 날: 매주 월요일\n※ 단, 정기휴일이 공휴일 및 대체공휴일과 겹칠 경우에는 개방하며, 그 다음의 첫 번째 비공휴일이 정기휴일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%B0%BD%EB%8D%95%EA%B6%81%20%EC%A0%84%EA%B2%BD%20%282012%29.jpg?width=800",
       "name": "창덕궁",
       "category": "문화",
@@ -3291,7 +3291,7 @@
     "fields": {
       "destination": 1,
       "address": "서울특별시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n※ 우천 시, 안전상의 이유로 출입통제될 수 있음\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cheonggyecheon%20evening%202.jpg?width=800",
       "name": "청계천",
       "category": "휴식",
@@ -3307,7 +3307,7 @@
     "fields": {
       "destination": 1,
       "address": "서울특별시 송파구 올림픽로 240 호텔롯데 롯데월드",
-      "open_hours": "",
+      "open_hours": "10:00~21:00\n쉬는 날: 명절",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lotte%20World.jpg?width=800",
       "name": "롯데월드",
       "category": "활동",
@@ -3323,7 +3323,7 @@
     "fields": {
       "destination": 1,
       "address": "중구",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/S7300388.JPG?width=800",
       "name": "남산",
       "category": "자연",
@@ -3339,7 +3339,7 @@
     "fields": {
       "destination": 1,
       "address": "서울특별시",
-      "open_hours": "",
+      "open_hours": "10:00~22:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/COEX%20Mall%20Megabox%20Cinema%20Lobby%202016.jpg?width=800",
       "name": "코엑스몰",
       "category": "쇼핑",
@@ -3419,7 +3419,7 @@
     "fields": {
       "destination": 1,
       "address": "강북구",
-      "open_hours": "",
+      "open_hours": "- 하절기 04:00~17:00\n- 동절기 04:00~16:00",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Insoo%20peak.jpg?width=800",
       "name": "북한산",
       "category": "자연",
@@ -3499,7 +3499,7 @@
     "fields": {
       "destination": 1,
       "address": "서울",
-      "open_hours": "",
+      "open_hours": "- 월요일~목요일 10:00~21:00 - 금요일 10:00~22:00 - 토요일~일요일 09:30~22:00\n※ 자세한 운영시간 및 입장제한은 홈페이지 참고\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seoul%20Land.jpg?width=800",
       "name": "서울랜드",
       "category": "활동",
@@ -3547,7 +3547,7 @@
     "fields": {
       "destination": 2,
       "address": "부산",
-      "open_hours": "",
+      "open_hours": "05:00~22:00\n쉬는 날: 매월 첫째, 셋째, 다섯째 화요일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jagalchi%20Fish%20Market%20at%20Morning.jpg?width=800",
       "name": "자갈치시장",
       "category": "쇼핑",
@@ -3579,7 +3579,7 @@
     "fields": {
       "destination": 2,
       "address": "부산",
-      "open_hours": "",
+      "open_hours": "[평일]- 10:00~19:00 (입장 마감 18:00)\n[주말·공휴일]- 10:00~20:00 (입장 마감 19:00)\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Busan%20Aquarium.jpg?width=800",
       "name": "부산아쿠아리움",
       "category": "활동",
@@ -3595,7 +3595,7 @@
     "fields": {
       "destination": 2,
       "address": "부산",
-      "open_hours": "",
+      "open_hours": "10:30~19:00 (마지막 주문 18:30)\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naeho_Naengmyeon_01.jpg?width=800",
       "name": "내호냉면",
       "category": "맛집",
@@ -3979,7 +3979,7 @@
     "fields": {
       "destination": 3,
       "address": "제주특별자치도 제주시 삼성로 22",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (매표 마감 17:30)\n※ 1월 1일 / 설·추석 10:00 개장\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Three%20sacred%20holes%20in%20Jeju.JPG?width=800",
       "name": "삼성혈",
       "category": "문화",
@@ -3995,7 +3995,7 @@
     "fields": {
       "destination": 4,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "[3월~9월]- 09:00~18:00\n[2월/10월]- 09:00~17:30\n[1월/11월~12월 - 09:00~17:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Front%20view%20of%20Buddha%20at%20Seokguram.jpg?width=800",
       "name": "석굴암",
       "category": "문화",
@@ -4027,7 +4027,7 @@
     "fields": {
       "destination": 4,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "※ 월별로 운영시간 상이하므로 홈페이지 참조\n쉬는 날: ※ 월별로 운영시간 상이하므로 홈페이지 참조",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyeongju%20World.jpg?width=800",
       "name": "경주월드",
       "category": "활동",
@@ -4059,7 +4059,7 @@
     "fields": {
       "destination": 4,
       "address": "경주",
-      "open_hours": "",
+      "open_hours": "07:00~20:00 * 점포별로 상이함\n쉬는 날: 점포별로 상이함",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/69/3530969_image2_1.jpg",
       "name": "성동시장",
       "category": "쇼핑",
@@ -4075,7 +4075,7 @@
     "fields": {
       "destination": 4,
       "address": "경상북도 경주시 불국로 385",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장 마감 17:00)\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Geungnakjeon%2C%20Bulguksa%2001.jpg?width=800",
       "name": "불국사",
       "category": "문화",
@@ -4091,7 +4091,7 @@
     "fields": {
       "destination": 4,
       "address": "경주시",
-      "open_hours": "",
+      "open_hours": "- 하절기(4월~10월) 04:00~16:00\n- 동절기(11월~3월) 05:00~15:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Gyeongju-Namsan-Chilbulam-01.jpg?width=800",
       "name": "남산",
       "category": "자연",
@@ -4107,7 +4107,7 @@
     "fields": {
       "destination": 4,
       "address": "경주",
-      "open_hours": "",
+      "open_hours": "점포 별로 상이함\n쉬는 날: 점포 별로 상이함",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/62/3480062_image2_1.jpg",
       "name": "황리단길",
       "category": "쇼핑",
@@ -4187,7 +4187,7 @@
     "fields": {
       "destination": 4,
       "address": "경주시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Gyeongju-Hwangnyongsa-Dangganjiju-01.jpg?width=800",
       "name": "황룡사",
       "category": "문화",
@@ -4235,7 +4235,7 @@
     "fields": {
       "destination": 5,
       "address": "전주시",
-      "open_hours": "",
+      "open_hours": "09:00~17:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jeondong%20Catholic%20Cathedral%2020230408%20005.jpg?width=800",
       "name": "전동성당",
       "category": "문화",
@@ -4267,7 +4267,7 @@
     "fields": {
       "destination": 5,
       "address": "김제시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%AA%A8%EC%95%85%EC%82%B0.jpg?width=800",
       "name": "모악산",
       "category": "자연",
@@ -4283,7 +4283,7 @@
     "fields": {
       "destination": 5,
       "address": "전북특별자치도",
-      "open_hours": "",
+      "open_hours": "- 하절기(3월~10월) 09:00~18:00\n- 동절기(11월~2월) 09:00~17:00\n쉬는 날: 매주 월요일 / 1월 1일",
       "image_url": "",
       "name": "모악산도립공원",
       "category": "휴식",
@@ -4331,7 +4331,7 @@
     "fields": {
       "destination": 5,
       "address": "전주",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/12/4179912_image2_1.jpg",
       "name": "경각산",
       "category": "자연",
@@ -4363,7 +4363,7 @@
     "fields": {
       "destination": 5,
       "address": "김제시",
-      "open_hours": "",
+      "open_hours": "[하절기]- 06:00~19:00\n[동절기]- 06:00~18:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Gimje-Geumsansa%20Temple%20Grounds%204160%261%262-07.jpg?width=800",
       "name": "금산사",
       "category": "문화",
@@ -4379,7 +4379,7 @@
     "fields": {
       "destination": 5,
       "address": "전북특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/96/3510196_image2_1.jpg",
       "name": "원등산",
       "category": "자연",
@@ -4443,7 +4443,7 @@
     "fields": {
       "destination": 5,
       "address": "완주군",
-      "open_hours": "",
+      "open_hours": "상시개방",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/20/4144020_image2_1.jpg",
       "name": "지사울공원",
       "category": "휴식",
@@ -4715,7 +4715,7 @@
     "fields": {
       "destination": 7,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n※ 기상 정보 등에 의해 입산 통제될 수 있으므로 홈페이지 참조 및 전화 문의 요망\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seoraksan%20National%20Park%20panorama%203.jpg?width=800",
       "name": "설악산",
       "category": "자연",
@@ -4763,7 +4763,7 @@
     "fields": {
       "destination": 7,
       "address": "속초",
-      "open_hours": "",
+      "open_hours": "상시 개방\n※ 자세한 사항은 전화문의 요망\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Manhae%20Museum.jpg?width=800",
       "name": "백담사",
       "category": "문화",
@@ -4795,7 +4795,7 @@
     "fields": {
       "destination": 7,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "- 하절기 06:00~18:00 - 동절기 06:00~17:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Naksansa%202215-07%20grounds.JPG?width=800",
       "name": "낙산사",
       "category": "문화",
@@ -4891,7 +4891,7 @@
     "fields": {
       "destination": 7,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/85/4120385_image2_1.jpg",
       "name": "낙산해수욕장",
       "category": "자연",
@@ -4971,7 +4971,7 @@
     "fields": {
       "destination": 8,
       "address": "여수",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/48/4098748_image2_1.jpg",
       "name": "이순신공원",
       "category": "휴식",
@@ -5019,7 +5019,7 @@
     "fields": {
       "destination": 8,
       "address": "여수",
-      "open_hours": "",
+      "open_hours": "- 하절기(3월~10월) 06:00~21:00 - 동절기(11월~2월) 07:00~20:00\n※ 진섬다리 이용 제한 시간 안내 홈페이지 참조\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jangdo_%28Yeosu%29_05.jpg?width=800",
       "name": "장도",
       "category": "휴식",
@@ -5227,7 +5227,7 @@
     "fields": {
       "destination": 9,
       "address": "순천",
-      "open_hours": "",
+      "open_hours": "11:00~21:00 (마지막 주문 20:00)\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "삼대광양불고기집",
       "category": "맛집",
@@ -5259,7 +5259,7 @@
     "fields": {
       "destination": 9,
       "address": "전라남도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Panorama%20of%20Reed%20fields%20in%20Suncheon%20bay.jpg?width=800",
       "name": "순천만",
       "category": "문화",
@@ -5291,7 +5291,7 @@
     "fields": {
       "destination": 9,
       "address": "순천",
-      "open_hours": "",
+      "open_hours": "- 1월/11월~12월 09:00~17:30- 2월~4월/10월 09:00~18:00- 5월~9월 08:30~18:30\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naganeupseong.jpg?width=800",
       "name": "낙안읍성",
       "category": "문화",
@@ -5323,7 +5323,7 @@
     "fields": {
       "destination": 9,
       "address": "154-1 Beolgyo-ri, Beolgyo-eup, Boseong-gun, Jeollanam-do",
-      "open_hours": "",
+      "open_hours": "상시 개방",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Beolgyo%20Arch%20Bridge%2013-09911.JPG?width=800",
       "name": "보성 벌교 홍교",
       "category": "문화",
@@ -5355,7 +5355,7 @@
     "fields": {
       "destination": 9,
       "address": "광양시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B4%91%EC%96%91%20%EC%98%A5%EB%A3%A1%EC%82%AC%EC%A7%80%2001.jpg?width=800",
       "name": "광양 옥룡사지",
       "category": "문화",
@@ -5387,7 +5387,7 @@
     "fields": {
       "destination": 9,
       "address": "35-1 San, Chusan-ri, Okryong-myeon, Gwangyang-si, Jeollanam-do",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B4%91%EC%96%91%20%EC%98%A5%EB%A3%A1%EC%82%AC%20%EB%8F%99%EB%B0%B1%EB%82%98%EB%AC%B4%20%EC%88%B2%201%20%28%EC%B4%AC%EC%98%81%EB%85%84%EB%8F%84%202015%EB%85%84%29.jpg?width=800",
       "name": "광양 옥룡사 동백나무 숲",
       "category": "문화",
@@ -5515,7 +5515,7 @@
     "fields": {
       "destination": 10,
       "address": "경상남도",
-      "open_hours": "",
+      "open_hours": "전화 문의\n쉬는 날: 전화 문의",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B3%A0%EC%84%B1%ED%96%A5%EA%B5%90.jpg?width=800",
       "name": "고성향교",
       "category": "문화",
@@ -5547,7 +5547,7 @@
     "fields": {
       "destination": 10,
       "address": "대한민국",
-      "open_hours": "",
+      "open_hours": "- 3월~10월 09:00~18:00- 11월~2월 09:00~17:00\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 화요일에 휴관) / 1월 1일 / 설·추석 당일",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/90/4142590_image2_1.jpg",
       "name": "고성탈박물관",
       "category": "문화",
@@ -5579,7 +5579,7 @@
     "fields": {
       "destination": 10,
       "address": "고성군",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Goseong%20Seonghak%20Tomb%2001.JPG?width=800",
       "name": "고성 송학동 고분군",
       "category": "문화",
@@ -5595,7 +5595,7 @@
     "fields": {
       "destination": 10,
       "address": "통영",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/58/4119858_image2_1.jpg",
       "name": "거류산",
       "category": "자연",
@@ -6011,7 +6011,7 @@
     "fields": {
       "destination": 12,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%95%88%EB%8F%99%20%EB%B2%95%ED%9D%A5%EC%82%AC%EC%A7%80%20%EC%B9%A0%EC%B8%B5%EC%A0%84%ED%83%91%20%EC%A0%95%EB%A9%B4%20%28%EC%B4%AC%EC%98%81%EB%85%84%EB%8F%84%202015%EB%85%84%29.jpg?width=800",
       "name": "법흥사지 칠층전탑",
       "category": "문화",
@@ -6043,7 +6043,7 @@
     "fields": {
       "destination": 12,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중개방",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Andong-Gounsa-01.jpg?width=800",
       "name": "고운사",
       "category": "문화",
@@ -6187,7 +6187,7 @@
     "fields": {
       "destination": 13,
       "address": "세종특별자치시",
-      "open_hours": "",
+      "open_hours": "05:00~23:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sejong%20lake%20park%20190609%2017.jpg?width=800",
       "name": "세종호수공원",
       "category": "휴식",
@@ -6235,7 +6235,7 @@
     "fields": {
       "destination": 13,
       "address": "공주시",
-      "open_hours": "",
+      "open_hours": "[하절기(3월~10월)]- 09:00~18:00\n- 입장마감 17:30\n[동절기(11월~2월)]- 09:00~17:00\n- 입장마감 16:30\n쉬는 날: 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tomb%20of%20Muryeong%20of%20Baekje.JPG?width=800",
       "name": "무령왕릉",
       "category": "문화",
@@ -6267,7 +6267,7 @@
     "fields": {
       "destination": 13,
       "address": "공주",
-      "open_hours": "",
+      "open_hours": "- 하절기(3월~10월) 9:00~18:00\n- 동절기(11월~2월) 9:00~17:00\n※ 종료 30분 전까지 입장 마감\n쉬는 날: 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Geumseoru%20Gate%20Pavilion%20of%20Gongsanseong%20Fortress%20%282%29.jpg?width=800",
       "name": "공산성",
       "category": "문화",
@@ -6347,7 +6347,7 @@
     "fields": {
       "destination": 14,
       "address": "청양군",
-      "open_hours": "",
+      "open_hours": "※ 기상여건에 따라 출입통제 가능\n쉬는 날: ※ 기상여건에 따라 출입통제 가능\n※ 일부코스 통제 26.10.20~12.15",
       "image_url": "",
       "name": "칠갑산",
       "category": "자연",
@@ -6363,7 +6363,7 @@
     "fields": {
       "destination": 14,
       "address": "부여",
-      "open_hours": "",
+      "open_hours": "11:00~20:00\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "황산옥",
       "category": "맛집",
@@ -6379,7 +6379,7 @@
     "fields": {
       "destination": 14,
       "address": "부여군",
-      "open_hours": "",
+      "open_hours": "[정림사지 5층석탑]- 상시 개방\n[정림사지 박물관]- 하절기(3~10월) 09:00~18:00\n- 동절기(11~2월) 09:00~17:00\n쉬는 날: [정림사지 5층석탑]- 연중무휴\n[정림사지 박물관]- 매주 월요일 / 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/PaekjePagodaJeongnimsaji3.jpg?width=800",
       "name": "정림사지",
       "category": "문화",
@@ -6555,7 +6555,7 @@
     "fields": {
       "destination": 15,
       "address": "경기도",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장 마감 17:00) 여름 성수기 연장 운영 09:00~19:00 (입장 마감 18:00)\n※ 방문 전 전화 문의 요망\n쉬는 날: 매주 월요일",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/27/4095727_image2_1.jpg",
       "name": "광명동굴",
       "category": "자연",
@@ -6571,7 +6571,7 @@
     "fields": {
       "destination": 15,
       "address": "인천광역시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dapdong%20cathedral%201.JPG?width=800",
       "name": "답동성당",
       "category": "문화",
@@ -6795,7 +6795,7 @@
     "fields": {
       "destination": 16,
       "address": "199, Everland-ro, Pogok-eup, Cheoin-gu, Yongin-si, Gyeonggi-do",
-      "open_hours": "",
+      "open_hours": "10:00~22:00\n※ 시즌 별로 운영 시간이 상이하므로 자세한 사항은 홈페이지 참조\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Yongin-Everland-04.jpg?width=800",
       "name": "에버랜드",
       "category": "활동",
@@ -6811,7 +6811,7 @@
     "fields": {
       "destination": 16,
       "address": "대한민국",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gwanggyosan%20from%20Hwaseong.JPG?width=800",
       "name": "광교산",
       "category": "자연",
@@ -6859,7 +6859,7 @@
     "fields": {
       "destination": 16,
       "address": "용인시",
-      "open_hours": "",
+      "open_hours": "10:00~18:00",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Farmer%20dance.jpg?width=800",
       "name": "한국민속촌",
       "category": "문화",
@@ -6891,7 +6891,7 @@
     "fields": {
       "destination": 16,
       "address": "수원",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Maebawi%20of%20Cheong%20gye%20Mt%20Seoul.JPG?width=800",
       "name": "청계산",
       "category": "자연",
@@ -6907,7 +6907,7 @@
     "fields": {
       "destination": 16,
       "address": "경기도",
-      "open_hours": "",
+      "open_hours": "- 하절기(3월~10월) 10:00~18:00\n- 동절기(11월~2월) 10:00~16:30\n- 바람소리길 06:00~22:00\n쉬는 날: 매주 월요일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ansan%20Swamp%20Reed%20Park%2041.JPG?width=800",
       "name": "안산갈대습지공원",
       "category": "휴식",
@@ -6939,7 +6939,7 @@
     "fields": {
       "destination": 16,
       "address": "처인구",
-      "open_hours": "",
+      "open_hours": "화요일~일요일 10:00~18:00\n쉬는 날: 매주 월요일 / 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hoammuseum.jpg?width=800",
       "name": "호암미술관",
       "category": "문화",
@@ -6987,7 +6987,7 @@
     "fields": {
       "destination": 16,
       "address": "경기도",
-      "open_hours": "",
+      "open_hours": "화~일 09:00~18:00\n쉬는 날: 매주 월요일 휴무",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%9C%B5%EB%A6%89%EA%B3%BC_%EC%86%8C%EB%82%98%EB%AC%B4%EC%88%B2.jpg?width=800",
       "name": "융건릉",
       "category": "문화",
@@ -7003,7 +7003,7 @@
     "fields": {
       "destination": 16,
       "address": "수원",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/0%20dankook%20b.jpg?width=800",
       "name": "석성산",
       "category": "자연",
@@ -7083,7 +7083,7 @@
     "fields": {
       "destination": 17,
       "address": "춘천",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "가덕산",
       "category": "자연",
@@ -7147,7 +7147,7 @@
     "fields": {
       "destination": 17,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "가리산",
       "category": "자연",
@@ -7195,7 +7195,7 @@
     "fields": {
       "destination": 17,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/96/3485896_image2_1.png",
       "name": "용화산",
       "category": "자연",
@@ -7291,7 +7291,7 @@
     "fields": {
       "destination": 18,
       "address": "대구광역시",
-      "open_hours": "",
+      "open_hours": "[서문시장]- 09:00~18:00\n[대구서문 야시장]- 금요일~토요일 19:00~23:30\n- 일요일 19:00~22:30\n쉬는 날: - 서문시장 매월 첫째주·셋째주 일요일 - 대구서문 야시장 매주 월요일~목요일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/10%EA%B2%BD%20%EC%84%9C%EB%AC%B8%EC%8B%9C%EC%9E%A5.jpg?width=800",
       "name": "서문시장",
       "category": "쇼핑",
@@ -7339,7 +7339,7 @@
     "fields": {
       "destination": 18,
       "address": "경산시",
-      "open_hours": "",
+      "open_hours": "- 하절기(4월~10월) 04:00~16:00 - 동절기(11월~3월) 05:00~15:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Daegu-Palgongsan-01.jpg?width=800",
       "name": "팔공산",
       "category": "자연",
@@ -7355,7 +7355,7 @@
     "fields": {
       "destination": 18,
       "address": "북구",
-      "open_hours": "",
+      "open_hours": "[칠성시장]- 05:00~20:00 (단, 점포 별로 상이할 수 있음)\n[칠성야시장]- 일요일 19:00~22:30\n- 금요일 / 토요일 19:00~23:30\n쉬는 날: [칠성시장]- 연중무휴 (단, 점포 별로 상이할 수 있음)\n[칠성야시장]- 매주 월요일~목요일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chilseong_market_20170504_140219.jpg?width=800",
       "name": "칠성시장",
       "category": "쇼핑",
@@ -7467,7 +7467,7 @@
     "fields": {
       "destination": 18,
       "address": "대구광역시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/7%EA%B2%BD%20%EA%B2%BD%EC%83%81%EA%B0%90%EC%98%81.jpg?width=800",
       "name": "경상감영",
       "category": "휴식",
@@ -7515,7 +7515,7 @@
     "fields": {
       "destination": 19,
       "address": "대전광역시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sikjang-san%20from%20Nangwol.JPG?width=800",
       "name": "식장산",
       "category": "자연",
@@ -7531,7 +7531,7 @@
     "fields": {
       "destination": 19,
       "address": "유성구",
-      "open_hours": "",
+      "open_hours": "07:00~22:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%9C%A0%EC%84%B1%EC%98%A8%EC%B2%9C%20%EC%A1%B1%EC%9A%95%EC%B2%B4%ED%97%98%EC%9E%A5.png?width=800",
       "name": "유성온천",
       "category": "휴식",
@@ -7595,7 +7595,7 @@
     "fields": {
       "destination": 19,
       "address": "대전",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyejoksan_Fortress.jpg?width=800",
       "name": "계족산",
       "category": "자연",
@@ -7627,7 +7627,7 @@
     "fields": {
       "destination": 19,
       "address": "군북면",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/50/4113550_image2_1.jpeg",
       "name": "서대산",
       "category": "자연",
@@ -7659,7 +7659,7 @@
     "fields": {
       "destination": 20,
       "address": "광주",
-      "open_hours": "",
+      "open_hours": "- 하절기(3월~11월) 04:00~1700\n- 동절기(12월~2월) 04:00~16:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gwangju%20Mudeungsan.jpg?width=800",
       "name": "무등산국립공원",
       "category": "자연",
@@ -7691,7 +7691,7 @@
     "fields": {
       "destination": 20,
       "address": "담양군",
-      "open_hours": "",
+      "open_hours": "- 3~4월, 9~10월 09:00~18:00- 5~8월 09:00~19:00- 11~2월 09:00~17:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Soswaewon%201.jpg?width=800",
       "name": "소쇄원",
       "category": "휴식",
@@ -7707,7 +7707,7 @@
     "fields": {
       "destination": 20,
       "address": "광주광역시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gwangju%20Mudeungsan.jpg?width=800",
       "name": "무등산",
       "category": "자연",
@@ -7739,7 +7739,7 @@
     "fields": {
       "destination": 20,
       "address": "광주",
-      "open_hours": "",
+      "open_hours": "상시 개방\n※ 주변 가로등이 설치되어 있지 않아 야간 산행 자제 바람\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "금당산",
       "category": "자연",
@@ -7771,7 +7771,7 @@
     "fields": {
       "destination": 20,
       "address": "광주",
-      "open_hours": "",
+      "open_hours": "[하절기(3월~10월)]- 09:00~19:00\n- 입장 마감 18:00\n[동절기(11월~2월)]- 09:00~18:00\n- 입장 마감 17:30\n※ 자세한 사항은 홈페이지 참조\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Damyang%20Jungnogwon%20%283%29.jpg?width=800",
       "name": "죽녹원",
       "category": "자연",
@@ -7867,7 +7867,7 @@
     "fields": {
       "destination": 21,
       "address": "대한민국",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Daeunsan.JPG?width=800",
       "name": "대운산",
       "category": "자연",
@@ -8043,7 +8043,7 @@
     "fields": {
       "destination": 21,
       "address": "울산",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "문수산",
       "category": "자연",
@@ -8091,7 +8091,7 @@
     "fields": {
       "destination": 22,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "- 하절기(4월~9월) 09:00~18:00\n- 동절기(10월~3월) 09:00~17:00\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B2%BD%EC%A3%BC%20%EC%98%A5%EC%82%B0%EC%84%9C%EC%9B%90%20%EB%AC%B4%EB%B3%80%EB%A3%A8.jpg?width=800",
       "name": "옥산서원",
       "category": "문화",
@@ -8107,7 +8107,7 @@
     "fields": {
       "destination": 22,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Homigot%2020240113%20009.jpg?width=800",
       "name": "호미곶",
       "category": "자연",
@@ -8123,7 +8123,7 @@
     "fields": {
       "destination": 22,
       "address": "포항",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%8F%AC%ED%95%AD%20%EB%83%89%EC%88%98%EB%A6%AC%20%EC%8B%A0%EB%9D%BC%EB%B9%84%2001.jpg?width=800",
       "name": "포항 냉수리 신라비",
       "category": "문화",
@@ -8283,7 +8283,7 @@
     "fields": {
       "destination": 22,
       "address": "127-2 Eupnae-ri, Janggi-myeon, Nam-gu, Pohang-si, Gyeongsangbuk-do",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%9E%A5%EA%B8%B0%EC%9D%8D%EC%84%B1%20%EB%B6%81%EB%AC%B8.jpg?width=800",
       "name": "장기읍성",
       "category": "문화",
@@ -8315,7 +8315,7 @@
     "fields": {
       "destination": 22,
       "address": "포항",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%9D%A5%EB%8D%95%EC%99%95%EB%A6%89.jpg?width=800",
       "name": "흥덕왕릉",
       "category": "문화",
@@ -8411,7 +8411,7 @@
     "fields": {
       "destination": 23,
       "address": "진주",
-      "open_hours": "",
+      "open_hours": "09:00~18:00\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "망진산",
       "category": "자연",
@@ -8475,7 +8475,7 @@
     "fields": {
       "destination": 23,
       "address": "진주",
-      "open_hours": "",
+      "open_hours": "- 하절기 (3월~10월) 09:00~18:00\n- 동절기 (11월~2월) 09:00~17:00\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일과 겹치는 경우 그 공휴일 다음의 첫 번째 비공휴일) / 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aircraft_and_equipment_lineup_at_the_KAI_Aerospace_Museum.jpg?width=800",
       "name": "항공우주박물관",
       "category": "문화",
@@ -8507,7 +8507,7 @@
     "fields": {
       "destination": 23,
       "address": "용현면",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%82%AC%EC%B2%9C%EC%84%A0%EC%A7%84%EB%A6%AC%EC%84%B1.jpg?width=800",
       "name": "사천선진리성",
       "category": "문화",
@@ -8539,7 +8539,7 @@
     "fields": {
       "destination": 23,
       "address": "사천시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/75/3510375_image2_1.jpg",
       "name": "사천 조명군총",
       "category": "문화",
@@ -8555,7 +8555,7 @@
     "fields": {
       "destination": 23,
       "address": "사천시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sacheon%20eupseong%20Town%20Wall.JPG?width=800",
       "name": "사천읍성",
       "category": "문화",
@@ -8667,7 +8667,7 @@
     "fields": {
       "destination": 24,
       "address": "전라남도",
-      "open_hours": "",
+      "open_hours": "쉬는 날: 연중무휴",
       "image_url": "",
       "name": "승달산",
       "category": "자연",
@@ -8811,7 +8811,7 @@
     "fields": {
       "destination": 25,
       "address": "서천군",
-      "open_hours": "",
+      "open_hours": "[하절기(3월~10월)] - 09:00~17:30\n[동절기(11월~2월)] - 09:00~17:00\n※ 입장 마감 : 관람 종료 30분 전까지 입장 가능\n※ 휴관일 : 1월 1일, 설날·추석 당일, 매주 월요일(공휴일인 경우 다음날)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 다음날 휴무) / 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%84%9C%EC%B2%9C%20%EB%AC%B8%ED%97%8C%EC%84%9C%EC%9B%90.jpg?width=800",
       "name": "문헌서원",
       "category": "문화",
@@ -8843,7 +8843,7 @@
     "fields": {
       "destination": 25,
       "address": "군산",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EC%84%9C%EC%B2%9C%ED%96%A5%EA%B5%90.jpg?width=800",
       "name": "서천향교",
       "category": "문화",
@@ -8875,7 +8875,7 @@
     "fields": {
       "destination": 25,
       "address": "군산",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%ED%95%9C%EC%82%B0%ED%96%A5%EA%B5%90.jpg?width=800",
       "name": "한산향교",
       "category": "문화",
@@ -8971,7 +8971,7 @@
     "fields": {
       "destination": 26,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "09:00~18:00\n쉬는 날: 매주 화요일",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource_photo/98/3462498_image2_1.jpg",
       "name": "가리왕산",
       "category": "자연",
@@ -8987,7 +8987,7 @@
     "fields": {
       "destination": 26,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장마감 17:30)\n쉬는 날: 매주 월요일\n※ 단, 월요일이 공휴일인 경우 개방하며, 그 다음 평일에 휴관",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Danjong%20jangreung.jpg?width=800",
       "name": "장릉",
       "category": "문화",
@@ -9019,7 +9019,7 @@
     "fields": {
       "destination": 26,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "백덕산",
       "category": "자연",
@@ -9067,7 +9067,7 @@
     "fields": {
       "destination": 26,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/20180514%ED%83%9C%EC%A2%85%EB%8C%80.jpg?width=800",
       "name": "태종대",
       "category": "문화",
@@ -9163,7 +9163,7 @@
     "fields": {
       "destination": 26,
       "address": "67-1 San, Gwangcheon- ri, Nam -myeon, Yeongwol -gun, Gangwon- do",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장 마감 17:00)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음 평일에 휴관)",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea%20Yeongwol%20Sketch%2008%20%288229312256%29.jpg?width=800",
       "name": "영월 청령포 관음송",
       "category": "문화",
@@ -9179,7 +9179,7 @@
     "fields": {
       "destination": 27,
       "address": "가곡면",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Snow%20in%20Sobaeksan%20national%20park.jpg?width=800",
       "name": "소백산국립공원",
       "category": "자연",
@@ -9195,7 +9195,7 @@
     "fields": {
       "destination": 27,
       "address": "순흥면",
-      "open_hours": "",
+      "open_hours": "[11월~2월]09:00~17:00\n[3월~5월/9월~10월]09:00~18:00\n[6월~8월]09:00~19:00\n※ 입장시간은 관람종료 1시간 전까지 가능\n※ 자세한 사항은 전화문의 요망\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-National.Treasure-111-An.Hyang-Goryeo-Sosu.Seowon.jpg?width=800",
       "name": "소수서원",
       "category": "문화",
@@ -9275,7 +9275,7 @@
     "fields": {
       "destination": 27,
       "address": "충청북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B5%AC%EB%8B%B4%EB%B4%89%20%EA%B7%BC%EA%B2%BD.jpg?width=800",
       "name": "구담봉",
       "category": "자연",
@@ -9291,7 +9291,7 @@
     "fields": {
       "destination": 27,
       "address": "단양",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sobaeksan.jpg?width=800",
       "name": "소백산",
       "category": "자연",
@@ -9307,7 +9307,7 @@
     "fields": {
       "destination": 27,
       "address": "단양군",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장 마감 17:00)\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Danyang-Gosu%20Cave%203170-07.JPG?width=800",
       "name": "고수동굴",
       "category": "자연",
@@ -9323,7 +9323,7 @@
     "fields": {
       "destination": 27,
       "address": "충청북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eight%20Scenic%20Wonders%20of%20Danyang%20-%20Oksunbong%20%288081618595%29.jpg?width=800",
       "name": "옥순봉",
       "category": "자연",
@@ -9339,7 +9339,7 @@
     "fields": {
       "destination": 27,
       "address": "강원특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/01/1841601_image2_1.jpg",
       "name": "태화산",
       "category": "자연",
@@ -9355,7 +9355,7 @@
     "fields": {
       "destination": 27,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n※ 기상특보 발효 시 통제될 수 있음\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/03/3579303_image2_1.jpg",
       "name": "황장산",
       "category": "자연",
@@ -9387,7 +9387,7 @@
     "fields": {
       "destination": 28,
       "address": "구례군",
-      "open_hours": "",
+      "open_hours": "00:00~18:00\n※일몰 후 입장금지\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Korea-Mountain-Jirisan-Hwaeomsa-01.jpg?width=800",
       "name": "화엄사",
       "category": "문화",
@@ -9467,7 +9467,7 @@
     "fields": {
       "destination": 28,
       "address": "전북특별자치도",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "",
       "name": "팔공산",
       "category": "자연",
@@ -9483,7 +9483,7 @@
     "fields": {
       "destination": 28,
       "address": "10-3 Manboksa- gil, Namwon-si , Jeollabuk-do (Wangjeong-dong)",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Site%20of%20Manboksa.jpg?width=800",
       "name": "만복사지",
       "category": "문화",
@@ -9547,7 +9547,7 @@
     "fields": {
       "destination": 28,
       "address": "남원",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/76/4098976_image2_1.jpg",
       "name": "천은사",
       "category": "문화",
@@ -9643,7 +9643,7 @@
     "fields": {
       "destination": 29,
       "address": "강화",
-      "open_hours": "",
+      "open_hours": "09:00~17:30\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jeondeungsa%2002.JPG?width=800",
       "name": "전등사",
       "category": "문화",
@@ -9707,7 +9707,7 @@
     "fields": {
       "destination": 29,
       "address": "14 Onsu-gil 38beon-gil, Ganghwa-gun, Incheon (Gilsang-myeon)",
-      "open_hours": "",
+      "open_hours": "09:00~18:00\n※ 예배 시간에는 관람이 제한될 수 있으니 방문 전 확인 필요\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B0%95%ED%99%94%20%EC%98%A8%EC%88%98%EB%A6%AC%20%EC%84%B1%EA%B3%B5%ED%9A%8C%EC%84%B1%EB%8B%B9.jpg?width=800",
       "name": "성공회 온수리성당",
       "category": "문화",
@@ -9819,7 +9819,7 @@
     "fields": {
       "destination": 29,
       "address": "강화",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://tong.visitkorea.or.kr/cms/resource/77/3362477_image2_1.jpg",
       "name": "문수산",
       "category": "자연",
@@ -9899,7 +9899,7 @@
     "fields": {
       "destination": 30,
       "address": "경기도 파주시 탄현면 장릉로 90",
-      "open_hours": "",
+      "open_hours": "[2월~5월] 09:00~18:00 (입장마감 17:00)\n[6월~8월] 09:00~18:30 (입장마감 17:30)\n[9~10월] 09:00~18:00 (입장마감 17:00)\n[11월~1월] 09:00~17:30 (입장마감 16:30)\n쉬는 날: 매주 월요일\n※ 단, 월요일이 공휴일인 경우 개방하며, 그 다음 첫 번째 평일에 휴관",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Jangreung%20%28Injo%29%2002.jpg?width=800",
       "name": "장릉",
       "category": "문화",
@@ -9915,7 +9915,7 @@
     "fields": {
       "destination": 30,
       "address": "파주",
-      "open_hours": "",
+      "open_hours": "[평일]- 10:30~18:00 (입장마감 17:00)\n[주말]- 10:00~18:00 (입장마감 17:00)\n쉬는 날: 매주 월요일\n※ 휴무일은 공식 홈페이지 참조",
       "image_url": "",
       "name": "두리랜드",
       "category": "활동",
@@ -9931,7 +9931,7 @@
     "fields": {
       "destination": 30,
       "address": "파주시",
-      "open_hours": "",
+      "open_hours": "시설 별로 상이함\n쉬는 날: 시설 별로 상이함",
       "image_url": "",
       "name": "통일동산",
       "category": "휴식",
@@ -33611,7 +33611,7 @@
     "fields": {
       "destination": 91,
       "address": "김해시",
-      "open_hours": "",
+      "open_hours": "09:00~18:00 (입장 마감 17:30)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일 경우 공휴일 다음의 첫 번째 평일) / 1월 1일 / 설·추석 당일 휴무",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gimhae%20national%20museum.JPG?width=800",
       "name": "국립김해박물관",
       "category": "문화",
@@ -33675,7 +33675,7 @@
     "fields": {
       "destination": 91,
       "address": "창원",
-      "open_hours": "",
+      "open_hours": "※ 자세한 사항은 전화문의 요망\n쉬는 날: ※ 자세한 사항은 전화문의 요망",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Naknamjeongmaek.jpg?width=800",
       "name": "불모산",
       "category": "자연",
@@ -33723,7 +33723,7 @@
     "fields": {
       "destination": 91,
       "address": "경상북도",
-      "open_hours": "",
+      "open_hours": "쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Historic%20Sites%20in%20Bonghwang-dong%2C%20Gimhae.jpg?width=800",
       "name": "김해 봉황동 유적",
       "category": "문화",
@@ -33755,7 +33755,7 @@
     "fields": {
       "destination": 91,
       "address": "김해시",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EA%B9%80%ED%95%B4%20%EB%8C%80%EC%84%B1%EB%8F%99%20%EA%B3%A0%EB%B6%84%EA%B5%B0Ancient%20Tombs%20in%20Daeseong-dong%2C%20Gimhae%2001.JPG?width=800",
       "name": "김해 대성동 고분군",
       "category": "문화",
@@ -33851,7 +33851,7 @@
     "fields": {
       "destination": 92,
       "address": "656 Choji-dong, Danwon-gu, Ansan-si, Gyeonggi-do",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Byeolmangseong%20Fortress%2008.JPG?width=800",
       "name": "별망성지",
       "category": "문화",
@@ -33883,7 +33883,7 @@
     "fields": {
       "destination": 92,
       "address": "단원구",
-      "open_hours": "",
+      "open_hours": "10:00~18:00 (입장 마감 17:00)\n쉬는 날: 매주 월요일 / 1월 1일 / 설·추석 당일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyeonggi%20Museum%20of%20Modern%20Art.jpg?width=800",
       "name": "경기도미술관",
       "category": "문화",
@@ -34139,7 +34139,7 @@
     "fields": {
       "destination": 93,
       "address": "청주",
-      "open_hours": "",
+      "open_hours": "상시 개방\n쉬는 날: 연중무휴",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Heungdeoksa%2001.JPG?width=800",
       "name": "흥덕사지",
       "category": "문화",
@@ -34203,7 +34203,7 @@
     "fields": {
       "destination": 93,
       "address": "충청북도",
-      "open_hours": "",
+      "open_hours": "[하절기(3월~10월)]09:00~18:00 (입장 마감 17:00)\n[동절기(11월~2월)]09:00~17:00 (입장 마감 16:00)\n쉬는 날: 매주 월요일 (단, 월요일이 공휴일인 경우 그 다음날 휴원) / 1월 1일 / 설·추석 연휴",
       "image_url": "",
       "name": "미동산",
       "category": "자연",
@@ -34235,7 +34235,7 @@
     "fields": {
       "destination": 93,
       "address": "721 Daecheonghoban-ro, Sangdang-gu, Cheongju-si, Chungcheongbuk-do",
-      "open_hours": "",
+      "open_hours": "[하절기(3월~10월)]\n09:00~18:00 (입장 마감 17:00)\n[동절기(11월~2월)]\n09:00~17:00 (입장 마감 16:00)\n※ 자세한 사항은 전화문의 요망\n쉬는 날: 매주 월요일",
       "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%AC%B8%EC%9D%98%20%EB%AC%B8%EC%82%B0%EA%B4%80.jpg?width=800",
       "name": "문산관",
       "category": "문화",

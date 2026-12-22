@@ -130,6 +130,7 @@ python manage.py collect_places costs       # 하루 경비
 python manage.py collect_places tourapi     # 국내 관광지. Key 필요
 python manage.py collect_places alerts      # 나라별 여행경보. Key 필요
 python manage.py collect_places photos      # 사진 없는 관광지의 사진. 국내는 Key 필요
+python manage.py collect_places hours       # 영업시간이 빈 국내 관광지 (키워드 검색). Key 필요
 python manage.py collect_lodgings korea     # 국내 숙소. Key 필요
 python manage.py collect_lodgings world     # 해외 숙소 (1시간쯤)
 python manage.py collect_lodgings nearby    # 숙소 주변 정류장, 식당 등까지의 거리 (1시간쯤)

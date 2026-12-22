@@ -4,7 +4,8 @@
 - 국가·지역별 여행경보: https://www.data.go.kr/data/15076237/openapi.do
 
 TourAPI는 개발 계정으로 하루 1,000번까지 부를 수 있다. 한 번 모을 때 관광지
-목록에 약 50번, 영업시간에 관광지마다 1번씩 쓴다.
+목록에 약 50번, 영업시간에 관광지마다 1번씩 쓴다. 빈 영업시간을 키워드 검색으로
+채울 때(collect_places hours)는 관광지마다 1~2번 쓴다.
 """
 import html
 import json
@@ -88,6 +89,13 @@ HOURS_FIELDS = {
     '39': ('opentimefood', 'restdatefood'),
 }
 SAME_PLACE_KM = 2  # 이름이 같은 곳을 같은 장소로 볼 거리
+KEYWORD_ROWS = 30  # 키워드 검색에서 볼 결과 수
+# 키워드 검색에서 이름이 똑같을 때 같은 장소로 볼 거리. 이름 앞뒤만 같으면 SAME_PLACE_KM
+SAME_NAME_KM = 5
+# 키워드 검색 결과를 보고 뺀 곳. 이름 앞부분만 같은 다른 장소다.
+NOT_SAME_PLACE = {
+    '3032487': '공릉호: 파주 공릉(왕릉)이 아니라 근처 저수지',
+}
 
 
 def collect_tour(book, log):
@@ -150,6 +158,55 @@ def collect_alerts(book, log, check_path=ALERT_CHECK_PATH):
             unknown.append(f'{fields["name"]}({code})')
     if unknown:
         log('단계를 정하지 못해 "확인 필요"로 둔 여행지: ' + ', '.join(unknown))
+
+
+def collect_hours(book, log):
+    """영업시간이 빈 국내 관광지를 TourAPI 키워드 검색으로 같은 곳을 찾아 채운다.
+
+    collect_tour는 도시 목록에서 이름이 똑같은 곳만 찾아서, 이름이 조금 다른 곳
+    (예: 창덕궁 → 창덕궁 인정문)을 놓친다. 이미 채운 곳은 건너뛰므로 다시 실행해도 된다.
+    """
+    key = get_public_data_key()
+    cities = [
+        row['fields']['name'] for row in book.destinations
+        if row['fields']['country_code'] == 'KR'
+    ]
+    targets = {
+        row['pk'] for row in book.targets() if row['fields']['country_code'] == 'KR'
+    }
+    places = [
+        row['fields'] for row in book.attractions
+        if row['fields']['destination'] in targets and not row['fields']['open_hours']
+    ]
+    log(f'영업시간이 빈 국내 관광지 {len(places)}곳')
+
+    counts = {'채움': 0, '같은 곳 없음': 0, '영업시간 글 없음': 0}
+    calls = 0
+    for index, fields in enumerate(places):
+        try:
+            calls += 1
+            rows = load_tour(key, 'searchKeyword2', {
+                'keyword': fields['name'], 'numOfRows': KEYWORD_ROWS, 'pageNo': 1,
+            })
+            found = _same_place(fields, rows, cities)
+            if not found:
+                counts['같은 곳 없음'] += 1
+                continue
+            row, distance = found
+            calls += 1
+            fields['open_hours'] = _load_hours(key, row)
+        except CollectError as error:
+            # 하루 호출 수를 다 쓰면 여기까지 채운 것만 저장한다.
+            counts['남은 곳'] = len(places) - index
+            log(f'TourAPI를 더 부르지 못해 멈췄습니다. 내일 다시 실행하면 이어서 채웁니다. ({error})')
+            break
+        if fields['open_hours']:
+            counts['채움'] += 1
+            log(f'{fields["name"]} → {row["title"]} ({distance:.2f}km)')
+        else:
+            counts['영업시간 글 없음'] += 1
+    log(f'TourAPI를 {calls}번 불렀습니다.')
+    return counts
 
 
 def load_city(key, name, **filters):
@@ -258,6 +315,58 @@ def _nearest(fields, rows):
         if distance <= SAME_PLACE_KM:
             found.append((distance, row['contentid'], row))
     return min(found)[2] if found else None
+
+
+def _same_place(fields, rows, cities):
+    """키워드 검색 결과에서 관광지와 같은 곳과 그 거리를 고른다. 없으면 None.
+
+    이름이 똑같으면 SAME_NAME_KM, 결과 이름이 관광지 이름으로 시작하거나 끝나면
+    SAME_PLACE_KM 안만 본다. 같은 이름, 앞뒤 일치 순이고 그다음은 가까운 순이다.
+    """
+    name = plain_name(fields['name'])
+    found = []
+    for row in rows:
+        latitude, longitude = to_number(row.get('mapy')), to_number(row.get('mapx'))
+        if row.get('contenttypeid') not in HOURS_FIELDS or None in (latitude, longitude):
+            continue
+        # 캠핑장은 레포츠(28)로도 나오지만 분류가 숙박(AC)이고, 영업시간 대신 입실·퇴실 시간이 있다.
+        is_camping = (row.get('lclsSystm3') or '').startswith('AC')
+        if is_camping or str(row.get('contentid')) in NOT_SAME_PLACE:
+            continue
+        titles = _keyword_titles(row.get('title') or '', cities)
+        # '…코엑스몰점'처럼 큰 건물 안의 가게 지점은 그 건물이 아니다.
+        if not titles or (titles[0].endswith('점') and not name.endswith('점')):
+            continue
+        distance = distance_km(fields['latitude'], fields['longitude'], latitude, longitude)
+        if name in titles and distance <= SAME_NAME_KM:
+            rank = 0
+        elif distance <= SAME_PLACE_KM and any(
+            title.startswith(name) or title.endswith(name) for title in titles
+        ):
+            rank = 1
+        else:
+            continue
+        found.append((rank, distance, str(row.get('contentid')), row))
+    if not found:
+        return None
+    best = min(found, key=lambda item: item[:3])
+    return best[3], best[1]
+
+
+def _keyword_titles(title, cities):
+    """비교할 이름들. 괄호 부분을 떼고, 앞에 도시 이름이 붙었으면 뗀 이름도 더한다.
+
+    '부산 자갈치시장(자갈치어시장)' → ['부산자갈치시장', '자갈치시장']
+    관광지 이름에도 도시 이름이 붙은 곳(예: 여수 고락산성)이 있어서 뗀 이름만 쓰지 않는다.
+    '서울랜드'처럼 도시 이름 뒤에 띄어쓰기가 없으면 이름의 일부이므로 떼지 않는다.
+    """
+    title = re.sub(r'\([^()]*\)|\[[^\[\]]*\]', ' ', title).strip()
+    titles = [title]
+    for city in cities:
+        if title.startswith(f'{city} '):
+            titles.append(title[len(city):])
+            break
+    return [name for name in map(plain_name, titles) if name]
 
 
 def _load_hours(key, row):
