@@ -1,6 +1,7 @@
 import axios from 'axios'
 import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
+import { returnTo } from './returnTo'
 
 // 모든 API 호출에 사용한다. 예: client.get('/destinations/')
 const client = axios.create({
@@ -51,7 +52,7 @@ client.interceptors.response.use(undefined, async (error) => {
     } catch {
       if (auth.refreshToken === refresh && auth.isLoggedIn) {
         auth.clearTokens()
-        const current = router.currentRoute.value
+        const current = returnTo(router)
         if (current.name !== 'login') {
           await router.replace({ name: 'login', query: { redirect: current.fullPath } })
         }
