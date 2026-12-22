@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { loadRecommendations } from './loadRecommendations.js'
+import { recommendationMessage } from './recommendationMessage.js'
+import ScoreCoverage from './ScoreCoverage.vue'
 import BerryCat from '@/components/home/BerryCat.vue'
 import { stayEstimate } from './stayEstimate.js'
 import LodgingMedia from './LodgingMedia.vue'
@@ -42,7 +44,8 @@ const route = useRoute()
 const router = useRouter()
 const trip = ref(null)
 const lodgings = ref([])
-const status = ref('')
+const profile = ref(null)
+const loading = ref(false)
 const error = ref('')
 const saving = ref(null)
 const saveError = ref('')
@@ -85,10 +88,15 @@ const skipped = computed(() => ({
   facilities: !answers.value.lodging_facilities?.length,
   price: (answers.value.nightly_lodging_budget ?? null) === null,
 }))
+const missingConditions = computed(() =>
+  SCORES.filter(({ key }) =>
+    key === 'location' ? !PLACES.some((place) => answers.value[place.key]) : skipped.value[key],
+  ).map(({ name }) => name),
+)
 
 function scoreText(lodging, { key, max }) {
-  const score = lodging.score_detail[key]
-  if (score !== null) return `${score} / ${max}점`
+  const score = lodging.score_detail?.[key]
+  if (Number.isFinite(score)) return `${score} / ${max}점`
   return skipped.value[key] ? '고르지 않음' : '확인 필요'
 }
 
@@ -151,7 +159,7 @@ async function load() {
   error.value = ''
   saveError.value = ''
   editing.value = false
-  status.value = '숙소를 불러오는 중입니다.'
+  loading.value = true
   const painted = new Promise((resolve) => {
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: 'instant' })
@@ -177,7 +185,15 @@ async function load() {
       { 403: '내 여행이 아닙니다.', 404: '여행을 찾을 수 없습니다.' }[failure.response?.status] ??
       '숙소를 추천하지 못했습니다.'
   } finally {
-    if (url === `/trips/${route.params.id}/`) status.value = ''
+    if (url === `/trips/${route.params.id}/`) loading.value = false
+  }
+}
+
+async function loadProfile() {
+  try {
+    profile.value = (await client.get('/accounts/me/')).data
+  } catch {
+    profile.value = null
   }
 }
 
@@ -187,15 +203,11 @@ async function loadLodgings(painted = performance.now()) {
   const url = `/trips/${trip.value.id}/lodging-recommendations/`
   const config = stay.id ? { params: { stay: stay.id } } : {}
   lodgings.value = []
-  const data = await loadRecommendations(
-    client,
-    url,
-    2800,
-    () => {
-      status.value = `${stay.destination_name}의 숙소 점수를 계산하고 AI가 추천하는 이유를 쓰고 있습니다. 잠시만 기다려 주세요.`
-    },
-    { showIntro: true, painted, config },
-  )
+  const data = await loadRecommendations(client, url, 2800, undefined, {
+    showIntro: true,
+    painted,
+    config,
+  })
   if (
     url === `/trips/${route.params.id}/lodging-recommendations/` &&
     activeStay.value.id === stay.id
@@ -207,13 +219,13 @@ async function selectStay(index) {
   activeIndex.value = index
   error.value = ''
   saveError.value = ''
-  status.value = '숙소를 불러오는 중입니다.'
+  loading.value = true
   try {
     await loadLodgings()
   } catch {
     error.value = '숙소를 추천하지 못했습니다.'
   } finally {
-    status.value = ''
+    loading.value = false
   }
 }
 
@@ -302,6 +314,7 @@ async function choose(lodging) {
   }
 }
 
+loadProfile()
 watch(
   () => route.params.id,
   () => route.name === 'trip-lodging' && load(),
@@ -317,9 +330,9 @@ watch(
         <h1>
           <template v-if="trip && activeStay?.destination_name"
             >{{ activeStay.destination_name }}에서 </template
-          >머물 숙소 <em v-if="!status && !error && lodgings.length">Top {{ lodgings.length }}</em>
+          >머물 숙소 <em v-if="!loading && !error && lodgings.length">Top {{ lodgings.length }}</em>
         </h1>
-        <div v-if="!status && !error && trip" class="summary">
+        <div v-if="!loading && !error && trip" class="summary">
           <span
             >{{ activeStay.check_in.replaceAll('-', '.') }} –
             {{ activeStay.check_out.replaceAll('-', '.') }}</span
@@ -328,7 +341,7 @@ watch(
           <RouterLink :to="editRoute">조건 수정</RouterLink>
         </div>
       </div>
-      <aside v-if="!status && !error">
+      <aside v-if="!loading && !error">
         <p>선택한 숙소를 일정의 거점으로 써요.<br />예약은 별도로 진행해 주세요.</p>
         <BerryCat curious class="berry" />
       </aside>
@@ -347,7 +360,7 @@ watch(
             type="button"
             :class="{ primary: index === activeIndex }"
             :aria-pressed="index === activeIndex"
-            :disabled="Boolean(status) || saving !== null"
+            :disabled="loading || saving !== null"
             @click="selectStay(index)"
           >
             {{ index + 1 }}. {{ stay.destination_name }} {{ stay.nights }}박 ({{
@@ -356,7 +369,7 @@ watch(
           </button>
         </div>
         <div class="actions left">
-          <button type="button" :disabled="Boolean(status)" @click="openEditor">
+          <button type="button" :disabled="loading" @click="openEditor">
             {{ stays.length < 2 ? '숙소 옮기기' : '구간 바꾸기' }}
           </button>
         </div>
@@ -446,7 +459,7 @@ watch(
       </form>
     </section>
 
-    <div v-if="status" class="waiting" role="status">
+    <div v-if="loading" class="waiting" role="status">
       <div class="night" aria-hidden="true">
         <svg viewBox="0 0 380 138" shape-rendering="crispEdges">
           <path
@@ -468,12 +481,24 @@ watch(
         <BerryCat sleepy class="sleeping" />
         <span>Zzz</span>
       </div>
-      <p>{{ status }}</p>
+      <p>{{ recommendationMessage(profile?.nickname, 'lodging') }}</p>
     </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="load">다시 시도</button>
     </p>
     <template v-else>
+      <section v-if="lodgings.length" class="coverage-notice" aria-label="추천 조건 안내">
+        <div>
+          <strong>추천 점수와 반영 항목을 함께 확인해 보세요.</strong>
+          <p>반영 항목은 위치, 종류·등급, 시설, 가격 중 실제 점수를 계산한 항목의 수예요.</p>
+          <p>위치 조건을 반영할 수 없으면 가까운 관광지까지의 거리도 참고해요.</p>
+          <p v-if="missingConditions.length" class="coverage-tip">
+            베리의 팁 · {{ missingConditions.join(', ') }} 조건을 더 알려 주면 원하는 숙소를 찾는 데
+            도움이 돼요!
+          </p>
+        </div>
+        <RouterLink v-if="missingConditions.length" :to="editRoute">조건 더 입력하기 →</RouterLink>
+      </section>
       <p v-if="!lodgings.length" class="notice" role="status">
         이 여행지의 숙소 자료가 아직 없습니다. 숙소 없이 일정을 만들 수 있습니다.
       </p>
@@ -562,6 +587,7 @@ watch(
               <b>{{ lodging.score }}점</b> / 100점
             </p>
             <div class="bar"><div :style="{ width: lodging.score + '%' }"></div></div>
+            <ScoreCoverage :detail="lodging.score_detail" :items="SCORES" />
             <button
               type="button"
               class="primary"

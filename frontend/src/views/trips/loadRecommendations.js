@@ -10,7 +10,7 @@ export async function loadRecommendations(
   if (data.length) {
     if (!showIntro) return data
   } else {
-    onCreate()
+    onCreate?.()
     data = (await client.post(url, null, config)).data
   }
   const start = await painted

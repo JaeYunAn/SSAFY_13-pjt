@@ -22,7 +22,7 @@ import {
   many,
   one,
 } from './survey'
-import { required, stageErrors, unlockedStage } from './surveyProgress.js'
+import { required, stageErrors, surveyDetailProgress, unlockedStage } from './surveyProgress.js'
 import {
   DRAFT_KEY,
   emptyDraftBook,
@@ -380,6 +380,35 @@ const strayPlaces = computed(() =>
     : [],
 )
 const isLodged = computed(() => preferences.value.lodging_status === '정했어요')
+const detailProgress = computed(() =>
+  surveyDetailProgress(form, preferences.value, wanted.value.length),
+)
+const detailLevels = {
+  basic: '기본 정보',
+  learning: '취향 파악 중',
+  ready: '충분한 여행 정보',
+}
+const preferenceTip = computed(() => {
+  if (step.value === 3) {
+    const missing = [
+      form.budget === '' || form.budget === null ? '예산' : '',
+      form.transport === ANY ? '이동 방법' : '',
+      NEEDS.every(({ key }) => !form[key]) ? '필요한 환경' : '',
+    ].filter(Boolean)
+    return missing.length
+      ? `${missing.join(', ')}도 알려 주면 더 잘 어울리는 여행을 추천할 수 있어!`
+      : ''
+  }
+  if (step.value === 4 && !wanted.value.length) {
+    return '꼭 가고 싶은 곳이 있다면 알려 줘. 숙소와 일정을 준비할 때 참고할게!'
+  }
+  if (step.value === last) {
+    return detailProgress.value.level === 'ready'
+      ? '네 여행 취향을 충분히 알려 줬네! 이제 잘 어울리는 여행을 준비해 볼게.'
+      : '여행 취향을 자세히 알려 줄수록 더 잘 어울리는 여행을 찾을 수 있어!'
+  }
+  return ''
+})
 const submitText = computed(() => {
   if (saving.value) return '저장하는 중'
   if (!cityIsDecided.value) return '여행지 추천받기'
@@ -881,6 +910,29 @@ async function save() {
       <span v-if="journeyStarted" class="step-counter"
         >STEP 0{{ step + 1 }} / 0{{ stages.length }}</span
       >
+      <div
+        v-if="journeyStarted && !loading && !loadError"
+        class="survey-progress"
+        :data-level="detailProgress.level"
+      >
+        <div class="progress-heading">
+          <strong>{{ detailLevels[detailProgress.level] }}</strong>
+          <small>구체적인 조건 {{ detailProgress.answered }} / {{ detailProgress.total }}개</small>
+        </div>
+        <div
+          class="progress-track"
+          role="meter"
+          aria-label="구체적으로 답한 여행 조건 수"
+          :aria-valuemin="0"
+          :aria-valuemax="detailProgress.total"
+          :aria-valuenow="detailProgress.answered"
+          :aria-valuetext="`${detailLevels[detailProgress.level]}, ${detailProgress.answered}개 / ${detailProgress.total}개`"
+        >
+          <div
+            :style="{ width: `${(detailProgress.answered / detailProgress.total) * 100}%` }"
+          ></div>
+        </div>
+      </div>
     </div>
     <p
       v-if="draftError || notice"
@@ -1281,6 +1333,11 @@ async function save() {
           </p>
         </div>
         <p v-if="errorOf('save')" class="error" role="alert">{{ errorOf('save') }}</p>
+        <div v-if="preferenceTip" class="preference-tip">
+          <strong>베리의 팁</strong>
+          <p>{{ preferenceTip }}</p>
+          <small>모르는 항목은 비워 두고 계속 진행해도 괜찮아.</small>
+        </div>
         <div class="actions">
           <button v-if="step" type="button" :disabled="saving || walking" @click="moveTo(step - 1)">
             ← 이전
@@ -1372,6 +1429,116 @@ async function save() {
   flex: none;
   margin-left: auto;
   white-space: nowrap;
+}
+.survey-progress {
+  --progress-color: #d9ad41;
+  flex: 1 1 235px;
+  max-width: 320px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 10px 8px;
+  border: 2px solid #53675a;
+  border-radius: 7px;
+  background: #fffdf2;
+  color: #253d32;
+  text-shadow: none;
+  letter-spacing: 0;
+  font:
+    400 12px/1.4 Galmuri11,
+    sans-serif;
+}
+.survey-progress[data-level='learning'] {
+  --progress-color: #75b5dc;
+}
+.survey-progress[data-level='ready'] {
+  --progress-color: #78b780;
+}
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.survey-progress .progress-heading strong {
+  font-size: 13px;
+}
+.progress-heading small {
+  font: inherit;
+  color: #42584e;
+}
+.progress-track {
+  position: relative;
+  height: 10px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 2px solid #334337;
+  background: #dce0cf;
+}
+.progress-track > div {
+  height: 100%;
+  background: var(--progress-color);
+  transition:
+    width 0.24s ease,
+    background 0.24s ease;
+}
+.progress-track::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(10% - 2px),
+    #334337 calc(10% - 2px) 10%
+  );
+  pointer-events: none;
+}
+.preference-tip {
+  margin-top: 16px;
+  padding: 11px 14px;
+  background: #f9f2d9;
+  border: 1px solid #c6ad73;
+  border-radius: 12px;
+  color: #303c37;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.preference-tip strong {
+  display: block;
+  font-size: 13px;
+  color: #805a23;
+}
+.preference-tip p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.preference-tip small {
+  display: block;
+  font-size: 12px;
+  color: #49564f;
+}
+.conversation.immersive .survey-progress {
+  border-color: #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  box-shadow: 2px 3px 0 #1d263c73;
+  color: #1d263c;
+}
+.conversation.immersive .preference-tip {
+  border: 2px solid #1d263c;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #1d263c3b;
+}
+@media (max-width: 700px) {
+  .survey-progress {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > div {
+    transition: none;
+  }
 }
 .draft-button {
   min-height: 36px;

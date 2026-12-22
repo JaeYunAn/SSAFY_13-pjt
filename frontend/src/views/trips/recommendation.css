@@ -209,6 +209,38 @@ em {
   font-weight: bold;
   font-size: 15px;
 }
+.coverage-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border: 1px solid #cadccd;
+  border-radius: 16px;
+  background: #f0f5ec;
+  color: #254b3b;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.coverage-notice > div {
+  flex: 1 1 410px;
+  min-width: 0;
+}
+.coverage-notice p {
+  margin: 4px 0 0;
+  color: #425e50;
+}
+.coverage-notice .coverage-tip {
+  margin-top: 6px;
+  font-weight: 700;
+  color: #275c43;
+}
+.coverage-notice a {
+  font-weight: 700;
+  white-space: nowrap;
+}
 /* 아래 줄(.actions)의 버튼은 흰 바탕이지만, 주 버튼은 진한 바탕에 흰 글자로 둔다.
    바탕만 흰색으로 덮이면 흰 글자가 보이지 않는다. 마우스를 올리면 다른 버튼처럼 노랗게 바뀐다. */
 .discovery .actions button.primary {
