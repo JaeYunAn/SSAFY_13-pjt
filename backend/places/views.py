@@ -15,6 +15,16 @@ from .serializers import (
 )
 
 
+def filter_region(queryset, region):
+    if region == 'domestic':
+        return queryset.filter(destination__country_code__iexact='KR')
+    if region == 'overseas':
+        return queryset.exclude(destination__country_code__iexact='KR')
+    if region:
+        raise ValidationError({'region': ['domestic 또는 overseas를 선택해 주세요.']})
+    return queryset
+
+
 class DestinationListView(generics.ListAPIView):
     """API 10. 여행지 목록"""
 
@@ -51,7 +61,9 @@ class AttractionListView(generics.ListAPIView):
 
     def get_queryset(self):
         params = self.request.query_params
-        queryset = Attraction.objects.select_related('destination')
+        queryset = filter_region(
+            Attraction.objects.select_related('destination'), params.get('region', '').strip(),
+        )
         if country := params.get('country', '').strip():
             queryset = queryset.filter(destination__country_code__iexact=country)
         if destination := params.get('destination', '').strip():
@@ -94,8 +106,9 @@ class MyAttractionListView(generics.ListAPIView):
     serializer_class = AttractionListSerializer
 
     def get_queryset(self):
-        return (
+        queryset = (
             Attraction.objects.select_related('destination')
             .filter(likes__user=self.request.user)
             .order_by('-likes__id')
         )
+        return filter_region(queryset, self.request.query_params.get('region', '').strip())

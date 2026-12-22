@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { optionsOf } from './survey'
+import SurveyPurposeIcon from './SurveyPurposeIcon.vue'
 
 const props = defineProps({
   question: { type: Object, required: true },
@@ -11,6 +12,7 @@ const props = defineProps({
 const answer = defineModel({ type: null })
 
 const options = computed(() => (props.question.choices ? optionsOf(props.question) : []))
+const purposeQuestion = computed(() => ['purpose', 'extra_purposes'].includes(props.question.key))
 
 function toggle(value) {
   const picked = answer.value ?? []
@@ -24,7 +26,7 @@ function setNumber(event) {
 </script>
 
 <template>
-  <fieldset class="question">
+  <fieldset class="question" :class="{ 'purpose-question': purposeQuestion }">
     <legend>{{ question.text }} <span v-if="required" class="required-mark">(필수)</span></legend>
     <div class="chips">
       <template v-if="question.type === 'one'">
@@ -35,7 +37,11 @@ function setNumber(event) {
             :checked="answer === option.value"
             @change="answer = option.value"
           />
-          <span>{{ option.label }}</span>
+          <span
+            ><SurveyPurposeIcon v-if="purposeQuestion" :name="option.label" />{{
+              option.label
+            }}</span
+          >
         </label>
       </template>
       <template v-else-if="question.type === 'many'">
@@ -45,7 +51,11 @@ function setNumber(event) {
             :checked="answer?.includes(option.value)"
             @change="toggle(option.value)"
           />
-          <span>{{ option.label }}</span>
+          <span
+            ><SurveyPurposeIcon v-if="purposeQuestion" :name="option.label" />{{
+              option.label
+            }}</span
+          >
         </label>
         <label class="chip">
           <input
@@ -53,7 +63,11 @@ function setNumber(event) {
             :checked="answer?.length === 0"
             @change="answer = answer?.length === 0 ? undefined : []"
           />
-          <span>{{ question.none }}</span>
+          <span
+            ><SurveyPurposeIcon v-if="purposeQuestion" :name="question.none" />{{
+              question.none
+            }}</span
+          >
         </label>
       </template>
       <template v-else>
