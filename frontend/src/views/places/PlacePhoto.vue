@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 const props = defineProps({ place: { type: Object, required: true } })
+const emit = defineEmits(['image-error'])
 const failed = ref(false)
 watch(
   () => props.place.image_url,
@@ -9,6 +10,11 @@ watch(
     failed.value = false
   },
 )
+
+function failPhoto() {
+  failed.value = true
+  emit('image-error')
+}
 
 const photoSource = computed(() => {
   if (!props.place.image_url) return null
@@ -44,12 +50,13 @@ const wikidata = computed(() => props.place.source?.toLowerCase() === 'wikidata'
   <figure class="place-photo">
     <img
       v-if="place.image_url && !failed"
+      class="place-image"
       :src="place.image_url"
       :alt="place.name"
       loading="lazy"
-      @error="failed = true"
+      @error="failPhoto"
     />
-    <div v-else class="place-photo-empty">사진 확인 필요</div>
+    <div v-else class="place-photo-empty"><slot name="empty">사진 확인 필요</slot></div>
     <figcaption>
       <div>
         데이터 출처

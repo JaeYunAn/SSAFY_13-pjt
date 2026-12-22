@@ -223,7 +223,7 @@
   font-size: 0.75rem;
   color: #475569;
 }
-.trip-page .result-photo img,
+.trip-page .result-photo .place-image,
 .trip-page .place-photo-empty {
   display: grid;
   place-items: center;

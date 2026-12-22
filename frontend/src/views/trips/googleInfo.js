@@ -1,6 +1,7 @@
-// 해외 여행의 평점·리뷰·영업시간과 경로를 구글 지도에서 그때그때 받아 온다.
-// 구글 약관에 따라 받은 내용은 저장하지 않고, AI에 보내지 않으며, 구글 지도 위에만 보여 준다.
-import { FLIGHT } from './routeChoice'
+// 장소의 평점·리뷰·영업시간, 경로와 숙소 사진·홈페이지를 구글 지도에서 그때그때 받아 온다.
+// 받은 내용은 저장하거나 AI에 보내지 않고, 화면에 구글 지도 출처를 표시한다.
+import { FLIGHT } from './routeChoice.js'
+import { distanceKm, normalizedPlaceName } from './placeIdentity.js'
 
 const SAME_PLACE_KM = 1 // 이름으로 찾은 곳이 이보다 멀면 다른 곳으로 본다.
 const NEARBY_RADIUS = 800 // 근처 식당을 찾는 반경(m)
@@ -15,6 +16,23 @@ const DETAIL_FIELDS = [
   'reviews',
   'googleMapsURI',
 ]
+const LODGING_FIELDS = ['displayName', 'location', 'types', 'photos', 'websiteURI', 'googleMapsURI']
+const LODGING_TYPES = new Set([
+  'lodging',
+  'hotel',
+  'hostel',
+  'guest_house',
+  'bed_and_breakfast',
+  'motel',
+  'resort_hotel',
+  'extended_stay_hotel',
+  'inn',
+  'private_guest_room',
+  'cottage',
+  'japanese_inn',
+  'budget_japanese_inn',
+  'farmstay',
+])
 const NEARBY_FIELDS = [
   'id',
   'displayName',
@@ -27,31 +45,51 @@ const NEARBY_FIELDS = [
 const ROUTE_FIELDS = ['durationMillis', 'distanceMeters', 'legs', 'travelAdvisory']
 const WEEK = 7 * 24 * 60
 
-function km(a, b) {
-  const rad = Math.PI / 180
-  const half =
-    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2
-  return 6371 * 2 * Math.asin(Math.sqrt(half))
-}
-
 function point(location) {
   return { lat: location.lat(), lng: location.lng() }
 }
 
 // 일정의 관광지를 구글 장소로 찾는다. 이름 검색은 번호만 받아 비용이 들지 않게 한다.
-export async function findPlace(maps, name, location) {
+export async function findPlace(
+  maps,
+  name,
+  location,
+  { fields = DETAIL_FIELDS, maxDistance = SAME_PLACE_KM, includedType } = {},
+) {
   const { Place } = await maps.importLibrary('places')
   const { places } = await Place.searchByText({
     textQuery: name,
     fields: ['id'],
     locationBias: location,
     maxResultCount: 1,
+    ...(includedType ? { includedType } : {}),
   })
   if (!places?.length) return null
-  const { place } = await places[0].fetchFields({ fields: DETAIL_FIELDS })
-  if (!place.location || km(point(place.location), location) > SAME_PLACE_KM) return null
+  const { place } = await places[0].fetchFields({ fields })
+  if (!place.location || distanceKm(point(place.location), location) > maxDistance) return null
   return place
+}
+
+// 같은 이름의 다른 지점이나 근처 호텔 사진을 쓰지 않도록 이름과 좌표를 확인한다.
+export async function findLodgingDetails(maps, lodging, cityName) {
+  const location = { lat: lodging.latitude, lng: lodging.longitude }
+  if (!Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return null
+  const query = [lodging.name, cityName, lodging.address].filter(Boolean).join(' ')
+  const place = await findPlace(maps, query, location, {
+    fields: LODGING_FIELDS,
+    maxDistance: 0.5,
+    includedType: 'lodging',
+  })
+  if (!place?.types?.some((type) => LODGING_TYPES.has(type))) return null
+
+  const name = normalizedPlaceName(lodging.name)
+  const found = normalizedPlaceName(place.displayName)
+  const distance = distanceKm(point(place.location), location)
+  const sameName = name && name === found
+  const similarName =
+    Math.min(name.length, found.length) >= 4 && (name.includes(found) || found.includes(name))
+  // 현지어와 번역 이름이 다르면 좌표가 매우 가까운 숙소만 인정한다.
+  return sameName || (similarName && distance <= 0.15) || distance <= 0.04 ? place : null
 }
 
 // 식사 시간에 문을 열고 평이 좋은 근처 식당. 평점이 높은 순으로 3곳

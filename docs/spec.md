@@ -494,7 +494,7 @@ AI는 갈 곳의 순서와 머무는 시간만 고릅니다. 시각은 코드가
 | 공개 범위 | 설문 응답과 숙소 거점은 공개 코스, 게시글, 코스 복제에 넣지 않음. 숙소 위치(`lodging_location`)는 본인 여행 조회(API 19)와 숙소 구간(API 46~48)에만 넣음. 공개 코스에는 숙소 구간의 도시와 박 수만 보여 주고, 복제하면 구간의 도시와 박 수만 가져옴(숙소는 비움) |
 | 동행인 초대 링크 | 링크로 들어온 회원에게는 여행 이름, 날짜, 도시, 관광지 후보와 찬성·반대 수, 만든 회원과 참여한 동행인의 별명만 보여 줌. 설문 응답, 숙소, 예산, 인원, 일정은 넣지 않음. 후보를 바꾸거나 결과를 반영하는 것은 여행을 만든 회원만 할 수 있음 |
 | ODsay 결과 | 서버와 DB에 저장하지 않음(약관 4.5.10). 같은 구간은 화면이 열려 있는 동안만 다시 씀. 결과 옆에 "powered by www.ODsay.com" 표시 |
-| 구글 지도 정보 | 해외 일정의 평점·리뷰·영업시간·근처 식당·경로는 화면에서 그때그때 받아 구글 지도 위에만 보여 줌. 서버에 저장하지 않고 AI에 보내지 않음. 리뷰에는 작성자와 Google 지도 링크, "정보: Google 지도"를 함께 표시 |
+| 구글 지도 정보 | 해외 일정의 평점·리뷰·영업시간·근처 식당·경로는 화면에서 그때그때 받아 구글 지도 위에 보여 줌. 국내외 추천 숙소의 사진과 홈페이지는 추천 카드에서 조회하고 Google Maps와 사진 작성자, 원본 링크를 표시함. 서버에 저장하지 않고 AI에 보내지 않음. 리뷰에는 작성자와 Google 지도 링크, "정보: Google 지도"를 함께 표시 |
 
 ---
 
@@ -520,6 +520,9 @@ AI는 갈 곳의 순서와 머무는 시간만 고릅니다. 시각은 코드가
 | 국내 자동차 경로 | 자동차 시간, 택시 요금 | 네이버 클라우드 Maps Directions 5 | 서버에서 REST API 호출. 저장하지 않음 | 대표 계정에 무료 이용량 제공. 건수 확인 필요. Application에서 Directions 5를 켜야 함 | 이동 방법 |
 | 해외 경로 | 도보·대중교통·자동차 시간, 대중교통 노선과 요금 | Google Maps Routes API | 화면에서 JavaScript `Route.computeRoutes` 호출 | Compute Routes Essentials 월 10,000건 무료. 저장 금지, 구글 지도 위에만 표시 | 이동 방법 |
 | 해외 평점·리뷰·영업시간 | 장소의 평점, 리뷰 수, 리뷰, 요일별 영업시간, 근처 식당 | Google Maps Places API (New) | 화면에서 JavaScript `Place` 호출. 이름 검색은 장소 번호만 받고, 고른 장소만 상세를 받음 | Place Details Enterprise·Atmosphere와 Nearby Search Enterprise는 각각 월 1,000건 무료. 이름 검색 요금은 확인 필요. 저장 금지(장소 번호 제외), 구글 지도 위에만, 작성자와 출처 표시 | 일정 |
+| 국내외 숙소 사진·홈페이지 | 추천 숙소의 실제 사진과 홈페이지 | Google Maps Places API (New) | 추천 결과에서 화면에 보이는 숙소만 이름과 좌표로 확인. 저장된 사진이 없거나 표시되지 않으면 Google 사진을 보여 줌 | Place Details Enterprise 및 사진 사용량에 따라 요금이 발생할 수 있음. Google Maps와 사진 작성자 표시, 저장 금지 | 숙소 추천 |
+| 숙소 사진 보충 | 저장된 사진과 Google 사진이 없는 숙소의 실제 사진 | Wikidata, Wikimedia Commons | 숙소 이름·종류·좌표로 확인 후 대표 사진 또는 해당 숙소를 직접 묘사하는 사진 조회 | 재사용 허가를 확인한 사진만 표시. 원본 링크, 저작자와 이용 조건 표시 | 숙소 추천 |
+| Google 지도 숙소 사진 | 기존 조회 경로에서 사진이 없는 숙소의 지도 사진 | Places UI Kit | 확인된 Google 장소 ID를 사용해 추천 카드에 사진 위젯 표시 | Places UI Kit Query 사용량에 따라 요금 발생. Google에서 제공하는 출처 표시 유지 | 숙소 추천 |
 | 회원 활동 | 여행 조건, 관심 관광지, 작성한 일정 | 서비스 안에서 수집 | 회원이 직접 입력 | 회원 동의 | 추천, 일정 |
 
 ### 공공데이터를 모으는 기준
@@ -1105,7 +1108,8 @@ Refresh 토큰을 사용할 수 없게 한다
 201 [ { "rank": 1, "lodging": 52, "name": "숙소 이름", "kind": "호텔", "grade": null,
   "address": "...", "price": null, "rooms": 1, "total_price": null, "facilities": { "parking": true },
   "distances": { "city_center": 1200, "attractions_nearby": 800, "transit_nearby": null },
-  "image_url": "...", "source": "TourAPI", "source_id": "...", "score": 82,
+  "image_url": "...", "latitude": 35.1, "longitude": 129.0,
+  "source": "TourAPI", "source_id": "...", "score": 82,
   "score_detail": { "location": 40, "kind": 20, "facilities": 10, "price": null },
   "ai_reason": "..." }, ... ]
 200 [ ] (그 도시의 숙소 자료가 없을 때)

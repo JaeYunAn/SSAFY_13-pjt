@@ -5,7 +5,7 @@ import client from '@/api/client'
 import { loadRecommendations } from './loadRecommendations.js'
 import BerryCat from '@/components/home/BerryCat.vue'
 import { stayEstimate } from './stayEstimate.js'
-import PlacePhoto from '@/views/places/PlacePhoto.vue'
+import LodgingMedia from './LodgingMedia.vue'
 import { nextStep } from './steps'
 import { cityLabel, nightsOf, staysOf } from './stays'
 import { ANY, CARDS, describeAnswers, optionsOf } from './survey'
@@ -449,7 +449,11 @@ watch(
           :class="{ first: lodging.rank === 1, chosen: lodging.lodging === activeStay.lodging }"
         >
           <span class="rank" :aria-label="lodging.rank + '위'">{{ lodging.rank }}위</span>
-          <PlacePhoto class="result-photo" :place="lodging" />
+          <LodgingMedia
+            class="result-photo"
+            :lodging="lodging"
+            :city-name="activeStay.destination_name"
+          />
           <div class="result-body">
             <h2>
               {{ lodging.name }}
