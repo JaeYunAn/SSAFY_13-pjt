@@ -5,6 +5,7 @@ import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import { useWardrobe } from '@/stores/wardrobe'
 import BerryCat from '@/components/home/BerryCat.vue'
+import BerryWalk from './BerryWalk.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import PackingQuest from './PackingQuest.vue'
 import ScheduleDayList from './ScheduleDayList.vue'
@@ -133,6 +134,11 @@ const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.param
 const cities = computed(() => citiesOf(trip.value))
 
 const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
+const routeColors = ['#28654d', '#325d94', '#924925', '#75518e', '#096870']
+function routeStyle(date) {
+  const index = Math.max(0, scheduleDates.value.indexOf(date))
+  return { '--route-color': routeColors[index % routeColors.length] }
+}
 const schedulesOn = (date) =>
   schedules.value
     .filter((item) => item.date === date)
@@ -529,7 +535,10 @@ async function remove(item) {
   <section class="trip-page itinerary">
     <RouterLink :to="{ name: 'trips' }">← 내 여행</RouterLink>
     <h1 v-if="loading || error">일정 작성</h1>
-    <p v-if="loading" role="status">여행과 일정을 불러오는 중입니다.</p>
+    <div v-if="loading" role="status" class="working">
+      <BerryWalk luggage />
+      베리가 여행 일정을 가져오고 있어요!
+    </div>
     <p v-else-if="error" role="alert">
       {{ error }} <button type="button" @click="reload += 1">다시 시도</button>
     </p>
@@ -597,15 +606,16 @@ async function remove(item) {
         :class="{ edited: replan }"
       >
         <div class="plan-title">
-          <BerryCat curious class="guide" />
+          <BerryCat v-if="planning !== 'ai-schedules'" curious class="guide" />
           <div>
             <h2>{{ schedules.length ? 'AI로 다시 짜기' : 'AI로 일정 짜기' }}</h2>
             <p class="sub">가까운 장소끼리 묶고 영업시간과 휴무일, 식사와 이동 시간을 고려해요.</p>
           </div>
         </div>
-        <p v-if="planning === 'ai-schedules'" role="status" class="working">
+        <div v-if="planning === 'ai-schedules'" role="status" class="working">
+          <BerryWalk luggage />
           베리가 방문 순서와 시간을 정리하고 있어요.
-        </p>
+        </div>
         <p v-else-if="replan" class="replan">
           고친 내용이 있어요. 고정한 일정은 그대로 두고, 지운 관광지는 빼고, 동행인과 정한 곳은
           넣어서 AI가 나머지를 다시 짭니다.
@@ -668,9 +678,10 @@ async function remove(item) {
       </section>
       <details v-if="trip.destination && schedules.length" class="box redo">
         <summary>남은 일정 다시 짜기</summary>
-        <p v-if="planning === 'reschedules'" role="status" class="working">
-          고정 일정은 남겨 두고 새 동선을 찾고 있어요.
-        </p>
+        <div v-if="planning === 'reschedules'" role="status" class="working">
+          <BerryWalk luggage />
+          베리가 고정 일정은 남겨 두고 새 동선을 찾고 있어요.
+        </div>
         <p class="sub">
           비가 오거나 일정이 늦어졌을 때 쓰세요. 기준 시각 전에 시작한 일정과 고정한 일정은 그대로
           두고, 그 뒤의 일정만 AI가 다시 짭니다. 바꾸기 전에 먼저 보여 드립니다.
@@ -819,6 +830,7 @@ async function remove(item) {
             <ScheduleDayList
               v-else
               :items="formDaySchedules"
+              :style="routeStyle(form.date)"
               :busy="busy"
               :editing-id="editingId"
               :overlaps="overlapIds"
@@ -857,6 +869,7 @@ async function remove(item) {
           <div v-if="scheduleDates.length > 1" class="day-tabs" role="group" aria-label="날짜 선택">
             <button
               v-for="(date, index) in scheduleDates"
+              :style="routeStyle(date)"
               :key="date"
               type="button"
               :class="{ primary: date === selectedDate }"
@@ -879,6 +892,7 @@ async function remove(item) {
             </h3>
             <ScheduleDayList
               :items="selectedSchedules"
+              :style="routeStyle(selectedDate)"
               :busy="busy"
               :editing-id="editingId"
               @toggle="toggleFixed"
@@ -966,9 +980,14 @@ async function remove(item) {
   margin: 12px 0;
 }
 .day-tabs button {
+  border-bottom: 4px solid var(--route-color);
   font-size: 14px;
   min-height: 34px;
   padding: 5px 12px;
+}
+.day-tabs button[aria-pressed='true'] {
+  background: var(--route-color);
+  color: white;
 }
 .page-notice {
   margin: -12px 0 20px;
@@ -1143,6 +1162,7 @@ async function remove(item) {
   margin: 14px 0;
 }
 .working {
+  text-align: center;
   padding: 14px;
   background: white;
   border-radius: 12px;
