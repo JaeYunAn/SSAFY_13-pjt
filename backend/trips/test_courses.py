@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 from places.models import Attraction, Destination, Lodging
 
 from .models import ScheduleItem, Trip
+from .tests import fix_today
 
 
 class CourseTests(APITestCase):
@@ -45,6 +46,9 @@ class CourseTests(APITestCase):
         )
         cls.detail = f'{cls.url}{cls.course.pk}/'
         cls.copy = cls.detail + 'copies/'
+
+    def setUp(self):
+        fix_today(self)  # 오늘은 2026-12-01
 
     def test_public_list_and_filter(self):
         result = self.client.get(self.url, {'page': 1})
@@ -115,6 +119,15 @@ class CourseTests(APITestCase):
         for data in ({}, {'start_date': '2027-02-29'}, {'start_date': '9999-12-31'}):
             self.assertEqual(self.client.post(self.copy, data).status_code, 400)
         self.assertFalse(self.reader.trips.exists())
+
+    def test_past_start_date_is_refused(self):
+        self.client.force_authenticate(self.reader)
+        response = self.client.post(self.copy, {'start_date': '2026-11-30'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('출발일이 이미 지났습니다. 오늘(2026-12-01)', response.data['start_date'][0])
+        self.assertFalse(self.reader.trips.exists())
+        response = self.client.post(self.copy, {'start_date': '2026-12-01'})
+        self.assertEqual(response.status_code, 201, response.data)
 
     def test_schedule_failure_rolls_back_trip(self):
         self.client.force_authenticate(self.reader)

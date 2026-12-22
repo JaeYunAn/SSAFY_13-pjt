@@ -9,6 +9,7 @@ from places.models import Attraction, Destination, Lodging
 from places.collectors.common import distance_km
 from places.nearby import region_codes, schedule_destination_ids, stay_km
 
+from .dates import check_start
 from .lodging_scoring import room_count, total_price
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip, TripStay
 from .preferences import PreferencesSerializer, StrictIntegerField
@@ -302,6 +303,7 @@ class TripSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         self._check_dates(attrs)
+        self._check_start(attrs)
         self._check_existing_schedules(attrs)
         self._check_public(attrs)
         self._check_extra_purposes(attrs)
@@ -329,6 +331,12 @@ class TripSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {'end_date': ['종료일은 시작일보다 빠를 수 없습니다.']}
             )
+
+    def _check_start(self, attrs):
+        # 출발일을 새로 고를 때만 본다. 이미 떠난(또는 다녀온) 여행도 다른 조건은 고칠 수 있다.
+        start = attrs.get('start_date')
+        if start and (self.instance is None or start != self.instance.start_date):
+            check_start(start)
 
     def _check_existing_schedules(self, attrs):
         if not self.instance:

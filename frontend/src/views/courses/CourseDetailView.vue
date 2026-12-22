@@ -7,10 +7,14 @@ import { useAuthStore } from '@/stores/auth'
 import { useResource, useAction, koreanDate } from '../community/shared'
 import { schedulesByDay } from '../community/travel'
 import { dayStays, stayText, withDates } from '@/views/trips/stays'
+import { startProblem } from '@/views/trips/startDate.js'
 const route = useRoute(),
   router = useRouter(),
   auth = useAuthStore()
-const start = ref(koreanDate())
+const today = koreanDate()
+const start = ref(today)
+// 지난 날짜를 시작일로 고르면 바로 알린다.
+const pastStart = computed(() => startProblem(start.value, '', today))
 const { pending, message, run } = useAction()
 const {
   data: course,
@@ -111,8 +115,9 @@ function copy() {
             유지돼요.
           </p>
           <form v-if="auth.isLoggedIn" class="stack" @submit.prevent="copy">
-            <label>여행 시작일<input v-model="start" type="date" required /></label>
-            <button class="primary" :disabled="pending">
+            <label>여행 시작일<input v-model="start" type="date" required :min="today" /></label>
+            <p v-if="pastStart" role="alert">{{ pastStart }}</p>
+            <button class="primary" :disabled="pending || Boolean(pastStart)">
               {{ pending ? '복제 중…' : '내 여행으로 가져오기' }}
             </button>
             <p role="alert" v-if="message">{{ message }}</p>
