@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
@@ -23,6 +23,13 @@ import {
 } from './survey'
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
 import {
+  DRAFT_KEY,
+  emptyDraftBook,
+  readDraftBook,
+  removeDraft,
+  saveDraftEntry,
+} from './surveyDrafts.js'
+import {
   addNights,
   nightsProblem,
   nightsReady,
@@ -45,9 +52,6 @@ const props = defineProps({
   cameraArrivalPoint: { type: Object, default: null },
 })
 const emit = defineEmits(['close'])
-
-// 로그아웃하면 stores/auth.js에서 이 이름으로 저장한 내용을 지운다.
-const DRAFT_KEY = 'tripDraft'
 
 const route = useRoute()
 const router = useRouter()
@@ -87,6 +91,10 @@ const loadError = ref('')
 const saving = ref(false)
 const errors = ref({})
 const notice = ref('')
+const draftBook = shallowRef(emptyDraftBook())
+const activeDraftId = ref(null)
+const draftListOpen = ref(false)
+const draftError = ref('')
 const profile = ref(null)
 const destinations = ref([])
 const destinationError = ref(false)
@@ -462,17 +470,31 @@ async function loadTrip() {
 
 function loadDraft() {
   try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY))
-    fill(draft ?? {})
-    reached.value = Number.isInteger(draft?.reached)
-      ? Math.max(0, Math.min(last, draft.reached))
-      : 0
-    step.value = unlocked.value
+    draftBook.value = readDraftBook(localStorage.getItem(DRAFT_KEY))
+    activeDraftId.value = draftBook.value.activeId
+    const draft = draftBook.value.drafts.find((entry) => entry.id === activeDraftId.value)
+    restoreDraft(draft?.data ?? {})
     if (draft) notice.value = '임시 저장한 내용을 불러왔습니다.'
   } catch {
-    localStorage.removeItem(DRAFT_KEY)
-    fill({})
+    activeDraftId.value = null
+    draftBook.value = emptyDraftBook()
+    restoreDraft({})
+    draftError.value = '임시 저장한 내용을 불러오지 못했습니다.'
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+    } catch {
+      // 브라우저 저장소를 이용할 수 없어도 설문은 계속 사용할 수 있다.
+    }
   }
+}
+
+function restoreDraft(data) {
+  fill(data)
+  reached.value = Number.isInteger(data.reached) ? Math.max(0, Math.min(last, data.reached)) : 0
+  step.value = unlocked.value
+  errors.value = {}
+  for (const key of Object.keys(openCards)) delete openCards[key]
+  if (props.immersive) scrollJourneyToTop()
 }
 
 function makeDraft() {
@@ -483,32 +505,134 @@ function makeDraft() {
     reached: reached.value,
     wanted: wanted.value,
     fixedSchedule: fixedSchedule.value,
-    stops: stops.value,
+    stops: stops.value.map(({ destination, nights, main }) => ({ destination, nights, main })),
     preferences: { ...preferences.value, lodging_anchor: anchor },
   })
 }
 const emptyDraft = makeDraft()
 
+function readStoredDrafts() {
+  try {
+    return readDraftBook(localStorage.getItem(DRAFT_KEY))
+  } catch {
+    draftError.value = '임시 저장 목록을 읽지 못했습니다.'
+    return null
+  }
+}
+
+function storeDraftBook(book) {
+  try {
+    if (book.drafts.length) localStorage.setItem(DRAFT_KEY, JSON.stringify(book))
+    else localStorage.removeItem(DRAFT_KEY)
+    draftBook.value = book
+    draftError.value = ''
+    return true
+  } catch {
+    draftError.value = '브라우저에 임시 저장하지 못했습니다.'
+    return false
+  }
+}
+
+function persistCurrentDraft() {
+  const book = readStoredDrafts()
+  if (!book) return false
+  const updated = saveDraftEntry(book, activeDraftId.value, makeDraft(), emptyDraft)
+  if (!storeDraftBook(updated)) return false
+  activeDraftId.value = updated.activeId
+  return true
+}
+
 function saveDraft() {
   if (tripId.value || loading.value || saving.value || (!auth.isLoggedIn && !props.immersive))
     return
-  const draft = makeDraft()
-  if (draft === emptyDraft) localStorage.removeItem(DRAFT_KEY)
-  else localStorage.setItem(DRAFT_KEY, draft)
+  persistCurrentDraft()
 }
 
 function saveDraftNow() {
-  saveDraft()
-  notice.value = '이 브라우저에 임시 저장했습니다.'
+  if (persistCurrentDraft()) {
+    notice.value = activeDraftId.value ? '임시 저장했습니다.' : '저장할 답변을 먼저 입력해 주세요.'
+  }
 }
 
 function startOver() {
-  reached.value = 0
-  step.value = 0
-  fill({})
-  errors.value = {}
-  notice.value = ''
-  if (props.immersive) scrollJourneyToTop()
+  if (!persistCurrentDraft()) return
+  if (!storeDraftBook({ ...draftBook.value, activeId: null })) return
+  activeDraftId.value = null
+  restoreDraft({})
+  draftListOpen.value = false
+  notice.value = '새로운 설문을 시작합니다.'
+}
+
+function toggleDraftList() {
+  if (draftListOpen.value) {
+    draftListOpen.value = false
+    return
+  }
+  persistCurrentDraft()
+  draftListOpen.value = true
+}
+
+function openSavedDraft(id) {
+  if (!persistCurrentDraft()) return
+  const book = draftBook.value
+  const saved = book.drafts.find((draft) => draft.id === id)
+  if (!saved || !storeDraftBook({ ...book, activeId: id })) return
+  activeDraftId.value = id
+  restoreDraft(saved.data)
+  draftListOpen.value = false
+  notice.value = '임시 저장한 내용을 불러왔습니다.'
+}
+
+function deleteSavedDraft(id) {
+  const book = readStoredDrafts()
+  if (!book || !book.drafts.some((draft) => draft.id === id)) return
+  if (!window.confirm('이 임시 저장 내용을 삭제할까요?')) return
+  if (!storeDraftBook(removeDraft(book, id))) return
+  if (activeDraftId.value === id) {
+    activeDraftId.value = null
+    restoreDraft({})
+  }
+  notice.value = '임시 저장 내용을 삭제했습니다.'
+}
+
+function draftTitle(data) {
+  const city = destinations.value.find((item) => item.id === data.destination)?.name
+  const wantedNames = [...new Set((data.wanted ?? []).map((place) => place.destination_name))]
+  return city || (wantedNames.length === 1 ? wantedNames[0] : '') || '여행지 미정'
+}
+
+function draftSummary(data) {
+  const dates = [data.start_date, data.end_date].filter(Boolean).join(' ~ ')
+  return (
+    [data.purpose, dates, data.people ? `${data.people}명` : ''].filter(Boolean).join(' · ') ||
+    '여행 조건 입력 중'
+  )
+}
+
+function draftStep(data) {
+  const progress = Number.isInteger(data.reached) ? data.reached + 1 : 1
+  return Math.min(last + 1, Math.max(1, progress))
+}
+
+const draftTimeFormat = new Intl.DateTimeFormat('ko-KR', {
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function draftTime(value) {
+  return Number.isFinite(value) ? draftTimeFormat.format(value) : '이전 임시 저장'
+}
+
+function goHome() {
+  saveDraft()
+  emit('close')
+}
+
+function handleEscape() {
+  if (draftListOpen.value) draftListOpen.value = false
+  else if (props.immersive) goHome()
 }
 
 async function load() {
@@ -517,6 +641,8 @@ async function load() {
   step.value = 0
   errors.value = {}
   notice.value = ''
+  draftError.value = ''
+  draftListOpen.value = false
   loadError.value = ''
   savedTrip.value = null
   if (!tripId.value) {
@@ -647,11 +773,14 @@ async function save() {
     const { data } = tripId.value
       ? await client.patch(`/trips/${tripId.value}/`, makeRequest())
       : await client.post('/trips/', makeRequest())
-    localStorage.removeItem(DRAFT_KEY)
+    if (!tripId.value && activeDraftId.value) {
+      const book = readStoredDrafts()
+      if (book && storeDraftBook(removeDraft(book, activeDraftId.value))) activeDraftId.value = null
+    }
     await router.push(nextStep(data, hasAllSchedules.value))
   } catch (error) {
     if (props.immersive && error.response?.status === 401) {
-      localStorage.setItem(DRAFT_KEY, makeDraft())
+      if (!persistCurrentDraft()) return
       await router.push({ name: 'login', query: { redirect: '/trips/new' } })
       return
     }
@@ -688,7 +817,7 @@ async function save() {
     :aria-modal="immersive ? 'true' : undefined"
     aria-labelledby="trip-survey-heading"
     tabindex="-1"
-    @keydown.esc="immersive && emit('close')"
+    @keydown.esc.stop="handleEscape"
   >
     <div v-if="immersive" class="journey-backdrop" aria-hidden="true">
       <img
@@ -702,12 +831,93 @@ async function save() {
       <div class="journey-backdrop-shade"></div>
     </div>
     <div class="top">
-      <button v-if="immersive" class="home-button" type="button" @click="emit('close')">
-        ← 홈으로
-      </button>
-      <strong v-else>✦　여행 조건 입력</strong>
-      <span v-if="journeyStarted">STEP 0{{ step + 1 }} / 0{{ stages.length }}</span>
+      <div class="survey-toolbar">
+        <button v-if="immersive" class="home-button" type="button" @click="goHome">← 홈으로</button>
+        <strong v-else>✦　여행 조건 입력</strong>
+        <div v-if="!tripId" class="draft-actions" role="group" aria-label="임시 저장 관리">
+          <button
+            class="draft-button"
+            type="button"
+            :disabled="saving || loading || walking || !journeyStarted"
+            @click="saveDraftNow"
+          >
+            임시 저장
+          </button>
+          <button
+            class="draft-button"
+            type="button"
+            :disabled="saving || loading || walking || !journeyStarted"
+            @click="startOver"
+          >
+            새로 쓰기
+          </button>
+          <button
+            class="draft-button"
+            type="button"
+            :aria-expanded="draftListOpen"
+            aria-controls="survey-draft-list"
+            :disabled="saving || loading || walking || !journeyStarted"
+            @click="toggleDraftList"
+          >
+            저장 목록 ({{ draftBook.drafts.length }})
+          </button>
+        </div>
+      </div>
+      <span v-if="journeyStarted" class="step-counter"
+        >STEP 0{{ step + 1 }} / 0{{ stages.length }}</span
+      >
     </div>
+    <p
+      v-if="draftError || notice"
+      :class="['draft-status', { 'draft-error': draftError }]"
+      :role="draftError ? 'alert' : 'status'"
+    >
+      {{ draftError || notice }}
+    </p>
+    <section
+      v-if="draftListOpen && !tripId"
+      id="survey-draft-list"
+      class="draft-list"
+      aria-label="임시 저장 목록"
+    >
+      <div class="draft-list-heading">
+        <h2>임시 저장 목록</h2>
+        <button type="button" class="draft-button" @click="draftListOpen = false">닫기</button>
+      </div>
+      <p v-if="!draftBook.drafts.length" class="draft-empty">저장한 설문이 없습니다.</p>
+      <ul v-else>
+        <li v-for="draft in draftBook.drafts" :key="draft.id">
+          <div class="draft-description">
+            <strong>{{ draftTitle(draft.data) }}</strong>
+            <small>{{ draftSummary(draft.data) }}</small>
+            <small
+              >STEP {{ draftStep(draft.data) }} / {{ stages.length }} ·
+              {{ draftTime(draft.updatedAt) }}</small
+            >
+          </div>
+          <span v-if="activeDraftId === draft.id" class="current-draft">작성 중</span>
+          <div class="draft-entry-actions">
+            <button
+              type="button"
+              class="draft-button"
+              :disabled="saving || loading || walking"
+              @click="openSavedDraft(draft.id)"
+            >
+              이어 쓰기
+            </button>
+            <button
+              type="button"
+              class="draft-button draft-delete"
+              :disabled="saving || loading || walking"
+              :aria-label="draftTitle(draft.data) + ' 임시 저장 삭제'"
+              @click="deleteSavedDraft(draft.id)"
+            >
+              삭제
+            </button>
+          </div>
+        </li>
+      </ul>
+    </section>
     <nav v-if="!immersive" aria-label="여행 설문 단계" class="steps">
       <button
         v-for="([name], index) in stages"
@@ -745,10 +955,6 @@ async function save() {
         {{ loadError }} <button type="button" @click="load">다시 시도</button>
       </p>
       <form v-else-if="journeyStarted" novalidate @submit.prevent="advance">
-        <p v-if="notice" class="notice" role="status">
-          {{ notice }} <button type="button" @click="startOver">새로 쓰기</button>
-        </p>
-
         <div data-step="0" v-show="step === 0">
           <SurveyQuestion v-model="hasDestination" :question="DECIDED" required />
           <div v-if="hasDestination" class="field">
@@ -1064,7 +1270,6 @@ async function save() {
           <button v-if="step" type="button" :disabled="saving || walking" @click="moveTo(step - 1)">
             ← 이전
           </button>
-          <button v-if="!tripId" type="button" @click="saveDraftNow">임시 저장</button>
           <button
             v-if="step >= required.length && step < last"
             class="skip-step"
@@ -1135,6 +1340,119 @@ async function save() {
 .top span {
   font: bold 14px monospace;
   letter-spacing: 0.09em;
+}
+.top {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.survey-toolbar,
+.draft-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.step-counter {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.draft-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--trip-line);
+  border-radius: 8px;
+  background: #fffef6;
+  color: #203f35;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.draft-button[aria-expanded='true'] {
+  background: #e0eee4;
+  border-color: #244c3d;
+}
+.draft-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.draft-status {
+  margin: 6px 0 2px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #244c3d;
+  background: #edf4ec;
+  font-size: 12px;
+}
+.draft-status.draft-error {
+  color: #a33c2b;
+  background: #fff4e4;
+}
+.draft-list {
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 10px 0 6px;
+  border: 1px solid var(--trip-line);
+  border-radius: 10px;
+  background: #fffef6;
+  color: #203f35;
+}
+.draft-list-heading,
+.draft-list li,
+.draft-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.draft-list-heading {
+  justify-content: space-between;
+}
+.draft-list-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.draft-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  max-height: min(285px, 38dvh);
+  overflow: auto;
+}
+.draft-list li {
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-top: 1px solid var(--trip-line);
+}
+.draft-description {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 180px;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.draft-description small {
+  font-size: 12px;
+  color: #405d54;
+}
+.draft-entry-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.current-draft {
+  color: #345d46;
+  font-size: 12px;
+  font-weight: 700;
+}
+.draft-delete {
+  color: #a33c2b;
+}
+.draft-empty {
+  margin: 12px 0 0;
+  font-size: 14px;
 }
 .steps {
   display: grid;
@@ -1233,6 +1551,33 @@ form {
 .conversation :deep(.chip input:checked + span:before) {
   content: '✓ ';
   color: #226249;
+}
+.conversation :deep(.purpose-question .chips) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 76px), 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.conversation :deep(.purpose-question .chip > span) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 66px;
+  gap: 4px;
+  padding: 7px 4px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.conversation :deep(.purpose-question .chip input:checked + span:before) {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 12px;
 }
 [data-step='0'] :deep(.chip) {
   flex: 1;
@@ -1342,6 +1687,41 @@ form {
   font: inherit;
   text-shadow: none;
   cursor: pointer;
+}
+.conversation.immersive .draft-actions .draft-button,
+.conversation.immersive .draft-list .draft-button {
+  border: 2px solid #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  color: #1d263c;
+  font-family: Galmuri11, 'Noto Sans KR', sans-serif;
+  text-shadow: none;
+  font-size: 13px;
+}
+.conversation.immersive .draft-button[aria-expanded='true'] {
+  background: #a8d8f4;
+}
+.conversation.immersive .draft-status {
+  border: 1px solid #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  color: #1d263c;
+}
+.conversation.immersive .draft-status.draft-error {
+  color: #a33c2b;
+}
+.conversation.immersive .draft-list {
+  order: 0;
+  flex: none;
+  border: 3px solid #1d263c;
+  border-radius: 0;
+  background: #fff2d8;
+  color: #1d263c;
+  text-shadow: none;
+  box-shadow: 3px 4px 0 #1d263c70;
+}
+.conversation.immersive .draft-list .draft-delete {
+  color: #a33c2b;
 }
 .conversation.immersive .steps {
   order: 2;
@@ -1546,33 +1926,57 @@ form {
   opacity: 0;
   pointer-events: none;
 }
-.conversation.immersive .box,
+.conversation.immersive form :deep(.question),
+.conversation.immersive form :deep(.field),
+.conversation.immersive .box {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 13px 16px 15px;
+  border: 1px solid #bcac8c;
+  border-radius: 14px;
+  background: #fff4dcf5;
+  box-shadow: 0 3px 0 #1d263c3b;
+}
+.conversation.immersive form .box :deep(.question),
+.conversation.immersive form .box :deep(.field) {
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .conversation.immersive .notice {
-  border: 4px solid #1d263c;
-  border-radius: 0;
+  border: 2px solid #8d7b61;
+  border-radius: 10px;
   background: #fff2d8;
-  box-shadow: 4px 5px 0 #1d263c66;
 }
 .conversation.immersive form :deep(.question legend),
 .conversation.immersive form :deep(.field > b),
 .conversation.immersive form > [data-step] > h2 {
   display: block;
   box-sizing: border-box;
-  width: fit-content;
   max-width: 100%;
   justify-self: start;
-  margin: 0 0 12px;
-  padding: 6px 12px;
-  border: 3px solid #1d263c;
-  background: #fff2d8;
-  box-shadow: 3px 3px 0 #1d263c70;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #1d263c;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.5;
   letter-spacing: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+.conversation.immersive form :deep(.question legend) {
+  float: left;
+  width: 100%;
+}
+.conversation.immersive form :deep(.question .chips),
+.conversation.immersive form :deep(.question .dates) {
+  clear: both;
 }
 .conversation.immersive form :deep(.required-mark) {
   color: #a34f0d;
@@ -1614,26 +2018,51 @@ form {
 .conversation.immersive form :deep(.chip) {
   max-width: 100%;
 }
-.conversation.immersive :deep(.chip span) {
-  padding: 12px 18px;
-  border: 3px solid #1d263c;
-  border-radius: 0;
-  background: #fff2d8;
-  box-shadow: 3px 4px 0 #1d263c70;
+.conversation.immersive :deep(.chip > span) {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 24px 9px 14px;
+  border: 2px solid #b5a68b;
+  border-radius: 11px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #b5a68b70;
   color: #1d263c;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.conversation.immersive :deep(.chip:hover > span) {
+  border-color: #68869e;
+  background: #e8f2f5;
+}
 .conversation.immersive :deep(.chip input:checked + span) {
-  border-color: #1d263c;
-  background: #a8d8f4;
+  border-color: #486d87;
+  background: #b8e0f6;
   color: #1d263c;
   font-weight: 700;
-  box-shadow: 3px 4px 0 #1d263c70;
+  box-shadow: 0 2px 0 #486d8770;
 }
 .conversation.immersive :deep(.chip input:checked + span:before) {
-  color: #1d263c;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: #254e68;
+  font-size: 12px;
+  font-weight: 700;
+  content: '✓';
+}
+.conversation.immersive :deep(.purpose-question .chip > span) {
+  min-height: 68px;
+  padding: 7px 4px;
+  line-height: 1.35;
+}
+.conversation.immersive :deep(.chip input:focus-visible + span) {
+  outline: 3px solid #507d9a;
+  outline-offset: 2px;
 }
 .conversation.immersive :is(input:not([type='radio'], [type='checkbox']), select, button) {
   border: 3px solid #1d263c;
@@ -1650,6 +2079,24 @@ form {
 .conversation.immersive form :deep(input::placeholder) {
   color: #586678;
   opacity: 1;
+}
+.conversation.immersive form :deep(:is(input:not([type='radio'], [type='checkbox']), select)) {
+  box-sizing: border-box;
+  border: 2px solid #b5a68b;
+  border-radius: 8px;
+  box-shadow: none;
+  background: #fffaf0;
+}
+.conversation.immersive form :deep(.picker-regions button) {
+  border: 2px solid #b5a68b;
+  border-radius: 11px;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #b5a68b70;
+  color: #1d263c;
+}
+.conversation.immersive form :deep(.picker-regions button[aria-pressed='true']) {
+  border-color: #486d87;
+  background: #b8e0f6;
 }
 .conversation.immersive button {
   background: #fff2d8;
@@ -1733,15 +2180,22 @@ form {
   .conversation.immersive form :deep(.field > b),
   .conversation.immersive form > [data-step] > h2 {
     margin-bottom: 10px;
-    padding: 6px 10px;
     font-size: 16px;
+  }
+  .conversation.immersive form :deep(.question),
+  .conversation.immersive form :deep(.field),
+  .conversation.immersive .box {
+    padding: 11px 10px 13px;
   }
   .conversation.immersive form :deep(.box h2),
   .conversation.immersive form :deep(.box summary) {
     font-size: 16px;
   }
-  .conversation.immersive :deep(.chip span) {
-    padding: 10px 13px;
+  .conversation.immersive :deep(.chip > span) {
+    padding: 8px 22px 8px 12px;
+  }
+  .conversation.immersive :deep(.purpose-question .chip > span) {
+    padding: 7px 4px;
   }
   .conversation.immersive .actions {
     gap: 8px;
@@ -1763,6 +2217,15 @@ form {
   }
   .conversation.immersive .home-button {
     padding: 7px 9px;
+  }
+  .survey-toolbar,
+  .draft-actions {
+    gap: 6px;
+  }
+  .conversation.immersive .draft-actions .draft-button {
+    padding: 6px 8px;
+    min-height: 36px;
+    font-size: 12px;
   }
   .conversation.immersive .steps {
     gap: 4px;
