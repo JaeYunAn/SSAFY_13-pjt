@@ -166,6 +166,30 @@ class AttractionApiTests(TestCase):
         self.assertEqual(self.names(q='오사카', category='자연'), [])
         self.assertEqual(self.names(country='jp', category='문화'), ['오사카성'])
 
+    def test_domestic_and_overseas_filters_work_with_existing_filters(self):
+        paris = make_destination('파리', 'FR')
+        make_attraction(paris, '에펠탑')
+        self.assertEqual(self.names(region='domestic'), ['해운대해수욕장', '범어사'])
+        self.assertEqual(self.names(region='overseas'), ['오사카성', '에펠탑'])
+        self.assertEqual(self.names(region='overseas', q='오사카'), ['오사카성'])
+        self.assertEqual(self.names(region='domestic', destination=self.osaka.id), [])
+        self.assertEqual(self.names(region='overseas', country='KR'), [])
+        self.assertEqual(len(self.names(region='')), 4)
+        self.assertEqual(self.client.get(self.url, {'region': 'wrong'}).status_code, 400)
+
+    def test_region_is_filtered_before_pagination(self):
+        for number in range(25):
+            make_attraction(self.busan, f'국내 관광지 {number}')
+        for number in range(22):
+            make_attraction(self.osaka, f'해외 관광지 {number}')
+        first = self.client.get(self.url, {'region': 'overseas'}).data
+        second = self.client.get(self.url, {'region': 'overseas', 'page': 2}).data
+        self.assertEqual(first['count'], 23)
+        self.assertEqual(len(first['results']), 20)
+        self.assertEqual(len(second['results']), 3)
+        self.assertTrue(all(row['destination'] == self.osaka.id
+                            for row in first['results'] + second['results']))
+
     def test_wrong_destination(self):
         for value in ('부산', '-1', '9' * 30):
             response = self.client.get(self.url, {'destination': value})
@@ -246,3 +270,18 @@ class AttractionApiTests(TestCase):
         self.assertTrue(AttractionLike.objects.filter(user=other, attraction=self.beach).exists())
         self.assertEqual(self.client.post(f'{self.url}9999/likes/').status_code, 404)
         self.assertEqual(self.client.delete(f'{self.url}9999/likes/').status_code, 404)
+
+    def test_my_likes_can_be_filtered_by_region(self):
+        users = get_user_model().objects
+        me = users.create_user(username='me')
+        other = users.create_user(username='other')
+        AttractionLike.objects.create(user=me, attraction=self.beach)
+        AttractionLike.objects.create(user=me, attraction=self.castle)
+        AttractionLike.objects.create(user=other, attraction=self.temple)
+        self.client.force_authenticate(me)
+        url = '/api/v1/accounts/me/likes/'
+        for region, place in [('domestic', self.beach), ('overseas', self.castle)]:
+            response = self.client.get(url, {'region': region})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual([row['id'] for row in response.data['results']], [place.id])
+        self.assertEqual(self.client.get(url).data['count'], 2)
