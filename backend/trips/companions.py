@@ -4,6 +4,7 @@
 - 넣기·상관없음: 근교(100km 안) 당일치기로 가기 좋은 도시를 보여 준다.
 - 숙소 옮기기: 같은 나라에서 여행 길이에 맞는 거리(3박까지 500km, 6박까지 1,000km,
   7박부터 제한 없음) 안의 도시를 보여 주고, 박 수를 나누는 안과 그 점수를 만든다.
+  유럽과 홍콩·마카오는 다른 나라 도시도 같은 거리 안에서 고르고, 7박부터는 1,500km까지다.
 함께 다닐 도시도 추천에서 빠지지 않은(여행경보·예산) 곳이어야 하고, 관광지가 있어야 한다.
 비행기(섬은 배도)로 가야 하는 도시는 4박부터 권하고, 그 도시에는 2박 이상 묵게 나눈다.
 """
@@ -46,7 +47,7 @@ def by_air(destination, name, km):
 
 
 def companions_for(trip, destination, ranked, sights):
-    """함께 다니기 좋은 도시. [{destination, name, distance_km, score, sights, flight}]
+    """함께 다니기 좋은 도시. [{destination, name, country_code, distance_km, score, sights, flight}]
 
     ranked는 rank_destinations(trip, limit=None)의 결과, sights는 count_sights()의 결과다.
     """
@@ -60,16 +61,18 @@ def companions_for(trip, destination, ranked, sights):
     nights = trip.days - 1
     move = choice == MOVE
     km = stay_km(nights) if move else NEARBY_KM
+    abroad_km = stay_km(nights, abroad=True) if move else NEARBY_KM
     can_fly = move and nights >= FLIGHT_NIGHTS
     found = [
         (scores[other.pk], far, other)
-        for far, other in nearby_destinations(destination, km)
+        for far, other in nearby_destinations(destination, km, abroad_km)
         if other.pk in scores and (can_fly or not by_air(destination, other.name, far))
     ]
     found.sort(key=lambda row: (-round(row[0]['total'], 6), row[1], row[2].pk))
     return [
         {
-            'destination': other.pk, 'name': other.name, 'distance_km': round(far),
+            'destination': other.pk, 'name': other.name, 'country_code': other.country_code,
+            'distance_km': round(far),
             'score': round_score(result['total']), 'sights': sights[other.pk],
             'flight': by_air(destination, other.name, far),
         }

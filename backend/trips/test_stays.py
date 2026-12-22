@@ -83,8 +83,10 @@ class StayApiTests(StayTestCase):
     def test_destination_lists_same_country_cities(self):
         response = self.client.get(f'/api/v1/destinations/{self.busan.pk}/')
         self.assertEqual(response.data['country_cities'], [
-            {'id': self.gyeongju.pk, 'name': '경주', 'distance_km': 76, 'sights': 1},
-            {'id': self.seoul.pk, 'name': '서울', 'distance_km': 325, 'sights': 1},
+            {'id': self.gyeongju.pk, 'name': '경주', 'country_code': 'KR', 'distance_km': 76,
+             'sights': 1},
+            {'id': self.seoul.pk, 'name': '서울', 'country_code': 'KR', 'distance_km': 325,
+             'sights': 1},
         ])
         self.assertEqual([city['name'] for city in response.data['nearby']], ['경주'])
 

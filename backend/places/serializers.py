@@ -6,7 +6,7 @@ from rest_framework import serializers
 from community.models import Post
 
 from .models import Attraction, Destination
-from .nearby import NEARBY_KM, nearby_destinations
+from .nearby import NEARBY_KM, nearby_destinations, stay_km
 
 
 class DestinationListSerializer(serializers.ModelSerializer):
@@ -28,23 +28,32 @@ class DestinationDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_nearby(self, destination):
-        """근교 여행지(같은 나라, 100km 안). sights는 맛집을 뺀 관광지 수"""
+        """근교 여행지(같은 나라나 묶인 지역, 100km 안). sights는 맛집을 뺀 관광지 수"""
         return self._cities(destination, NEARBY_KM)
 
     def get_country_cities(self, destination):
-        """같은 나라의 다른 여행지 전부(숙소를 옮겨 묵을 도시를 고를 때 쓴다). 가까운 순"""
-        return self._cities(destination, math.inf)
+        """같은 나라(묶인 지역이면 그 지역)의 다른 여행지(숙소를 옮겨 묵을 도시를 고를 때 쓴다). 가까운 순.
 
-    def _cities(self, destination, km):
-        found = nearby_destinations(destination, km)
+        ?nights=가 있으면 다른 나라 도시는 그 박 수의 거리 한도 안만 보여 준다.
+        """
+        nights = self._nights()
+        return self._cities(destination, math.inf, stay_km(nights, abroad=True) if nights else None)
+
+    def _nights(self):
+        request = self.context.get('request')
+        value = request.query_params.get('nights', '') if request else ''
+        return int(value) if value.isdigit() and int(value) > 0 else None
+
+    def _cities(self, destination, km, abroad_km=None):
+        found = nearby_destinations(destination, km, abroad_km)
         sights = dict(
             Attraction.objects.filter(destination__in=[other for _, other in found])
             .exclude(category='맛집').order_by().values_list('destination_id')
             .annotate(Count('id'))
         )
         return [
-            {'id': other.pk, 'name': other.name, 'distance_km': round(far),
-             'sights': sights.get(other.pk, 0)}
+            {'id': other.pk, 'name': other.name, 'country_code': other.country_code,
+             'distance_km': round(far), 'sights': sights.get(other.pk, 0)}
             for far, other in found
         ]
 

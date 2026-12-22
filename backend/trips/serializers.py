@@ -6,7 +6,8 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from places.models import Attraction, Destination, Lodging
-from places.nearby import schedule_destination_ids
+from places.collectors.common import distance_km
+from places.nearby import region_codes, schedule_destination_ids, stay_km
 
 from .lodging_scoring import room_count, total_price
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, Trip, TripStay
@@ -519,13 +520,29 @@ class StayPlanSerializer(serializers.Serializer):
         for stay in value:
             city = stay['destination']
             if city.country_code != main.country_code:
-                raise serializers.ValidationError(f'{main.name}와(과) 같은 나라의 여행지만 고를 수 있습니다.')
+                self._check_abroad(main, city, nights)
             lodging = stay.get('lodging')
             if lodging and lodging.destination_id != city.pk:
                 raise serializers.ValidationError(f'{city.name}에 있는 숙소를 골라 주세요.')
         if all(stay['destination'] != main for stay in value):
             raise serializers.ValidationError(f'대표 여행지인 {main.name}을(를) 한 구간에 넣어 주세요.')
         return value
+
+    @staticmethod
+    def _check_abroad(main, city, nights):
+        """다른 나라 도시는 묶인 지역(유럽, 홍콩·마카오)이고, 여행 길이에 맞는 거리 안이어야 한다."""
+        if city.country_code not in region_codes(main.country_code):
+            raise serializers.ValidationError(
+                f'{main.name}와(과) 같은 나라의 여행지만 고를 수 있습니다. '
+                '유럽 나라끼리, 홍콩과 마카오는 함께 고를 수 있습니다.'
+            )
+        limit = stay_km(nights, abroad=True)
+        far = distance_km(main.latitude, main.longitude, city.latitude, city.longitude)
+        if far > limit:
+            raise serializers.ValidationError(
+                f'{city.name}은(는) {main.name}에서 {round(far):,}km 떨어져 있어 {nights}박 여행에는 '
+                f'너무 멉니다. 다른 나라 도시는 {limit:,}km 안에서 골라 주세요.'
+            )
 
 
 class StayLodgingSerializer(serializers.ModelSerializer):

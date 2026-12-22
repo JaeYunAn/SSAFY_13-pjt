@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   citiesOf,
+  cityLabel,
   cityNames,
+  countryOf,
   dayStays,
   isMove,
   nightsOf,
@@ -72,4 +74,14 @@ test('관광지는 묵는 도시에서만 찾는다', () => {
     { id: 2, name: '부산' },
     { id: 5, name: '경주' },
   ])
+})
+
+test('다른 나라 도시에는 나라 이름을 붙인다', () => {
+  assert.equal(cityLabel({ name: '리옹', country_code: 'FR' }, 'FR'), '리옹')
+  assert.equal(cityLabel({ name: '런던', country_code: 'GB' }, 'FR'), '런던(영국)')
+  assert.equal(cityLabel({ name: '마카오', country_code: 'MO' }, 'HK'), '마카오')
+  // 예전에 저장한 추천에는 나라 코드가 없다.
+  assert.equal(cityLabel({ name: '경주' }, 'KR'), '경주')
+  assert.equal(countryOf({ name: '로마', country_code: 'IT' }, 'FR'), '이탈리아')
+  assert.equal(countryOf({ name: '홍콩', country_code: 'HK' }, 'MO'), '')
 })

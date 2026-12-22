@@ -7,7 +7,7 @@ import BerryCat from '@/components/home/BerryCat.vue'
 import { stayEstimate } from './stayEstimate.js'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
-import { nightsOf, staysOf } from './stays'
+import { cityLabel, nightsOf, staysOf } from './stays'
 import { ANY, CARDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
@@ -62,7 +62,7 @@ const cityOptions = computed(() => [
   { id: trip.value.destination, label: `${trip.value.destination_name} (대표 여행지)` },
   ...cities.value.map((city) => ({
     id: city.id,
-    label: `${city.name} · ${city.distance_km}km · 관광지 ${city.sights}곳`,
+    label: `${cityLabel(city, trip.value.country_code)} · ${city.distance_km}km · 관광지 ${city.sights}곳`,
   })),
 ])
 
@@ -221,7 +221,10 @@ async function openEditor() {
   editing.value = true
   if (!cities.value.length) {
     try {
-      const { data } = await client.get(`/destinations/${trip.value.destination}/`)
+      // 박 수를 보내면 다른 나라 도시(유럽, 홍콩·마카오)는 여행 길이에 맞는 거리 안만 온다.
+      const { data } = await client.get(`/destinations/${trip.value.destination}/`, {
+        params: { nights: nights.value },
+      })
       cities.value = data.country_cities ?? []
     } catch {
       planError.value =
@@ -350,8 +353,9 @@ watch(
       <form v-else @submit.prevent="savePlan()">
         <p class="sub">
           여행 기간 {{ nights }}박을 나눠 주세요. 같은 도시에서 숙소만 바꿀 수도 있습니다. 같은
-          나라의 도시만 고를 수 있고, 대표 여행지({{ trip.destination_name }})는 한 구간에 넣어야
-          합니다. 숙소를 옮기는 날은 아침에 숙소를 옮기고 그 도시를 다닙니다.
+          나라의 도시를 고를 수 있고, 유럽 나라끼리와 홍콩·마카오는 다른 나라 도시도 고를 수
+          있습니다(여행이 길수록 먼 도시까지). 대표 여행지({{ trip.destination_name }})는 한 구간에
+          넣어야 합니다. 숙소를 옮기는 날은 아침에 숙소를 옮기고 그 도시를 다닙니다.
         </p>
         <ol class="stay-draft">
           <li v-for="(row, index) in draft" :key="row.key">
@@ -655,5 +659,18 @@ watch(
 }
 .stay-draft input {
   width: 4.5rem;
+}
+/* 도시 이름이 길면(런던(영국) · 344km · …) 좁은 화면에서 박 수 칸을 다음 줄로 내린다. */
+.stay-draft li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.stay-draft select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 </style>
