@@ -259,3 +259,40 @@ class LodgingRecommendation(models.Model):
 
     def __str__(self):
         return f'{self.trip} {self.rank}위 {self.lodging}'
+
+
+class CourseLike(models.Model):
+    """공개 코스 추천 (API 56·57). 한 회원이 한 코스에 한 번 누르고, 다시 누르면 취소한다."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name='회원',
+                             on_delete=models.CASCADE, related_name='course_likes')
+    trip = models.ForeignKey(Trip, verbose_name='코스', on_delete=models.CASCADE,
+                             related_name='course_likes')
+    created_at = models.DateTimeField('추천한 때', auto_now_add=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = '코스 추천'
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'trip'], name='unique_course_like'),
+        ]
+
+    def __str__(self):
+        return f'{self.trip} 추천'
+
+
+class CourseComment(models.Model):
+    """공개 코스 댓글 (API 58~60). 작성자만 고치거나 지운다."""
+
+    trip = models.ForeignKey(Trip, verbose_name='코스', on_delete=models.CASCADE,
+                             related_name='course_comments')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name='작성자',
+                             on_delete=models.CASCADE, related_name='course_comments')
+    content = models.TextField('내용')
+    created_at = models.DateTimeField('작성일', auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        verbose_name = verbose_name_plural = '코스 댓글'
+
+    def __str__(self):
+        return self.content[:40]
