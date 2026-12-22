@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { exampleTripName, tripNameProblem } from './tripName.js'
+import { exampleTripName, renamedNotice, tripNameProblem } from './tripName.js'
 
 test('예시 이름은 인원, 도시, 계절로 만든다', () => {
   assert.equal(
@@ -28,4 +28,8 @@ test('이름은 앞뒤 공백을 빼고 1~100자', () => {
   assert.equal(tripNameProblem('가'.repeat(101)), '여행 이름은 100자까지 쓸 수 있습니다.')
   assert.equal(tripNameProblem(` ${'가'.repeat(100)} `), '')
   assert.equal(tripNameProblem('친구 셋이 떠나는 부산 먹방'), '')
+})
+
+test('이름을 바꾸면 새 이름을 넣어 알린다', () => {
+  assert.equal(renamedNotice('엄마랑 두바이'), '여행 이름을 "엄마랑 두바이"(으)로 바꿨습니다.')
 })

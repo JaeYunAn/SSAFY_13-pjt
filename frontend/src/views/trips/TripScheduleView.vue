@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
@@ -10,8 +10,10 @@ import PackingQuest from './PackingQuest.vue'
 import ScheduleDayList from './ScheduleDayList.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
+import TripNameEditor from './TripNameEditor.vue'
 import { needsLodging } from './steps'
 import { citiesOf, staysOf, stayText } from './stays'
+import { renamedNotice } from './tripName'
 import './trips.css'
 
 const route = useRoute()
@@ -30,6 +32,22 @@ const planner = ref(null)
 function reveal(panel) {
   panel?.focus({ preventScroll: true })
   panel?.scrollIntoView({ block: 'start' })
+}
+// 제목에서 여행 이름 바꾸기. 끝나면 이름 바꾸기 단추로 돌아온다.
+const renaming = ref(false)
+const renameButton = ref(null)
+function startRename() {
+  renaming.value = true
+  notice.value = ''
+}
+async function stopRename(title = '') {
+  renaming.value = false
+  if (title && trip.value) {
+    trip.value.title = title
+    notice.value = renamedNotice(title)
+  }
+  await nextTick()
+  renameButton.value?.focus()
 }
 // 일정 추가와 날짜별 일정은 여행 준비물처럼 화면 위에 뜨는 창으로 연다. 한 번에 하나만 연다.
 const wardrobe = useWardrobe()
@@ -172,6 +190,7 @@ watch(
     const config = { signal: controller.signal }
     closeSheets()
     loading.value = true
+    renaming.value = false
     trip.value = null
     schedules.value = []
     selectedDate.value = ''
@@ -518,7 +537,22 @@ async function remove(item) {
       <header class="journey">
         <div>
           <span class="eyebrow">✦　YOUR ITINERARY</span>
-          <h1>{{ trip.title || trip.destination_name || '여행 일정' }}</h1>
+          <template v-if="renaming">
+            <h1 class="sr-only">{{ trip.title }}</h1>
+            <TripNameEditor :trip="trip" large @saved="stopRename($event)" @cancel="stopRename()" />
+          </template>
+          <div v-else class="trip-title">
+            <h1>{{ trip.title || trip.destination_name || '여행 일정' }}</h1>
+            <button
+              ref="renameButton"
+              type="button"
+              class="rename-open"
+              :aria-label="`${trip.title} 이름 바꾸기`"
+              @click="startRename"
+            >
+              ✎ 이름 바꾸기
+            </button>
+          </div>
           <p>
             {{ trip.start_date }} – {{ trip.end_date }}　·　{{ trip.people }}명　
             <RouterLink :to="editRoute">조건 수정</RouterLink>
@@ -1018,6 +1052,22 @@ async function remove(item) {
 }
 .journey {
   margin: 26px 0;
+}
+/* 이름 바꾸기 입력칸이 넓게 펴지도록 제목 쪽이 남는 폭을 쓴다. */
+.journey > div:first-child {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.trip-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.itinerary .trip-title .rename-open {
+  padding: 4px 12px;
+  border: 1px solid #c9d8cd;
+  font-size: 14px;
 }
 .eyebrow {
   font: 700 13px var(--site-font);
