@@ -7,6 +7,8 @@ const SAME_PLACE_KM = 1 // 이름으로 찾은 곳이 이보다 멀면 다른 �
 const NEARBY_RADIUS = 800 // 근처 식당을 찾는 반경(m)
 export const GOOD_RATING = 4.0
 export const ENOUGH_REVIEWS = 50
+// 리뷰는 구글이 정한 순서(관련성 순) 그대로 앞에서부터 이만큼만 보여 준다.
+export const REVIEW_LIMIT = 3
 const DETAIL_FIELDS = [
   'displayName',
   'location',
@@ -47,6 +49,57 @@ const WEEK = 7 * 24 * 60
 
 function point(location) {
   return { lat: location.lat(), lng: location.lng() }
+}
+
+// 구글이 준 주소 가운데 http(s) 주소만 링크로 쓴다.
+export function httpUrl(value) {
+  try {
+    const url = new URL(value)
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password)
+      return url.href
+  } catch {
+    // 확인할 수 없는 주소는 링크로 표시하지 않는다.
+  }
+  return ''
+}
+
+// 리뷰 하나를 화면에 쓸 값으로 바꾼다. Google Maps 정책에 따라 작성자(사진, 이름, 프로필),
+// Google Maps의 리뷰 원본 링크와 신고 링크, 번역된 리뷰의 원문을 함께 넘긴다.
+function reviewSummary(review) {
+  const original = review.originalText ?? ''
+  const translated = Boolean(
+    original &&
+    review.originalTextLanguageCode &&
+    review.textLanguageCode &&
+    review.originalTextLanguageCode !== review.textLanguageCode,
+  )
+  return {
+    author: review.authorAttribution?.displayName ?? '',
+    authorUri: httpUrl(review.authorAttribution?.uri),
+    // 사진 주소가 //로 시작하기도 해서 https로 맞춘다.
+    photo: httpUrl(String(review.authorAttribution?.photoURI ?? '').replace(/^\/\//, 'https://')),
+    rating: review.rating ?? null,
+    when: review.relativePublishTimeDescription ?? '',
+    text: (review.text ?? '').trim(),
+    translated,
+    original: translated ? original : '',
+    originalLanguage: translated ? review.originalTextLanguageCode : '',
+    uri: httpUrl(review.googleMapsURI),
+    reportUri: httpUrl(review.flagContentURI),
+  }
+}
+
+// 일정 지도에서 누른 구글 장소를 화면에 쓸 값만 꺼낸다. 저장하지 않는다.
+export function placeSummary(found, item) {
+  return {
+    name: found.displayName,
+    rating: found.rating,
+    count: found.userRatingCount,
+    uri: httpUrl(found.googleMapsURI),
+    hours: found.regularOpeningHours?.weekdayDescriptions ?? [],
+    open: openDuring(found.regularOpeningHours, item.date, item.start_time, item.end_time),
+    reviews: (found.reviews ?? []).slice(0, REVIEW_LIMIT).map(reviewSummary),
+  }
 }
 
 // 일정의 관광지를 구글 장소로 찾는다. 이름 검색은 번호만 받아 비용이 들지 않게 한다.
@@ -188,11 +241,11 @@ export async function googleRouteOptions(maps, start, goal, options, people) {
     const flight = option.mode === 'transit' && option.detail === FLIGHT
     if (!route) {
       if (option.mode !== 'transit' || flight) return option
-      return { ...option, minutes: null, source: 'Google', note: '대중교통 경로가 없습니다.' }
+      return { ...option, minutes: null, source: 'Google Maps', note: '대중교통 경로가 없습니다.' }
     }
     const minutes = ceilMinutes(route.durationMillis)
     if (flight && minutes >= option.minutes) return option
-    const changed = { ...option, minutes, source: 'Google' }
+    const changed = { ...option, minutes, source: 'Google Maps' }
     if (option.mode === 'transit') {
       const fare = fareText(route)
       changed.detail = lineNames(route)

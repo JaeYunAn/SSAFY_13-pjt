@@ -178,3 +178,16 @@ body {
       color 0.18s;
   }
 }
+/* Google Maps 출처 표시 규칙: "Google Maps"를 번역하거나 줄을 나누지 않고, 12~16px, 보통 굵기, 회색 */
+.google-maps {
+  white-space: nowrap;
+}
+.google-attribution {
+  margin: 6px 0 0;
+  color: #5e5e5e;
+  font-family: Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  white-space: nowrap;
+}

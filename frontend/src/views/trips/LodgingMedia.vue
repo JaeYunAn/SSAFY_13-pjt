@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { hasMapKey, loadMaps } from '@/views/places/placeMapSdk'
-import { findLodgingDetails } from './googleInfo'
+import { findLodgingDetails, httpUrl } from './googleInfo'
 import { findWikimediaLodgingPhoto } from './wikimediaLodging'
 import GoogleLodgingPhoto from './GoogleLodgingPhoto.vue'
 
@@ -24,17 +24,6 @@ let observer
 let wikiController
 let active = false
 let visible = false
-
-function httpUrl(value) {
-  try {
-    const url = new URL(value)
-    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password)
-      return url.href
-  } catch {
-    // 확인할 수 없는 주소는 링크로 표시하지 않는다.
-  }
-  return ''
-}
 
 const looking = computed(() => ['waiting', 'loading'].includes(status.value))
 const basePhoto = computed(() => ({
@@ -330,14 +319,6 @@ onBeforeUnmount(() => {
   display: block;
   margin-top: 8px;
   font-size: 12px;
-}
-.google-attribution {
-  margin: 6px 0 0;
-  color: #5e5e5e;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: normal;
-  white-space: nowrap;
 }
 .provider-credit {
   font-size: 12px;

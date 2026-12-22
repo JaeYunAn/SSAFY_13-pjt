@@ -4,11 +4,12 @@ import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import { hasMapKey, loadMaps, onMapAuthFailure } from '@/views/places/placeMapSdk'
 import {
+  ENOUGH_REVIEWS,
   GOOD_RATING,
   findPlace,
   googleRouteOptions,
   nearbyRestaurants,
-  openDuring,
+  placeSummary,
 } from './googleInfo'
 import { MODE_NAMES, chooseMode, formatFare, formatMinutes } from './routeChoice'
 import { dayStays, isMove, staysOf } from './stays'
@@ -313,26 +314,6 @@ async function selectSegment(segment) {
   }
 }
 
-// 구글 장소를 화면에 쓸 값만 꺼낸다. 저장하지 않는다.
-function placeSummary(found, item) {
-  return {
-    name: found.displayName,
-    rating: found.rating,
-    count: found.userRatingCount,
-    uri: found.googleMapsURI,
-    hours: found.regularOpeningHours?.weekdayDescriptions ?? [],
-    open: openDuring(found.regularOpeningHours, item.date, item.start_time, item.end_time),
-    reviews: (found.reviews ?? []).slice(0, 3).map((review) => ({
-      author: review.authorAttribution?.displayName ?? '',
-      authorUri: review.authorAttribution?.uri ?? '',
-      photo: review.authorAttribution?.photoURI ?? '',
-      rating: review.rating,
-      when: review.relativePublishTimeDescription ?? '',
-      text: review.text ?? '',
-    })),
-  }
-}
-
 async function selectStop(stop) {
   selected.value = { type: 'stop', key: stop.key }
   if (provider !== 'google' || stop.kind === 'lodging' || !maps) return
@@ -491,7 +472,13 @@ onBeforeUnmount(() => {
                 :class="{ best: option.mode === route.choice.mode }"
               >
                 <b>{{ modeName(option.mode) }}</b> {{ formatMinutes(option.minutes) }} ·
-                {{ formatFare(option) }} <span class="sub">({{ option.source }})</span>
+                {{ formatFare(option) }}
+                <span class="sub"
+                  >(<span v-if="option.source === 'Google Maps'" class="google-maps" translate="no"
+                    >Google Maps</span
+                  ><template v-else>{{ option.source }}</template
+                  >)</span
+                >
                 <div v-if="option.detail" class="sub">{{ option.detail }}</div>
                 <div v-if="option.note" class="sub">{{ option.note }}</div>
               </li>
@@ -545,7 +532,7 @@ onBeforeUnmount(() => {
                   <span v-if="place.count" class="sub">(리뷰 {{ place.count }}개)</span>
                 </p>
                 <p v-if="place.rating && place.rating < GOOD_RATING" role="status">
-                  평점이 {{ GOOD_RATING }}보다 낮습니다. 다른 곳도 살펴보세요.
+                  평점이 {{ GOOD_RATING.toFixed(1) }}보다 낮습니다. 다른 곳도 살펴보세요.
                 </p>
                 <p v-if="place.open === false" role="alert">
                   일정 시간에 문을 닫는 때가 있습니다. 시간을 옮겨 주세요.
@@ -557,28 +544,72 @@ onBeforeUnmount(() => {
                     <li v-for="line in place.hours" :key="line">{{ line }}</li>
                   </ul>
                 </details>
-                <ul v-if="place.reviews.length" class="map-reviews">
-                  <li v-for="(review, index) in place.reviews" :key="index">
-                    <img v-if="review.photo" :src="review.photo" alt="" width="24" height="24" />
-                    <a
-                      v-if="review.authorUri"
-                      :href="review.authorUri"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{{ review.author }}</a
-                    >
-                    <span v-else>{{ review.author }}</span>
-                    · ★ {{ review.rating }} · {{ review.when }}
-                    <p>{{ review.text }}</p>
-                  </li>
-                </ul>
-                <p v-else class="sub">리뷰 글은 Google 지도에서 볼 수 있습니다.</p>
-                <p class="sub">
-                  정보: Google 지도 ·
-                  <a :href="place.uri" target="_blank" rel="noopener noreferrer">
-                    Google 지도에서 보기
-                  </a>
+                <template v-if="place.reviews.length">
+                  <!-- Google Maps 정책: 리뷰를 어떤 순서로 골랐는지 알린다. -->
+                  <p class="sub">
+                    리뷰는 Google Maps가 정한 관련성 순서 그대로 앞의
+                    {{ place.reviews.length }}개를 보여 줍니다. 따로 거르거나 다시 정렬하지
+                    않습니다.
+                  </p>
+                  <ul class="map-reviews">
+                    <li v-for="(review, index) in place.reviews" :key="index">
+                      <img
+                        v-if="review.photo"
+                        :src="review.photo"
+                        alt=""
+                        width="24"
+                        height="24"
+                        referrerpolicy="no-referrer"
+                      />
+                      <a
+                        v-if="review.authorUri"
+                        :href="review.authorUri"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ review.author }}</a
+                      >
+                      <span v-else>{{ review.author }}</span>
+                      <template v-if="review.rating !== null"> · ★ {{ review.rating }}</template>
+                      <template v-if="review.when"> · {{ review.when }}</template>
+                      <span v-if="review.translated" class="sub"> · 번역된 리뷰</span>
+                      <p v-if="review.text" class="review-text">{{ review.text }}</p>
+                      <p v-else class="sub">글 없이 별점만 남긴 리뷰입니다.</p>
+                      <details v-if="review.translated" class="review-original">
+                        <summary>원문 보기</summary>
+                        <p :lang="review.originalLanguage">{{ review.original }}</p>
+                      </details>
+                      <p v-if="review.uri || review.reportUri" class="review-links sub">
+                        <a
+                          v-if="review.uri"
+                          :href="review.uri"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          ><span class="google-maps" translate="no">Google Maps</span>에서 이 리뷰
+                          보기</a
+                        >
+                        <a
+                          v-if="review.reportUri"
+                          :href="review.reportUri"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >리뷰 신고</a
+                        >
+                      </p>
+                    </li>
+                  </ul>
+                </template>
+                <p v-else-if="place.count" class="sub">
+                  리뷰 글은 <span class="google-maps" translate="no">Google Maps</span>에서 볼 수
+                  있습니다.
                 </p>
+                <p v-else class="sub">아직 리뷰가 없습니다.</p>
+                <p v-if="place.uri" class="sub">
+                  <a :href="place.uri" target="_blank" rel="noopener noreferrer"
+                    ><span class="google-maps" translate="no">Google Maps</span>에서 장소 보기</a
+                  >
+                </p>
+                <!-- Google Maps 정책: 지도 밖에 보여 주는 구글 정보에는 번역하지 않은 출처를 단다. -->
+                <p class="google-attribution" translate="no">Google Maps</p>
               </template>
             </template>
           </template>
@@ -664,7 +695,11 @@ onBeforeUnmount(() => {
                         · ★ {{ row.rating }} (리뷰 {{ row.count }}개)
                       </li>
                     </ul>
-                    <p class="sub">정보: Google 지도 · 평점 4.0 이상, 리뷰 50개 이상</p>
+                    <p class="sub">
+                      식사 시간에 영업하고 평점 {{ GOOD_RATING.toFixed(1) }} 이상, 리뷰
+                      {{ ENOUGH_REVIEWS }}개 이상인 곳을 평점 높은 순으로 보여 줍니다.
+                    </p>
+                    <p class="google-attribution" translate="no">Google Maps</p>
                   </template>
                 </template>
               </template>
@@ -768,11 +803,23 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   vertical-align: middle;
 }
-.map-reviews p {
+.map-reviews .review-text {
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.map-reviews p {
+  margin: 0.25rem 0 0;
+}
+.review-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+.review-original summary {
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 .map-stops > li {
   margin: 0.35rem 0;
