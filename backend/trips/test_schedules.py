@@ -223,6 +223,11 @@ class AiScheduleTests(ScheduleTestCase):
     def prompt(self):
         return self.ask.call_args.args[0]
 
+    def offered(self):
+        """AI에 보낸 장소 목록의 번호"""
+        text = self.prompt().split('[장소 목록]\n')[1]
+        return {row['번호'] for row in json.JSONDecoder().raw_decode(text)[0]}
+
     def test_times_follow_the_ai_order(self):
         museum, food, park = self.place('미술관'), self.place('국밥집', '맛집'), self.place('공원')
         rows = self.made((SUNDAY, [
@@ -353,6 +358,27 @@ class AiScheduleTests(ScheduleTestCase):
             response = self.make((SUNDAY, []), must_visit=wrong)
             self.assertEqual(response.status_code, 400, wrong)
             self.assertIn('must_visit', response.data)
+
+    def test_deleted_and_fixed_places_are_not_planned_again(self):
+        museum, park, tower = self.place('미술관'), self.place('공원'), self.place('전망대')
+        self.my_trip.wanted_attractions.add(park)
+        self.schedule('미술관', attraction=museum, is_fixed=True)
+        dropped = self.schedule('공원', attraction=park, start=11, end=12)
+        url = f'{TRIPS}{self.my_trip.pk}/schedules/{dropped.pk}/'
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(set(self.my_trip.excluded_attractions.all()), {park})
+
+        self.made((SUNDAY, [{'attraction': tower.pk}]))
+        self.assertIn(tower.pk, self.offered())
+        self.assertNotIn(museum.pk, self.offered())  # 고정한 일정에 이미 있다.
+        self.assertNotIn(park.pk, self.offered())  # 지운 곳은 가고 싶은 곳이어도 넣지 않는다.
+        must = self.prompt().split('[꼭 갈 곳]\n')[1].split('[장소 목록]')[0]
+        self.assertEqual(json.loads(must), [])
+
+        # 꼭 갈 곳으로 다시 고르면 넣고, 뺀 목록에서도 꺼낸다.
+        self.made((SUNDAY, [{'attraction': park.pk}]), must_visit=[park.pk])
+        self.assertIn(park.pk, self.offered())
+        self.assertFalse(self.my_trip.excluded_attractions.exists())
 
     def test_prompt_has_no_private_data(self):
         self.my_trip.preferences = {

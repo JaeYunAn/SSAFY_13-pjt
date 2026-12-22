@@ -258,10 +258,12 @@ const finish = () => {
             </ul>
             <p v-if="applied !== null" role="status">
               {{ applied }}곳을 가고 싶은 관광지에 넣었습니다.
-              <RouterLink :to="{ name: 'trip-schedule', params: { id: trip.id } }">
+              <RouterLink
+                :to="{ name: 'trip-schedule', params: { id: trip.id }, query: { changed: '1' } }"
+              >
                 일정 작성
               </RouterLink>
-              에서 AI로 일정을 짜면 이곳들을 먼저 넣습니다.
+              에서 <b>고친 내용으로 다시 짜기</b>를 누르면 이곳들을 넣어 다시 짭니다.
             </p>
             <div class="actions left">
               <button

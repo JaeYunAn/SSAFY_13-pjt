@@ -57,6 +57,10 @@ class Trip(models.Model):
     wanted_attractions = models.ManyToManyField(
         Attraction, through='TripAttraction', related_name='+'
     )
+    # 회원이 일정에서 지운 관광지. AI가 일정을 다시 짤 때 넣지 않는다.
+    excluded_attractions = models.ManyToManyField(
+        Attraction, blank=True, related_name='+', verbose_name='뺀 관광지'
+    )
 
     class Meta:
         ordering = ['-id']

@@ -770,8 +770,13 @@ async function save() {
           <section class="box">
             <SurveyQuestion v-model="fixedSchedule" :question="FIXED_SCHEDULE" />
             <p v-if="fixedSchedule && fixedSchedule !== '없음'" class="sub">
-              일정 작성 화면에서 날짜와 시간을 넣고 "확정 일정으로 고정"을 켜 주세요.
-              {{ hasAllSchedules ? '' : 'AI가 고정한 일정은 두고 빈 시간만 채웁니다.' }}
+              일정 작성 화면의 "직접 일정 추가"로 날짜와 시간을 넣어 주세요. 직접 넣은 일정은
+              고정됩니다.
+              {{
+                hasAllSchedules
+                  ? ''
+                  : 'AI가 먼저 짠 일정과 시간이 겹치면 그 일정을 지우고 넣은 뒤, "고친 내용으로 다시 짜기"를 누르세요.'
+              }}
             </p>
           </section>
         </div>

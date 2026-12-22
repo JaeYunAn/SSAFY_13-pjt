@@ -114,7 +114,8 @@ class ScheduleListView(TripScheduleView):
         self.trip = self.get_trip(lock=True)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save(trip=self.trip)
+        item = serializer.save(trip=self.trip)
+        include_again(self.trip, item.attraction_id)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
@@ -130,14 +131,26 @@ class ScheduleDetailView(TripScheduleView):
         schedule = self.get_schedule(schedule_id)
         serializer = self.get_serializer(schedule, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        item = serializer.save()
+        include_again(self.trip, item.attraction_id)
         return Response(serializer.data)
 
     @transaction.atomic
     def delete(self, request, pk, schedule_id):
-        self.get_schedule(schedule_id).delete()
+        schedule = self.get_schedule(schedule_id)
+        if schedule.attraction_id:
+            # 회원이 뺀 곳은 AI가 다시 짤 때 넣지 않는다.
+            self.trip.excluded_attractions.add(schedule.attraction_id)
+        schedule.delete()
         unpublish_if_empty(self.trip)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def include_again(trip, *attractions):
+    """회원이 직접 넣거나 꼭 가겠다고 고른 관광지는 뺀 목록에서 꺼낸다."""
+    found = [pk for pk in attractions if pk]
+    if found:
+        trip.excluded_attractions.remove(*found)
 
 
 def ai_failed(error, detail):
@@ -177,6 +190,7 @@ class AiScheduleView(TripScheduleView):
             for item in items:
                 item.trip = self.trip
             ScheduleItem.objects.bulk_create(items)
+            include_again(self.trip, *options.validated_data['must_visit'])
             unpublish_if_empty(self.trip)
         # 고정 일정까지 모두 돌려준다. 화면은 이 목록으로 바꾼다.
         schedules = self.trip.schedules.select_related('attraction')

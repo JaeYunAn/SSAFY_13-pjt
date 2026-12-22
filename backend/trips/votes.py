@@ -200,6 +200,7 @@ class VoteResultView(OwnerVoteView):
         # 후보가 아니었던 가고 싶은 관광지는 그대로 둔다.
         after = (before - results.keys()) | set(chosen)
         trip.wanted_attractions.set(after)
+        trip.excluded_attractions.remove(*chosen)  # 함께 가기로 한 곳은 다시 넣는다.
         if after != before:
             # 가고 싶은 관광지가 바뀌면 숙소 추천 점수가 맞지 않는다 (API 20과 같음).
             trip.lodging_recommendations.all().delete()

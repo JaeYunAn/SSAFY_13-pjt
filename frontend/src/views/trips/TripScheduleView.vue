@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
 import BerryCat from '@/components/home/BerryCat.vue'
@@ -13,6 +13,7 @@ import { citiesOf, staysOf, stayText } from './stays'
 import './trips.css'
 
 const route = useRoute()
+const router = useRouter()
 const trip = ref(null)
 const schedules = ref([])
 const selectedDate = ref('')
@@ -35,8 +36,11 @@ const editingId = ref(null)
 const picked = ref([])
 const form = ref({})
 const mustVisit = ref([])
-const keepFixed = ref(true)
 const aiError = ref('')
+// AI가 짠 뒤에 회원이 고친 것이 있는지. 있으면 AI 버튼을 "고친 내용으로 다시 짜기"로 바꾼다.
+const changed = ref(false)
+// 회원이 일정에서 지운 관광지. AI가 다시 짤 때 넣지 않는다. [{ id, name }]
+const excludedPlaces = ref([])
 const REASONS = ['비가 옴', '너무 덥거나 추움', '피곤함', '일정이 늦어짐', '기타']
 const redoFrom = ref('')
 const redoReason = ref(REASONS[0])
@@ -44,6 +48,12 @@ const redoPreview = ref(null)
 const redoError = ref('')
 const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
+// AI 버튼은 하나다. 고친 것이 있으면 안내를 보이고 버튼 이름을 바꾼다.
+const replan = computed(() => changed.value && schedules.value.length > 0 && !planning.value)
+const planLabel = computed(() => {
+  if (!schedules.value.length) return ''
+  return changed.value ? '고친 내용으로 다시 짜기' : 'AI로 다시 짜기'
+})
 // 숙소 구간. 숙소를 옮기며 여러 도시에 묵으면 관광지를 찾을 도시를 고를 수 있다.
 const missingLodging = computed(() => staysOf(trip.value).some((stay) => !stay.lodging))
 // 숙소를 따로 정했거나 당일 여행이면 숙소 추천 화면으로 보내지 않는다.
@@ -87,8 +97,9 @@ function resetRedo() {
   redoError.value = ''
 }
 
+// 직접 넣거나 고친 일정은 AI가 다시 짜도 남도록 고정해 둔다. 회원이 풀 수 있다.
 function resetForm(date = trip.value?.start_date ?? '') {
-  form.value = { date, start_time: '', end_time: '', title: '', cost: 0, is_fixed: false }
+  form.value = { date, start_time: '', end_time: '', title: '', cost: 0, is_fixed: true }
   editingId.value = null
   picked.value = []
   formError.value = ''
@@ -111,6 +122,8 @@ watch(
     mustVisit.value = []
     redoPreview.value = null
     redoError.value = ''
+    changed.value = false
+    excludedPlaces.value = []
     resetForm()
     try {
       const [tripResponse, scheduleResponse] = await Promise.all([
@@ -122,14 +135,66 @@ watch(
       schedules.value = scheduleResponse.data
       resetForm()
       resetRedo()
+      loadExcluded(trip.value)
     } catch (err) {
       if (!controller.signal.aborted) error.value = accountError(err, '일정을 불러오지 못했습니다.')
     } finally {
       if (!controller.signal.aborted) loading.value = false
     }
+    if (trip.value && !controller.signal.aborted) startFromRoute()
   },
   { immediate: true },
 )
+
+// 숙소를 고르고 오면(auto) AI가 바로 일정을 짠다. 이미 짠 일정이 있으면 지우지 않고 다시 짤지 묻는다.
+// 동행인 의견을 반영하고 오면(changed) 다시 짜기를 권한다.
+function startFromRoute() {
+  const { auto, changed: fromVotes, ...rest } = route.query
+  if (!auto && !fromVotes) return
+  router.replace({ query: rest })
+  if (!trip.value.destination) return
+  if (auto && !schedules.value.some((item) => !item.is_fixed)) {
+    makeWithAi(true)
+    return
+  }
+  changed.value = true
+  notice.value = auto
+    ? '이미 짠 일정이 있어 그대로 두었습니다. 숙소나 조건을 바꿨다면 다시 짜 주세요.'
+    : '동행인과 정한 곳을 넣어 일정을 다시 짤 수 있습니다.'
+}
+
+async function loadExcluded(current) {
+  const ids = current.excluded_attractions ?? []
+  try {
+    const found = await Promise.all(ids.map((id) => client.get(`/attractions/${id}/`)))
+    if (trip.value !== current) return
+    excludedPlaces.value = found.map(({ data }) => ({ id: data.id, name: data.name }))
+  } catch {
+    if (trip.value === current) excludedPlaces.value = ids.map((id) => ({ id, name: `${id}번` }))
+  }
+}
+
+// 지운 관광지를 다시 넣을 수 있게 뺀 목록에서 꺼낸다.
+async function includeAgain(place) {
+  const currentTrip = trip.value
+  const rest = excludedPlaces.value.filter((row) => row.id !== place.id)
+  busy.value = true
+  aiError.value = ''
+  try {
+    const { data } = await client.patch(tripUrl.value, {
+      excluded_attractions: rest.map((row) => row.id),
+    })
+    if (trip.value !== currentTrip) return
+    trip.value = data
+    excludedPlaces.value = rest
+    changed.value = true
+    notice.value = `${place.name}을(를) 다시 짤 때 넣을 수 있게 했습니다.`
+  } catch (err) {
+    if (trip.value === currentTrip) aiError.value = accountError(err, '되돌리지 못했습니다.')
+  } finally {
+    busy.value = false
+  }
+}
 
 function edit(item) {
   reveal(editor.value)
@@ -140,7 +205,8 @@ function edit(item) {
     end_time: item.end_time,
     title: item.title,
     cost: item.cost,
-    is_fixed: item.is_fixed,
+    // 고친 일정은 AI가 다시 짜도 남도록 고정한다. 회원이 풀 수 있다.
+    is_fixed: true,
   }
   picked.value = item.attraction
     ? [
@@ -184,6 +250,8 @@ async function save() {
       : [...schedules.value, data]
     selectedDate.value = data.date
     resetForm(data.date)
+    excludedPlaces.value = excludedPlaces.value.filter((place) => place.id !== data.attraction)
+    changed.value = true
     notice.value = currentId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'
   } catch (err) {
     if (trip.value === currentTrip)
@@ -208,14 +276,17 @@ function datesChanged(updated) {
 }
 
 // AI가 숙소를 기준으로 동선을 짠다. 고정 일정은 그대로 두고 나머지를 바꾼다.
-async function makeWithAi() {
-  const replaced = schedules.value.filter((item) => !keepFixed.value || !item.is_fixed).length
-  if (
-    replaced &&
-    !window.confirm(`지금 일정 ${replaced}개를 지우고 AI가 새로 짭니다. 계속할까요?`)
-  ) {
-    return
-  }
+// 고정한 일정은 언제나 그대로 둔다(keep_fixed). AI가 바꿔도 되는 일정은 회원이 일정마다 고정을 풀어 정한다.
+// 회원이 지운 관광지는 넣지 않는다. auto는 숙소를 고르고 막 들어왔을 때라 묻지 않는다.
+async function makeWithAi(auto = false) {
+  const replaced = schedules.value.filter((item) => !item.is_fixed).length
+  const skipped = excludedPlaces.value.length
+  const question =
+    `고정하지 않은 일정 ${replaced}개를 AI가 다시 짭니다. 고정한 일정은 그대로 두고` +
+    (skipped ? `, 지운 관광지 ${skipped}곳은 넣지 않습니다.` : ' 짭니다.') +
+    ' 계속할까요?'
+  if (!auto && replaced && !window.confirm(question)) return
+  const again = schedules.value.length > 0
   const currentTrip = trip.value
   busy.value = true
   aiError.value = ''
@@ -226,12 +297,17 @@ async function makeWithAi() {
     planning.value = 'ai-schedules'
     const { data } = await client.post(tripUrl.value + 'ai-schedules/', {
       must_visit: mustVisit.value.map((place) => place.id),
-      keep_fixed: keepFixed.value,
+      keep_fixed: true,
     })
     if (trip.value !== currentTrip) return
     schedules.value = data
     resetForm()
-    notice.value = 'AI가 일정을 짰습니다. 지도에서 선을 누르면 이동 방법을 볼 수 있습니다.'
+    const visited = mustVisit.value.map((place) => place.id)
+    excludedPlaces.value = excludedPlaces.value.filter((place) => !visited.includes(place.id))
+    changed.value = false
+    notice.value = again
+      ? 'AI가 고친 내용을 바탕으로 일정을 다시 짰습니다.'
+      : 'AI가 일정을 짰습니다. 마음에 드는 일정은 고정하고, 빼고 싶은 일정은 지운 뒤 다시 짜 보세요.'
   } catch (err) {
     if (trip.value === currentTrip) {
       aiError.value = accountError(err, 'AI가 일정을 만들지 못했습니다. 다시 시도해 주세요.')
@@ -302,6 +378,30 @@ async function applyRedo() {
   }
 }
 
+// 마음에 드는 일정을 고정하면 AI가 다시 짜도 그대로 남는다.
+async function toggleFixed(item) {
+  const currentTrip = trip.value
+  busy.value = true
+  deleteError.value = ''
+  notice.value = ''
+  try {
+    const { data } = await client.patch(scheduleUrl.value + item.id + '/', {
+      is_fixed: !item.is_fixed,
+    })
+    if (trip.value !== currentTrip) return
+    schedules.value = schedules.value.map((row) => (row.id === item.id ? data : row))
+    changed.value = true
+    notice.value = data.is_fixed
+      ? `${data.title}을(를) 고정했습니다. 다시 짜도 그대로 둡니다.`
+      : `${data.title}의 고정을 풀었습니다. 다시 짜면 AI가 바꿀 수 있습니다.`
+  } catch (err) {
+    if (trip.value === currentTrip)
+      deleteError.value = accountError(err, '일정을 고정하지 못했습니다.')
+  } finally {
+    busy.value = false
+  }
+}
+
 async function remove(item) {
   if (!window.confirm(item.title + ' 일정을 삭제할까요?')) return
   const currentTrip = trip.value
@@ -313,7 +413,14 @@ async function remove(item) {
     if (trip.value !== currentTrip) return
     schedules.value = schedules.value.filter((row) => row.id !== item.id)
     if (editingId.value === item.id) resetForm(item.date)
-    notice.value = '일정을 삭제했습니다.'
+    const place = { id: item.attraction, name: item.attraction_name }
+    if (place.id && !excludedPlaces.value.some((row) => row.id === place.id)) {
+      excludedPlaces.value = [...excludedPlaces.value, place]
+    }
+    changed.value = true
+    notice.value = place.id
+      ? '일정을 삭제했습니다. 다시 짤 때 이곳은 넣지 않습니다.'
+      : '일정을 삭제했습니다.'
   } catch (err) {
     if (trip.value === currentTrip)
       deleteError.value = accountError(err, '일정을 삭제하지 못했습니다.')
@@ -371,16 +478,26 @@ async function remove(item) {
         </button>
         <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
-      <section v-if="trip.destination" ref="planner" tabindex="-1" class="box planner">
+      <section
+        v-if="trip.destination"
+        ref="planner"
+        tabindex="-1"
+        class="box planner"
+        :class="{ edited: replan }"
+      >
         <div class="plan-title">
           <BerryCat curious class="guide" />
           <div>
-            <h2>AI로 일정 짜기</h2>
+            <h2>{{ schedules.length ? 'AI로 다시 짜기' : 'AI로 일정 짜기' }}</h2>
             <p class="sub">가까운 장소끼리 묶고 영업시간과 휴무일, 식사와 이동 시간을 고려해요.</p>
           </div>
         </div>
         <p v-if="planning === 'ai-schedules'" role="status" class="working">
           베리가 방문 순서와 시간을 정리하고 있어요.
+        </p>
+        <p v-else-if="replan" class="replan">
+          고친 내용이 있어요. 고정한 일정은 그대로 두고, 지운 관광지는 빼고, 동행인과 정한 곳은
+          넣어서 AI가 나머지를 다시 짭니다.
         </p>
         <p v-if="missingLodging && canPickLodging" class="sub">
           <template v-if="trip.stays.length">숙소를 고르지 않은 구간이 있습니다. </template>
@@ -393,8 +510,8 @@ async function remove(item) {
           정한 숙소의 위치를 찾지 못해 도시 중심을 기준으로 동선을 짭니다.
         </p>
         <p v-if="!schedules.some((item) => item.is_fixed)" class="sub">
-          이미 정한 일정이 있으면 먼저 <b>직접 일정 추가</b>로 넣고 <b>확정 일정으로 고정</b>을 켜
-          주세요. AI가 그 시간은 비워 두고 짭니다.
+          이미 정한 일정이 있으면 <b>직접 일정 추가</b>로 넣어 주세요. 직접 넣은 일정은 고정되어
+          AI가 그 시간은 비워 두고 짭니다.
         </p>
         <p class="sub">
           <template v-if="trip.wanted_attractions.length">
@@ -405,6 +522,15 @@ async function remove(item) {
             >동행인 의견 모으기</RouterLink
           >
         </p>
+        <div v-if="excludedPlaces.length" class="excluded">
+          <p class="sub">일정에서 지운 관광지는 다시 짤 때 넣지 않습니다.</p>
+          <ul>
+            <li v-for="place in excludedPlaces" :key="place.id">
+              {{ place.name }}
+              <button type="button" :disabled="busy" @click="includeAgain(place)">다시 넣기</button>
+            </li>
+          </ul>
+        </div>
         <p v-if="aiError" role="alert">{{ aiError }}</p>
         <fieldset :disabled="busy" class="schedule-fields">
           <details>
@@ -416,14 +542,17 @@ async function remove(item) {
               :cities="cities"
             />
           </details>
-          <label><input v-model="keepFixed" type="checkbox" /> 고정한 일정은 그대로 두기</label>
         </fieldset>
+        <p v-if="schedules.length" class="sub">
+          고정한 일정은 그대로 둡니다. AI가 바꿔도 되는 일정은 <b>고정 풀기</b>를 눌러 주세요.
+        </p>
         <ScheduleAvailability
           :trip="trip"
           :busy="busy"
+          :label="planLabel"
           @saving="busy = $event"
           @dates-changed="datesChanged"
-          @generate="makeWithAi"
+          @generate="makeWithAi()"
         />
       </section>
       <details v-if="trip.destination && schedules.length" class="box redo">
@@ -542,7 +671,8 @@ async function remove(item) {
               <b>비용 (원)</b>
               <input v-model.number="form.cost" type="number" min="0" max="2147483647" step="1" />
             </label>
-            <label><input v-model="form.is_fixed" type="checkbox" /> 확정 일정으로 고정</label>
+            <label><input v-model="form.is_fixed" type="checkbox" /> 고정</label>
+            <p class="sub">고정한 일정은 AI가 다시 짜도 그대로 둡니다.</p>
           </fieldset>
           <div class="schedule-actions">
             <button class="primary" type="submit" :disabled="busy">
@@ -558,7 +688,8 @@ async function remove(item) {
           <h2>날짜별 일정</h2>
           <p v-if="deleteError" role="alert">{{ deleteError }}</p>
           <p v-if="notice" role="status">{{ notice }}</p>
-          <p v-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
+          <p v-if="planning === 'ai-schedules'" role="status">AI가 일정을 짜고 있어요.</p>
+          <p v-else-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
           <label v-if="!trip.destination && scheduleDates.length > 1" class="field">
             <b>날짜 선택</b>
             <select v-model="selectedDate">
@@ -587,6 +718,9 @@ async function remove(item) {
                   <li v-for="warning in item.warnings" :key="warning">{{ warning }}</li>
                 </ul>
                 <div class="schedule-actions">
+                  <button type="button" :disabled="busy" @click="toggleFixed(item)">
+                    {{ item.is_fixed ? '고정 풀기' : '고정' }}
+                  </button>
                   <button type="button" :disabled="busy" @click="edit(item)">수정</button>
                   <button type="button" :disabled="busy" @click="remove(item)">삭제</button>
                 </div>
@@ -795,6 +929,28 @@ async function remove(item) {
 }
 .schedule-day .schedule-list strong {
   font-size: 18px;
+}
+.itinerary .planner.edited {
+  border: 2px solid #e7c17b;
+}
+.replan {
+  padding: 14px;
+  background: #fffbeb;
+  border-radius: 12px;
+  border-left: 4px solid #e9bb50;
+}
+.excluded ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+.excluded li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 .fixed {
   background: #ffedba;
