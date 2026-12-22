@@ -51,6 +51,18 @@ function inSection(path) {
   <main class="page" :class="{ wide: route.name === 'home', 'trip-list': route.name === 'trips' }">
     <RouterView />
   </main>
+  <!-- Google Maps Platform 약관에 따라 Google 지도 기능을 쓴다는 것과 적용되는 약관을 알린다. -->
+  <footer class="site-footer">
+    <p>
+      품자의 해외 지도, 장소 정보, 숙소 사진은 Google 지도 기능을 씁니다. 이 기능에는
+      <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer"
+        >Google 지도 추가 약관</a
+      >과
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer"
+        >Google 개인정보처리방침</a
+      >이 적용됩니다.
+    </p>
+  </footer>
   <RewardNotice />
 </template>
 
@@ -138,6 +150,22 @@ function inSection(path) {
 .page.wide {
   max-width: none;
   padding: 0;
+}
+.site-footer {
+  padding: 20px var(--gutter) 28px;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+  color: #586b63;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer a {
+  color: var(--pine);
+  font-weight: 700;
 }
 @media (max-width: 850px) {
   .site-header {
