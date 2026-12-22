@@ -70,4 +70,9 @@ class PostDetailSerializer(PostListSerializer):
                 raise serializers.ValidationError({'rating': '별점을 선택해 주세요.'})
         elif rating is not None:
             raise serializers.ValidationError({'rating': '별점은 후기에만 입력할 수 있습니다.'})
+        # 코스 글은 공개한 코스에만 잇는다. 제목이나 내용만 고칠 때는 보지 않는다(그사이 비공개로 바꿨을 수 있음).
+        if category == '코스' and {'trip', 'category'} & attrs.keys():
+            trip = attrs.get('trip', getattr(self.instance, 'trip', None))
+            if trip and not trip.is_public:
+                raise serializers.ValidationError({'trip': '공개한 코스를 골라 주세요.'})
         return attrs
