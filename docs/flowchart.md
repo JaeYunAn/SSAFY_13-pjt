@@ -968,7 +968,7 @@ flowchart TD
     key10{"API Key가 있나요?"}
     keymsg10[/"API Key 설정 안내"/]
     tour10[["한국관광공사 TourAPI"]]
-    wiki10[["Wikidata·UNESCO·OpenStreetMap<br/>(제안)"]]
+    wiki10[["Wikidata·OpenStreetMap"]]
     ok10{"호출에 성공했나요?"}
     retry10{"더 시도할 수 있나요?"}
     log10[/"실패 기록 남기기"/]
@@ -1132,7 +1132,6 @@ flowchart TD
 
 | 내용 | 관련 차트 |
 |---|---|
-| 해외 데이터 출처를 Wikidata·UNESCO로 확정할지 | 10 |
 | 해외 관광지의 영업시간을 AI 일정 작성에 쓰는 방법 (지금은 지도에서 구글로 확인만 함) | 5, 10 |
 | 네이버 지도와 구글 지도의 무료 이용량 | 7 |
 | 중국 말고 구글 지도를 쓸 수 없는 나라 | 7 |
