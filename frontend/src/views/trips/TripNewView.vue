@@ -7,7 +7,7 @@ import BerryCat from '@/components/home/BerryCat.vue'
 import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import SurveyQuestion from './SurveyQuestion.vue'
-import { citiesOf } from './stays'
+import { cityLabel } from './stays'
 import { needsLodging, nextStep } from './steps'
 import {
   ANY,
@@ -21,6 +21,22 @@ import {
   one,
 } from './survey'
 import { required, stageErrors, unlockedStage } from './surveyProgress.js'
+import {
+  MAX_STOPS,
+  addNights,
+  movedUp,
+  nightsProblem,
+  nightsReady,
+  restoreStops,
+  startStops,
+  stayPlan,
+  stopProblem,
+  stopsOf,
+  stopsTotal,
+  tripNights,
+  withStop,
+  withoutStop,
+} from './surveyStops.js'
 import './trips.css'
 
 const props = defineProps({
@@ -61,6 +77,11 @@ const preferences = ref({})
 const anchor = reactive({ name: '', address: '' })
 const fixedSchedule = ref()
 const hasAllSchedules = computed(() => fixedSchedule.value === '전부')
+// 숙소를 옮기며 여러 도시에 묵으면 도시 줄(surveyStops.js). 비었으면 대표 여행지 한 곳이다.
+const stops = ref([])
+const nearCities = ref([]) // 대표 여행지와 함께 다닐 수 있는 도시(API 9의 country_cities)
+const nearKey = ref('') // 불러온 목록의 '여행지:박 수'
+const nearError = ref(false)
 
 const loading = ref(false)
 const loadError = ref('')
@@ -212,6 +233,10 @@ function advance() {
   if (Object.keys(found).length) return showErrors(found)
   reached.value = Math.max(reached.value, step.value + 1)
   saveDraft()
+  // 날짜를 바꾸면 앞에서 고른 도시가 너무 멀어질 수 있다. 그러면 그 단계로 돌아가 알려 준다.
+  if (unlocked.value <= step.value) {
+    return showErrors(stageErrors(unlocked.value, findMissing(), hasDestination.value))
+  }
   return moveTo(step.value + 1)
 }
 
@@ -242,6 +267,66 @@ const countries = computed(() => {
 })
 
 const destination = computed(() => (hasDestination.value ? form.destination : null))
+const mainCity = computed(() => destinations.value.find((city) => city.id === destination.value))
+const nameOf = (id) => destinations.value.find((city) => city.id === id)?.name ?? '고른 도시'
+
+// ---------- 여러 도시 ----------
+
+const nights = computed(() => tripNights(form.start_date, form.end_date))
+const multiCity = computed(() => Boolean(destination.value) && stops.value.length > 0)
+// 다른 나라 도시(유럽, 홍콩·마카오)는 여행이 길수록 먼 곳까지 고를 수 있다. 날짜를 모르면 박 수 합계로 찾는다.
+const wantNearKey = computed(
+  () => `${destination.value}:${(nights.value ?? stopsTotal(stops.value)) || ''}`,
+)
+const nearReady = computed(() => nearKey.value === wantNearKey.value)
+const stopOptions = computed(() => {
+  // 다시 불러오는 동안에는 같은 대표 여행지로 불러 둔 목록을 그대로 보여 준다.
+  const shown = nearKey.value.split(':')[0] === String(destination.value) ? nearCities.value : []
+  return [
+    { id: destination.value, label: `${mainCity.value?.name ?? '대표 여행지'} (대표 여행지)` },
+    ...shown.map((city) => ({
+      id: city.id,
+      label: `${cityLabel(city, mainCity.value?.country_code)} · ${city.distance_km}km · 관광지 ${city.sights}곳`,
+    })),
+  ]
+})
+const isOption = (id) => stopOptions.value.some((city) => city.id === id)
+const stopName = (stop) => (stop.main ? mainCity.value?.name : nameOf(stop.destination))
+const stopText = computed(() =>
+  stops.value.map((stop) => `${stopName(stop)} ${stop.nights || '?'}박`).join(' → '),
+)
+// 시작일과 도시별 박 수로 구한 종료일
+const fitDate = computed(() =>
+  form.start_date && nightsReady(stops.value)
+    ? addNights(form.start_date, stopsTotal(stops.value))
+    : '',
+)
+
+let nearLoading = ''
+async function loadNear() {
+  const key = wantNearKey.value
+  if (!multiCity.value || nearReady.value || key === nearLoading) return
+  nearLoading = key
+  nearError.value = false
+  const [main, total] = key.split(':')
+  try {
+    const { data } = await client.get(`/destinations/${main}/`, {
+      params: { nights: total || undefined },
+    })
+    if (nearLoading !== key) return
+    nearCities.value = data.country_cities ?? []
+    nearKey.value = key
+  } catch {
+    if (nearLoading === key) nearError.value = true
+  } finally {
+    if (nearLoading === key) nearLoading = ''
+  }
+}
+watch([multiCity, wantNearKey], loadNear)
+
+function openStops() {
+  stops.value = startStops(nights.value)
+}
 const journeyBackgrounds = [
   '/siberia-snow-pixel.png',
   '/desert-pixel.png',
@@ -267,12 +352,13 @@ const guessedCity = computed(() =>
   !destination.value && wantedCities.value.size === 1 ? [...wantedCities.value.values()][0] : '',
 )
 const cityIsDecided = computed(() => Boolean(destination.value || guessedCity.value))
-// 관광지를 찾을 도시. 숙소를 옮기는 여행은 여행지를 바꾸지 않는 동안 묵는 도시를 모두 넣는다.
+// 관광지를 찾을 도시. 여러 도시에 묵으면 고른 도시를 모두 넣는다.
 const cities = computed(() => {
   const id = destination.value
   if (!id) return []
-  if (savedTrip.value?.destination === id) return citiesOf(savedTrip.value)
-  return [{ id, name: destinations.value.find((city) => city.id === id)?.name ?? '이 여행지' }]
+  if (!multiCity.value) return [{ id, name: mainCity.value?.name ?? '이 여행지' }]
+  const ids = new Set(stayPlan(stops.value, id).map((stop) => stop.destination))
+  return [...ids].filter(Boolean).map((city) => ({ id: city, name: nameOf(city) }))
 })
 // 관광지를 담은 뒤 여행지를 바꾸면 다른 도시의 관광지가 남는다. 서버는 이런 관광지를 받지 않는다.
 const strayPlaces = computed(() =>
@@ -306,7 +392,13 @@ function skip(card) {
   openCards[card.title] = false
 }
 
-const errorOf = (key) => [errors.value[key] ?? []].flat().join(' ')
+// 서버 오류는 글자, 글자 목록, 줄마다의 오류({ nights: [...] }) 목록으로 온다.
+const textOf = (value) => {
+  if (!value) return ''
+  if (typeof value === 'string') return value
+  return (Array.isArray(value) ? value : Object.values(value)).map(textOf).filter(Boolean).join(' ')
+}
+const errorOf = (key) => textOf(errors.value[key])
 const preferenceErrorOf = (key) => [errors.value.preferences?.[key] ?? []].flat().join(' ')
 
 // ---------- 불러오기 ----------
@@ -343,6 +435,7 @@ function fill(saved) {
   Object.assign(anchor, { name: '', address: '' }, lodging_anchor)
   wanted.value = saved.wanted ?? []
   fixedSchedule.value = saved.fixedSchedule
+  stops.value = restoreStops(saved.stops)
 }
 
 async function loadTrip() {
@@ -353,6 +446,7 @@ async function loadTrip() {
   )
   fill({
     ...data,
+    stops: stopsOf(data),
     budget: data.budget ?? '',
     wanted: places.map(({ data: { id, name, destination, destination_name } }) => ({
       id,
@@ -386,6 +480,7 @@ function makeDraft() {
     reached: reached.value,
     wanted: wanted.value,
     fixedSchedule: fixedSchedule.value,
+    stops: stops.value,
     preferences: { ...preferences.value, lodging_anchor: anchor },
   })
 }
@@ -445,7 +540,16 @@ async function load() {
 loadDestinations()
 if (auth.isLoggedIn) loadProfile()
 watch(tripId, load, { immediate: true })
-watch([form, hasDestination, wanted, fixedSchedule, preferences, anchor], saveDraft, { deep: true })
+watch([form, hasDestination, wanted, fixedSchedule, preferences, anchor, stops], saveDraft, {
+  deep: true,
+})
+// 도시별 박 수를 정해 두었으면 시작일을 고를 때 종료일을 채운다.
+watch(
+  () => form.start_date,
+  () => {
+    if (multiCity.value && !form.end_date && fitDate.value) form.end_date = fitDate.value
+  },
+)
 
 // 숙소를 정했으면 희망 숙소 조건은 접어 둔다.
 watch(isLodged, (lodged) => {
@@ -473,6 +577,13 @@ function findMissing() {
   } else if (isLodged.value && !cityIsDecided.value) {
     found.destination = '숙소를 정했다면 여행할 도시도 골라 주세요.'
   }
+  if (multiCity.value) {
+    const options = nearReady.value ? stopOptions.value.map(({ id }) => id) : null
+    const problem = stopProblem(stops.value, options, nameOf)
+    if (problem) found.stay_plan = problem
+    const wrong = found.start_date || found.end_date ? '' : nightsProblem(stops.value, nights.value)
+    if (wrong) found.stay_nights = wrong
+  }
   return found
 }
 
@@ -485,13 +596,17 @@ function makeRequest() {
   if (isLodged.value && (anchor.name.trim() || anchor.address.trim())) {
     answers.lodging_anchor = { ...anchor }
   }
-  return {
+  const request = {
     ...form,
     destination: destination.value,
     budget: form.budget === '' ? null : form.budget,
     wanted_attractions: wanted.value.map((place) => place.id),
     preferences: answers,
   }
+  // 여러 도시는 숙소 구간이 된다. 구간이 있던 여행을 한 도시로 줄이면 빈 목록으로 구간을 지운다.
+  if (multiCity.value) request.stay_plan = stayPlan(stops.value, destination.value)
+  else if (destination.value && savedTrip.value?.stays?.length) request.stay_plan = []
+  return request
 }
 
 async function showErrors(found) {
@@ -640,6 +755,100 @@ async function save() {
           <p v-if="errorOf('destination')" class="error" role="alert">
             {{ errorOf('destination') }}
           </p>
+          <section
+            v-if="hasDestination && form.destination && !destinationError"
+            class="box stops"
+            aria-labelledby="stops-heading"
+          >
+            <h2 id="stops-heading">어느 도시에 몇 박 묵나요?</h2>
+            <template v-if="!stops.length">
+              <p class="sub">
+                {{ mainCity?.name }} 한 곳에만 묵나요? 숙소를 옮기며 여러 도시를 다니려면 도시를
+                더해 주세요. 나중에 숙소 화면에서 바꿀 수도 있습니다.
+              </p>
+              <button type="button" @click="openStops">다른 도시도 함께 다니기</button>
+            </template>
+            <template v-else>
+              <p class="sub">
+                다니는 순서대로 도시와 박 수를 적어 주세요. 같은 나라의 도시를 고를 수 있고, 유럽
+                나라끼리와 홍콩·마카오는 다른 나라 도시도 고를 수 있습니다(여행이 길수록 먼
+                도시까지). 대표 여행지는 위에서 고른 {{ mainCity?.name }}입니다.
+              </p>
+              <ol class="stop-list">
+                <li v-for="(stop, index) in stops" :key="stop.key">
+                  <span v-if="stop.main" class="main-city">
+                    {{ mainCity?.name }} (대표 여행지)
+                  </span>
+                  <select
+                    v-else
+                    v-model.number="stop.destination"
+                    :aria-label="`${index + 1}번째 도시`"
+                  >
+                    <option :value="null">도시를 골라 주세요</option>
+                    <option v-for="city in stopOptions" :key="city.id" :value="city.id">
+                      {{ city.label }}
+                    </option>
+                    <option
+                      v-if="stop.destination && !isOption(stop.destination)"
+                      :value="stop.destination"
+                    >
+                      {{ nameOf(stop.destination) }}{{ nearReady ? ' (함께 다닐 수 없음)' : '' }}
+                    </option>
+                  </select>
+                  <span class="nights">
+                    <input
+                      v-model.number="stop.nights"
+                      type="number"
+                      min="1"
+                      :max="nights || undefined"
+                      :aria-label="`${index + 1}번째 도시 박 수`"
+                    />
+                    박
+                  </span>
+                  <button
+                    v-if="index"
+                    type="button"
+                    class="up"
+                    :aria-label="`${index + 1}번째 도시를 앞으로`"
+                    @click="stops = movedUp(stops, index)"
+                  >
+                    앞으로
+                  </button>
+                  <button
+                    v-if="!stop.main"
+                    type="button"
+                    class="remove"
+                    :aria-label="`${index + 1}번째 도시 빼기`"
+                    @click="stops = withoutStop(stops, index)"
+                  >
+                    빼기
+                  </button>
+                </li>
+              </ol>
+              <p class="sub">
+                합계 {{ stopsTotal(stops) }}박<template v-if="nights !== null">
+                  / 여행 기간 {{ nights }}박</template
+                >
+              </p>
+              <p v-if="nearError" role="alert">
+                함께 다닐 도시를 불러오지 못했습니다.
+                <button type="button" @click="loadNear">다시 시도</button>
+              </p>
+              <div class="stop-actions">
+                <button
+                  type="button"
+                  :disabled="stops.length >= MAX_STOPS"
+                  @click="stops = withStop(stops, nights)"
+                >
+                  도시 더하기
+                </button>
+                <button type="button" @click="stops = []">한 도시에만 묵기</button>
+              </div>
+            </template>
+          </section>
+          <p v-if="errorOf('stay_plan')" class="error" role="alert">
+            {{ errorOf('stay_plan') }}
+          </p>
         </div>
         <div data-step="1" v-show="step === 1">
           <SurveyQuestion
@@ -671,6 +880,19 @@ async function save() {
               {{ errorOf('start_date') }}
             </p>
             <p v-if="errorOf('end_date')" class="error" role="alert">{{ errorOf('end_date') }}</p>
+            <p v-if="multiCity" class="sub">
+              고른 도시: {{ stopText }} (합계 {{ stopsTotal(stops) }}박)
+              <button
+                v-if="fitDate && fitDate !== form.end_date"
+                type="button"
+                @click="form.end_date = fitDate"
+              >
+                박 수에 맞춰 종료일 정하기({{ fitDate }})
+              </button>
+            </p>
+            <p v-if="errorOf('stay_nights')" class="error" role="alert">
+              {{ errorOf('stay_nights') }}
+            </p>
           </fieldset>
 
           <label class="field">
@@ -857,6 +1079,78 @@ async function save() {
   </section>
 </template>
 <style scoped>
+/* 여러 도시: 도시, 박 수, 앞으로, 빼기를 칸에 맞춰 줄 세운다. 좁은 화면에서는 도시를 한 줄에 둔다. */
+.stops h2 {
+  margin-top: 0;
+}
+.stop-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+  padding-left: 1.4rem;
+}
+.stop-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.stop-list select,
+.stop-list .main-city {
+  grid-column: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.stop-list .main-city {
+  font-weight: bold;
+}
+.stop-list .nights {
+  display: inline-flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 0.3rem;
+}
+.stop-list .up {
+  grid-column: 3;
+}
+.stop-list .remove {
+  grid-column: 4;
+}
+.stop-list button {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .stop-list li {
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+  }
+  .stop-list li + li {
+    padding-top: 0.6rem;
+    border-top: 1px dashed #b9a37d;
+  }
+  .stop-list select,
+  .stop-list .main-city {
+    grid-column: 1 / -1;
+  }
+  .stop-list .nights {
+    grid-column: 1;
+  }
+  .stop-list .up {
+    grid-column: 2;
+  }
+  .stop-list .remove {
+    grid-column: 3;
+  }
+}
+.stop-list .nights input {
+  width: 4.5rem;
+}
+.stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
 :global(body:has(.conversation)) {
   background: #f7f7ef;
 }

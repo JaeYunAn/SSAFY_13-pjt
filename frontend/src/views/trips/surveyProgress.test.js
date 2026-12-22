@@ -19,3 +19,8 @@ test('임시 저장한 단계까지만 열고 필수 항목을 지우면 다시 
 test('선택 단계는 답하지 않아도 넘어간다', () => {
   for (const step of [3, 4, 5]) assert.deepEqual(stageErrors(step, {}, false), {})
 })
+test('여러 도시의 도시 줄은 1단계를, 박 수 합계는 날짜 단계를 잠근다', () => {
+  assert.equal(unlockedStage(5, { stay_plan: '2번째 도시를 골라 주세요.' }, true), 0)
+  assert.equal(unlockedStage(5, { stay_nights: '12박인데 여행 기간은 10박' }, true), 2)
+  assert.deepEqual(stageErrors(2, { stay_nights: '합계' }, true), { stay_nights: '합계' })
+})
