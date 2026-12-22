@@ -7,6 +7,7 @@ import BerryCat from '@/components/home/BerryCat.vue'
 import TravelScene from '@/components/home/TravelScene.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import { useRowDrag } from './rowDrag.js'
+import { startProblem, today } from './startDate.js'
 import SurveyQuestion from './SurveyQuestion.vue'
 import { cityLabel } from './stays'
 import { needsLodging, nextStep } from './steps'
@@ -272,6 +273,7 @@ const nameOf = (id) => destinations.value.find((city) => city.id === id)?.name ?
 // ---------- 여러 도시 ----------
 
 const nights = computed(() => tripNights(form.start_date, form.end_date))
+const todayDate = today() // 서울 시간의 오늘. 지난 날짜는 시작일로 고를 수 없다.
 const multiCity = computed(() => Boolean(destination.value) && stops.value.length > 0)
 // 다른 나라 도시(유럽, 홍콩·마카오)는 여행이 길수록 먼 곳까지 고를 수 있다. 날짜를 모르면 박 수 합계로 찾는다.
 const wantNearKey = computed(
@@ -556,6 +558,16 @@ watch(
   },
   { deep: true },
 )
+// 지난 출발일을 고르면 바로 알린다. 고치는 여행의 원래 출발일은 그대로 둘 수 있다.
+watch(
+  () => form.start_date,
+  (start) => {
+    const past = startProblem(start, savedTrip.value?.start_date, todayDate)
+    if (past || errors.value.start_date) {
+      errors.value = { ...errors.value, start_date: past || undefined }
+    }
+  },
+)
 // 도시별 박 수를 정해 두었으면 시작일을 고를 때 종료일을 채운다.
 watch(
   () => form.start_date,
@@ -576,6 +588,9 @@ function findMissing() {
   const found = {}
   if (!form.purpose) found.purpose = '여행 목적을 골라 주세요.'
   if (!form.start_date) found.start_date = '시작일을 골라 주세요.'
+  else if (startProblem(form.start_date, savedTrip.value?.start_date, todayDate)) {
+    found.start_date = startProblem(form.start_date, savedTrip.value?.start_date, todayDate)
+  }
   if (!form.end_date) found.end_date = '종료일을 골라 주세요.'
   else if (form.end_date < form.start_date) {
     found.end_date = '종료일은 시작일보다 빠를 수 없습니다.'
@@ -891,7 +906,7 @@ async function save() {
           <fieldset class="question">
             <legend>언제 출발하고 돌아오나요? <span class="required-mark">(필수)</span></legend>
             <div class="dates">
-              <input v-model="form.start_date" type="date" aria-label="시작일" />
+              <input v-model="form.start_date" type="date" aria-label="시작일" :min="todayDate" />
               <input
                 v-model="form.end_date"
                 type="date"

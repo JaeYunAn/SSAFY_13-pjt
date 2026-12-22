@@ -18,6 +18,16 @@ from .models import Recommendation, ScheduleItem, Trip
 TRIPS = '/api/v1/trips/'
 
 
+# 테스트의 오늘. 출발일 확인(trips/dates.py)이 실제 날짜에 묶이지 않게 고정한다.
+TODAY = date(2026, 12, 1)
+
+
+def fix_today(test):
+    patcher = patch('trips.dates.today', return_value=TODAY)
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
 class TripTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -52,6 +62,7 @@ class TripTestCase(TestCase):
         logs = patch('trips.reasons.logger')
         logs.start()
         self.addCleanup(logs.stop)
+        fix_today(self)
 
     @staticmethod
     def conditions(**fields):

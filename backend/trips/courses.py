@@ -9,6 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .dates import check_start
 from .models import ScheduleItem, Trip, TripStay
 
 
@@ -100,6 +101,7 @@ class CourseCopyView(APIView):
         data = CourseCopySerializer(data=request.data)
         data.is_valid(raise_exception=True)
         start = data.validated_data['start_date']
+        check_start(start)
         duration = source.end_date - source.start_date
         if start > date.max - duration:
             raise serializers.ValidationError({'start_date': '여행 종료일이 날짜 범위를 벗어납니다.'})
