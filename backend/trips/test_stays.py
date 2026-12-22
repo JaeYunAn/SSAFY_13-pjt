@@ -9,7 +9,7 @@ from .companions import stay_plan
 from .models import LodgingRecommendation, Recommendation, ScheduleItem, TripStay
 from .schedule_ai import build_items, pick_candidates, travel_minutes
 from .stays import day_stays, stay_trip, stays_of
-from .test_schedules import KEYS, KM, SUNDAY, ScheduleTestCase, fake_server
+from .test_schedules import KEYS, KM, NO_KEYS, SUNDAY, ScheduleTestCase, fake_server
 from .tests import TRIPS
 
 MONDAY, TUESDAY, WEDNESDAY = '2027-01-11', '2027-01-12', '2027-01-13'
@@ -273,6 +273,8 @@ class StayLodgingRecommendationTests(StayTestCase):
         self.assertEqual(LodgingRecommendation.objects.count(), 0)
 
 
+# .env에 Key가 있어도 실제 ODsay와 네이버를 부르지 않는다(ODsay는 하루 30번).
+@patch.dict('os.environ', NO_KEYS)
 class StayRouteTests(StayTestCase):
     def test_route_from_stay_lodging(self):
         busan_stay, seoul_stay = self.busan_seoul()

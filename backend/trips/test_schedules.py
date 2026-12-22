@@ -159,12 +159,17 @@ class RouteOptionTests(SimpleTestCase):
             (ODSAY, {'code': 0, 'route': {}}, None, '자동차 응답 모양이 예상과 다릅니다.'),
         ]
         for odsay, naver, transit, taxi in cases:
-            options, *_ = self.options(fake_server(odsay, naver))
+            # 실패한 까닭은 서버 기록에 남기되, ODsay가 돌려준 글에 섞인 Key는 지운다.
+            with self.assertLogs('trips.routes', 'WARNING') as logs:
+                options, *_ = self.options(fake_server(odsay, naver))
+            self.assertNotIn('-key', ''.join(logs.output))
+            if odsay is cases[0][0]:
+                self.assertIn('ODsay 오류: {"code": "-99"', logs.output[0])
             for mode, error in (('transit', transit), ('taxi', taxi)):
                 if error:
                     self.assertEqual(options[mode]['source'], '추정')
                     self.assertEqual(options[mode]['note'], f'{error} 거리로 추정했습니다.')
-            text = json.dumps(options, ensure_ascii=False)
+            text = json.dumps(options, ensure_ascii=False) + ''.join(logs.output)
             for key in KEYS.values():
                 self.assertNotIn(key, text)
 
