@@ -1,11 +1,13 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
+import { useWardrobe } from '@/stores/wardrobe'
 import BerryCat from '@/components/home/BerryCat.vue'
 import AttractionPicker from './AttractionPicker.vue'
 import PackingQuest from './PackingQuest.vue'
+import ScheduleDayList from './ScheduleDayList.vue'
 import ScheduleMap from './ScheduleMap.vue'
 import ScheduleAvailability from './ScheduleAvailability.vue'
 import { needsLodging } from './steps'
@@ -24,13 +26,61 @@ const formError = ref('')
 const deleteError = ref('')
 const busy = ref(false)
 const planning = ref(null)
-const editor = ref(null)
-const timeline = ref(null)
 const planner = ref(null)
 function reveal(panel) {
   panel?.focus({ preventScroll: true })
   panel?.scrollIntoView({ block: 'start' })
 }
+// 일정 추가와 날짜별 일정은 여행 준비물처럼 화면 위에 뜨는 창으로 연다. 한 번에 하나만 연다.
+const wardrobe = useWardrobe()
+const editorSheet = ref(null)
+const timelineSheet = ref(null)
+const sheet = ref('') // 열려 있는 창: 'editor', 'timeline' 또는 ''
+const returnTo = ref('') // 날짜별 일정 창에서 수정을 시작했으면 'timeline'
+const panelOf = (name) => (name === 'editor' ? editorSheet.value : timelineSheet.value)
+function openSheet(name) {
+  const other = panelOf(name === 'editor' ? 'timeline' : 'editor')
+  if (other?.open) other.close()
+  const panel = panelOf(name)
+  if (!panel) return
+  if (!panel.open) panel.showModal()
+  sheet.value = name
+  // 업적 알림이 창 뒤에 가려지지 않게 창 안에 띄운다.
+  wardrobe.dialog = panel
+}
+// 바로가기 단추로 열 때는 앞에서 남은 안내를 지운다.
+function showSheet(name) {
+  notice.value = ''
+  deleteError.value = ''
+  if (name === 'editor') returnTo.value = ''
+  openSheet(name)
+}
+// 수정을 마치거나 그만두면, 날짜별 일정 창에서 왔을 때만 그 창으로 돌아간다.
+function goBack() {
+  const back = returnTo.value
+  returnTo.value = ''
+  if (back) openSheet(back)
+}
+function sheetClosed(name) {
+  // 다른 창으로 바꿀 때가 아니라 창을 닫을 때는, 창에서 본 안내를 화면에 다시 띄우지 않는다.
+  if (sheet.value === name) {
+    sheet.value = ''
+    notice.value = ''
+  }
+  if (wardrobe.dialog === panelOf(name)) wardrobe.dialog = null
+  // 고치던 일정은 창을 닫으면 취소한다.
+  if (name === 'editor' && sheet.value !== 'timeline') returnTo.value = ''
+  if (name === 'editor' && editingId.value) resetForm(form.value.date)
+}
+function closeSheets() {
+  for (const name of ['editor', 'timeline']) {
+    const panel = panelOf(name)
+    if (panel?.open) panel.close()
+    if (panel && wardrobe.dialog === panel) wardrobe.dialog = null
+  }
+  sheet.value = ''
+}
+onBeforeUnmount(closeSheets)
 const reload = ref(0)
 const editingId = ref(null)
 const picked = ref([])
@@ -65,11 +115,20 @@ const editRoute = computed(() => ({ name: 'trip-new', query: { trip: route.param
 const cities = computed(() => citiesOf(trip.value))
 
 const scheduleDates = computed(() => [...new Set(schedules.value.map((item) => item.date))].sort())
-const selectedSchedules = computed(() =>
+const schedulesOn = (date) =>
   schedules.value
-    .filter((item) => item.date === selectedDate.value)
-    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id),
-)
+    .filter((item) => item.date === date)
+    .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.id - b.id)
+const selectedSchedules = computed(() => schedulesOn(selectedDate.value))
+// 일정 추가 창 옆에 보여 줄, 고른 날짜의 일정과 넣으려는 시간과 겹치는 일정
+const formDaySchedules = computed(() => schedulesOn(form.value.date))
+const overlapIds = computed(() => {
+  const { start_time: start, end_time: end } = form.value
+  if (!start || !end || start >= end) return []
+  return formDaySchedules.value
+    .filter((item) => item.id !== editingId.value && item.start_time < end && start < item.end_time)
+    .map((item) => item.id)
+})
 watch(
   scheduleDates,
   (dates) => {
@@ -111,6 +170,7 @@ watch(
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     const config = { signal: controller.signal }
+    closeSheets()
     loading.value = true
     trip.value = null
     schedules.value = []
@@ -197,7 +257,7 @@ async function includeAgain(place) {
 }
 
 function edit(item) {
-  reveal(editor.value)
+  if (sheet.value === 'timeline') returnTo.value = 'timeline'
   editingId.value = item.id
   form.value = {
     date: item.date,
@@ -222,6 +282,20 @@ function edit(item) {
   formError.value = ''
   deleteError.value = ''
   notice.value = ''
+  openSheet('editor')
+}
+
+// 날짜별 일정 창에서 그 날짜에 일정을 더한다.
+function addOn(date) {
+  if (!editingId.value && date) form.value.date = date
+  formError.value = ''
+  showSheet('editor')
+}
+
+// 고치기를 그만둔다.
+function cancelEdit() {
+  resetForm(form.value.date)
+  goBack()
 }
 
 async function save() {
@@ -253,6 +327,8 @@ async function save() {
     excludedPlaces.value = excludedPlaces.value.filter((place) => place.id !== data.attraction)
     changed.value = true
     notice.value = currentId ? '일정을 수정했습니다.' : '일정을 추가했습니다.'
+    // 날짜별 일정 창에서 고치기 시작했으면 그 창으로 돌아간다. 새로 넣을 때는 이어서 넣을 수 있게 그대로 둔다.
+    if (currentId) goBack()
   } catch (err) {
     if (trip.value === currentTrip)
       formError.value = accountError(err, '일정을 저장하지 못했습니다.')
@@ -470,14 +546,15 @@ async function remove(item) {
         <button v-if="trip.destination" type="button" @click="reveal(planner)">
           AI 일정 만들기
         </button>
-        <button type="button" @click="reveal(editor)">
-          {{ editingId ? '수정 중인 일정' : '직접 일정 추가' }}
+        <button type="button" aria-haspopup="dialog" @click="showSheet('editor')">
+          직접 일정 추가
         </button>
-        <button type="button" @click="reveal(timeline)">
+        <button type="button" aria-haspopup="dialog" @click="showSheet('timeline')">
           날짜별 일정 · {{ selectedSchedules.length }}개
         </button>
         <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
+      <p v-if="notice && !sheet" role="status" class="page-notice">{{ notice }}</p>
       <section
         v-if="trip.destination"
         ref="planner"
@@ -625,77 +702,136 @@ async function remove(item) {
         :schedules="schedules"
         :dates="scheduleDates"
       />
-      <div class="schedule-layout">
-        <form class="box editor" ref="editor" tabindex="-1" @submit.prevent="save">
-          <h2>{{ editingId ? '일정 수정' : '일정 추가' }}</h2>
-          <p v-if="formError" role="alert">{{ formError }}</p>
-          <fieldset :disabled="busy" class="schedule-fields">
-            <label class="field">
-              <b>날짜</b>
-              <input
-                v-model="form.date"
-                type="date"
-                :min="trip.start_date"
-                :max="trip.end_date"
-                required
-              />
-            </label>
-            <div class="dates">
-              <label class="field"
-                ><b>시작 시각</b><input v-model="form.start_time" type="time" required
-              /></label>
-              <label class="field"
-                ><b>종료 시각</b><input v-model="form.end_time" type="time" required
-              /></label>
-            </div>
-            <details v-if="trip.destination" :open="picked.length > 0">
-              <summary>관광지 선택 (선택)</summary>
-              <AttractionPicker
-                v-model="picked"
-                :key="trip.id"
-                :destination="trip.destination"
-                :cities="cities"
-                single
-              />
-            </details>
-            <label class="field">
-              <b>일정 이름</b>
-              <input
-                v-model="form.title"
-                maxlength="100"
-                :required="!picked.length"
-                :placeholder="picked[0]?.name || '예: 점심 식사'"
-              />
-            </label>
-            <label class="field">
-              <b>비용 (원)</b>
-              <input v-model.number="form.cost" type="number" min="0" max="2147483647" step="1" />
-            </label>
-            <label><input v-model="form.is_fixed" type="checkbox" /> 고정</label>
-            <p class="sub">고정한 일정은 AI가 다시 짜도 그대로 둡니다.</p>
-          </fieldset>
-          <div class="schedule-actions">
-            <button class="primary" type="submit" :disabled="busy">
-              {{ editingId ? '수정 저장' : '일정 추가' }}
-            </button>
-            <button v-if="editingId" type="button" :disabled="busy" @click="resetForm()">
-              수정 취소
-            </button>
+      <dialog
+        ref="editorSheet"
+        class="sheet wide"
+        aria-labelledby="editor-title"
+        @close="sheetClosed('editor')"
+      >
+        <header class="sheet-head">
+          <div>
+            <small>MY PLAN</small>
+            <h2 id="editor-title">{{ editingId ? '일정 수정' : '일정 추가' }}</h2>
           </div>
-        </form>
-
-        <section class="box timeline" ref="timeline" tabindex="-1">
-          <h2>날짜별 일정</h2>
+          <button type="button" aria-label="일정 추가 닫기" autofocus @click="editorSheet.close()">
+            닫기
+          </button>
+        </header>
+        <div class="sheet-body">
+          <form class="editor" @submit.prevent="save">
+            <p v-if="formError" role="alert">{{ formError }}</p>
+            <p v-if="notice" role="status">{{ notice }}</p>
+            <fieldset :disabled="busy" class="schedule-fields">
+              <label class="field">
+                <b>날짜</b>
+                <input
+                  v-model="form.date"
+                  type="date"
+                  :min="trip.start_date"
+                  :max="trip.end_date"
+                  required
+                />
+              </label>
+              <div class="dates">
+                <label class="field"
+                  ><b>시작 시각</b><input v-model="form.start_time" type="time" required
+                /></label>
+                <label class="field"
+                  ><b>종료 시각</b><input v-model="form.end_time" type="time" required
+                /></label>
+              </div>
+              <details v-if="trip.destination" :open="picked.length > 0">
+                <summary>관광지 선택 (선택)</summary>
+                <AttractionPicker
+                  v-model="picked"
+                  :key="trip.id"
+                  :destination="trip.destination"
+                  :cities="cities"
+                  single
+                />
+              </details>
+              <label class="field">
+                <b>일정 이름</b>
+                <input
+                  v-model="form.title"
+                  maxlength="100"
+                  :required="!picked.length"
+                  :placeholder="picked[0]?.name || '예: 점심 식사'"
+                />
+              </label>
+              <label class="field">
+                <b>비용 (원)</b>
+                <input v-model.number="form.cost" type="number" min="0" max="2147483647" step="1" />
+              </label>
+              <label><input v-model="form.is_fixed" type="checkbox" /> 고정</label>
+              <p class="sub">고정한 일정은 AI가 다시 짜도 그대로 둡니다.</p>
+            </fieldset>
+            <div class="schedule-actions">
+              <button class="primary" type="submit" :disabled="busy">
+                {{ editingId ? '수정 저장' : '일정 추가' }}
+              </button>
+              <button v-if="editingId" type="button" :disabled="busy" @click="cancelEdit">
+                수정 취소
+              </button>
+            </div>
+          </form>
+          <section class="schedule-day day-peek" aria-labelledby="peek-title">
+            <h3 id="peek-title">
+              {{ form.date }} <span>{{ formDaySchedules.length }}개 일정</span>
+            </h3>
+            <p class="sub">날짜를 바꾸면 그날 일정이 여기에 보입니다. 시간이 겹치면 표시합니다.</p>
+            <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+            <p v-if="!formDaySchedules.length" class="sub">이 날짜에는 아직 일정이 없습니다.</p>
+            <ScheduleDayList
+              v-else
+              :items="formDaySchedules"
+              :busy="busy"
+              :editing-id="editingId"
+              :overlaps="overlapIds"
+              @toggle="toggleFixed"
+              @edit="edit"
+              @remove="remove"
+            />
+          </section>
+        </div>
+      </dialog>
+      <dialog
+        ref="timelineSheet"
+        class="sheet"
+        aria-labelledby="timeline-title"
+        @close="sheetClosed('timeline')"
+      >
+        <header class="sheet-head">
+          <div>
+            <small>DAY BY DAY</small>
+            <h2 id="timeline-title">날짜별 일정</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="날짜별 일정 닫기"
+            autofocus
+            @click="timelineSheet.close()"
+          >
+            닫기
+          </button>
+        </header>
+        <div class="timeline">
           <p v-if="deleteError" role="alert">{{ deleteError }}</p>
           <p v-if="notice" role="status">{{ notice }}</p>
           <p v-if="planning === 'ai-schedules'" role="status">AI가 일정을 짜고 있어요.</p>
           <p v-else-if="!schedules.length">아직 저장한 일정이 없습니다.</p>
-          <label v-if="!trip.destination && scheduleDates.length > 1" class="field">
-            <b>날짜 선택</b>
-            <select v-model="selectedDate">
-              <option v-for="date in scheduleDates" :key="date" :value="date">{{ date }}</option>
-            </select>
-          </label>
+          <div v-if="scheduleDates.length > 1" class="day-tabs" role="group" aria-label="날짜 선택">
+            <button
+              v-for="(date, index) in scheduleDates"
+              :key="date"
+              type="button"
+              :class="{ primary: date === selectedDate }"
+              :aria-pressed="date === selectedDate"
+              @click="selectedDate = date"
+            >
+              {{ index + 1 }}일차 · {{ date.slice(5) }}
+            </button>
+          </div>
           <p v-if="selectedDate">선택한 날짜의 일정 비용 {{ formatCost(selectedCost) }}</p>
           <p v-if="trip.budget !== null && plannedCost > trip.budget" role="status">
             전체 일정 비용이 여행 예산 {{ formatCost(trip.budget) }}을 초과합니다.
@@ -703,42 +839,119 @@ async function remove(item) {
           <section v-if="selectedDate" class="schedule-day">
             <h3>
               {{ selectedDate }} <span>{{ selectedSchedules.length }}개 일정</span>
+              <button type="button" :disabled="busy" @click="addOn(selectedDate)">
+                ＋ 이 날짜에 추가
+              </button>
             </h3>
-            <ul class="schedule-list">
-              <li v-for="item in selectedSchedules" :key="item.id">
-                <p class="sub">
-                  {{ item.start_time }}~{{ item.end_time }} · {{ formatCost(item.cost) }}
-                </p>
-                <strong>{{ item.title }}</strong>
-                <span v-if="item.is_fixed" class="fixed">고정</span>
-                <p v-if="item.open_hours" class="schedule-hours">
-                  영업시간 · {{ item.open_hours }}
-                </p>
-                <ul v-if="item.warnings.length" class="schedule-warnings">
-                  <li v-for="warning in item.warnings" :key="warning">{{ warning }}</li>
-                </ul>
-                <div class="schedule-actions">
-                  <button type="button" :disabled="busy" @click="toggleFixed(item)">
-                    {{ item.is_fixed ? '고정 풀기' : '고정' }}
-                  </button>
-                  <button type="button" :disabled="busy" @click="edit(item)">수정</button>
-                  <button type="button" :disabled="busy" @click="remove(item)">삭제</button>
-                </div>
-              </li>
-            </ul>
+            <ScheduleDayList
+              :items="selectedSchedules"
+              :busy="busy"
+              :editing-id="editingId"
+              @toggle="toggleFixed"
+              @edit="edit"
+              @remove="remove"
+            />
           </section>
-        </section>
-      </div>
+          <p v-if="!schedules.length">
+            <button type="button" :disabled="busy" @click="addOn(trip.start_date)">
+              ＋ 일정 추가
+            </button>
+          </p>
+        </div>
+      </dialog>
     </template>
   </section>
 </template>
 
 <style scoped>
-.schedule-layout {
+/* 일정 추가와 날짜별 일정 창. 여행 준비물 창과 같은 모양이다. */
+.sheet {
+  box-sizing: border-box;
+  width: min(640px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: 24px;
+  color: var(--ink);
+  padding: 0 28px 28px;
+  background: var(--paper);
+  box-shadow: 0 20px 80px #122c2940;
+}
+.sheet::backdrop {
+  background: #132f2b77;
+  backdrop-filter: blur(3px);
+}
+.sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 0 12px;
+  background: var(--paper);
+}
+.sheet-head small {
+  font: 700 12px var(--site-font);
+  color: #526d5a;
+  letter-spacing: 0.15em;
+}
+.sheet-head h2 {
+  font-size: 26px;
+  letter-spacing: -0.05em;
+  margin: 2px 0;
+}
+.sheet.wide {
+  width: min(980px, 94vw);
+}
+.sheet-body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
+}
+.day-peek {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+}
+.day-peek h3 {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .sheet-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.day-tabs button {
+  font-size: 14px;
+  min-height: 34px;
+  padding: 5px 12px;
+}
+.page-notice {
+  margin: -12px 0 20px;
+  padding: 12px 14px;
+  background: white;
+  border-radius: 12px;
+  border-left: 4px solid #e9bb50;
+}
+@media (max-width: 640px) {
+  .sheet {
+    padding-inline: 14px;
+  }
+}
+@media (max-height: 540px) {
+  .sheet-head {
+    position: static;
+  }
 }
 
 .schedule-fields {
@@ -768,9 +981,6 @@ async function remove(item) {
 }
 .schedule-warnings {
   padding-inline-start: 1.2rem;
-}
-.schedule-hours {
-  white-space: pre-line;
 }
 .redo-preview {
   border-top: 1px solid #cbd5e1;
@@ -904,31 +1114,11 @@ async function remove(item) {
   font-weight: 400;
   font-size: 14px;
 }
-.schedule-day .schedule-list {
-  border-left: 2px solid #c0d6c8;
-  margin-left: 10px;
-  padding-left: 22px;
-}
-.schedule-day .schedule-list > li {
-  position: relative;
-  border: 0;
-  margin: 0;
-  padding: 0 0 24px;
-  overflow-wrap: anywhere;
-}
-.schedule-day .schedule-list > li:before {
-  content: '';
-  position: absolute;
-  left: -30px;
-  top: 5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #34755c;
-  border: 2px solid white;
-}
-.schedule-day .schedule-list strong {
-  font-size: 18px;
+.schedule-day h3 button {
+  margin-left: auto;
+  font-size: 14px;
+  min-height: 34px;
+  padding: 5px 12px;
 }
 .itinerary .planner.edited {
   border: 2px solid #e7c17b;
@@ -951,22 +1141,6 @@ async function remove(item) {
   display: flex;
   gap: 0.4rem;
   align-items: center;
-}
-.fixed {
-  background: #ffedba;
-  border-radius: 6px;
-  padding: 3px 8px;
-  margin-left: 8px;
-  font-size: 13px;
-}
-.schedule-day .schedule-actions button {
-  font-size: 14px;
-  min-height: 34px;
-  padding: 5px 14px;
-}
-.schedule-day .schedule-actions button:last-child {
-  background: #fbefea;
-  color: #923c28;
 }
 .itinerary :focus-visible {
   outline: 3px solid #b87d14;
