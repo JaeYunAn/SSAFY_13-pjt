@@ -61,6 +61,23 @@ export function withDates(stays, startDate) {
   })
 }
 
+const countries = new Intl.DisplayNames(['ko'], { type: 'region' })
+
+// 함께 다닐 도시가 다른 나라(유럽 등)면 그 나라 이름. 같은 나라거나 나라 코드가 없으면 ''.
+// 홍콩·마카오는 나라 이름에 도시 이름이 들어 있어서 쓰지 않는다.
+export function countryOf(city, homeCountry) {
+  const code = city.country_code
+  if (!code || code === homeCountry) return ''
+  const country = countries.of(code) ?? code
+  return country.includes(city.name) ? '' : country
+}
+
+// 다른 나라 도시에는 나라 이름을 붙인다: 런던(영국)
+export function cityLabel(city, homeCountry) {
+  const country = countryOf(city, homeCountry)
+  return country ? `${city.name}(${country})` : city.name
+}
+
 // 목록에 보여 줄 도시. 숙소를 옮기며 여러 도시에 묵었으면 도시를 모두 적는다.
 export const placeText = (trip, empty = '여행 코스') =>
   trip.stays?.length ? cityNames(trip.stays).join(' · ') : trip.destination_name || empty

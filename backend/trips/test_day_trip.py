@@ -51,7 +51,8 @@ class DayTripTests(ScheduleTestCase):
 
         response = self.client.get(f'/api/v1/destinations/{self.busan.pk}/')
         self.assertEqual(response.data['nearby'], [
-            {'id': self.gyeongju.pk, 'name': '경주', 'distance_km': 76, 'sights': 2},
+            {'id': self.gyeongju.pk, 'name': '경주', 'country_code': 'KR', 'distance_km': 76,
+             'sights': 2},
         ])
 
     def test_survey_answer(self):

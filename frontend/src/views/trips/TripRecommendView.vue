@@ -7,7 +7,7 @@ import BerryWalk from './BerryWalk.vue'
 import BerryCat from '@/components/home/BerryCat.vue'
 import PlacePhoto from '@/views/places/PlacePhoto.vue'
 import { nextStep } from './steps'
-import { stayText } from './stays'
+import { countryOf, stayText } from './stays'
 import { ANY, CARDS, NEEDS, describeAnswers, optionsOf } from './survey'
 import './trips.css'
 
@@ -60,10 +60,15 @@ const percent = (value) => (value === null ? '확인 필요' : `${value}%`)
 const movesLodging = computed(() => trip.value.preferences.day_trip === '숙소 옮기기')
 const companionText = (place) =>
   place.companions
-    .map(
-      (city) =>
-        `${city.name}(${city.distance_km}km${city.flight ? ' · 비행기' : ''} · ${city.score}점)`,
-    )
+    .map((city) => {
+      const facts = [
+        countryOf(city, place.country_code), // 다른 나라 도시(유럽 등)면 나라 이름
+        `${city.distance_km}km`,
+        city.flight && '비행기',
+        `${city.score}점`,
+      ]
+      return `${city.name}(${facts.filter(Boolean).join(' · ')})`
+    })
     .join(', ')
 
 // 점수에 쓰는 조건을 글로 바꾼다.
