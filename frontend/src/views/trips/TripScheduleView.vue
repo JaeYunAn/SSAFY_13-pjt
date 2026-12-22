@@ -36,9 +36,8 @@ const editingId = ref(null)
 const picked = ref([])
 const form = ref({})
 const mustVisit = ref([])
-const keepFixed = ref(true)
 const aiError = ref('')
-// AI가 짠 뒤에 회원이 고친 것이 있는지. 있으면 "고친 내용으로 다시 짜기"를 보여 준다.
+// AI가 짠 뒤에 회원이 고친 것이 있는지. 있으면 AI 버튼을 "고친 내용으로 다시 짜기"로 바꾼다.
 const changed = ref(false)
 // 회원이 일정에서 지운 관광지. AI가 다시 짤 때 넣지 않는다. [{ id, name }]
 const excludedPlaces = ref([])
@@ -49,6 +48,12 @@ const redoPreview = ref(null)
 const redoError = ref('')
 const tripUrl = computed(() => '/trips/' + encodeURIComponent(route.params.id) + '/')
 const scheduleUrl = computed(() => tripUrl.value + 'schedules/')
+// AI 버튼은 하나다. 고친 것이 있으면 안내를 보이고 버튼 이름을 바꾼다.
+const replan = computed(() => changed.value && schedules.value.length > 0 && !planning.value)
+const planLabel = computed(() => {
+  if (!schedules.value.length) return ''
+  return changed.value ? '고친 내용으로 다시 짜기' : 'AI로 다시 짜기'
+})
 // 숙소 구간. 숙소를 옮기며 여러 도시에 묵으면 관광지를 찾을 도시를 고를 수 있다.
 const missingLodging = computed(() => staysOf(trip.value).some((stay) => !stay.lodging))
 // 숙소를 따로 정했거나 당일 여행이면 숙소 추천 화면으로 보내지 않는다.
@@ -271,15 +276,15 @@ function datesChanged(updated) {
 }
 
 // AI가 숙소를 기준으로 동선을 짠다. 고정 일정은 그대로 두고 나머지를 바꾼다.
+// 고정한 일정은 언제나 그대로 둔다(keep_fixed). AI가 바꿔도 되는 일정은 회원이 일정마다 고정을 풀어 정한다.
 // 회원이 지운 관광지는 넣지 않는다. auto는 숙소를 고르고 막 들어왔을 때라 묻지 않는다.
 async function makeWithAi(auto = false) {
-  const replaced = schedules.value.filter((item) => !keepFixed.value || !item.is_fixed).length
+  const replaced = schedules.value.filter((item) => !item.is_fixed).length
   const skipped = excludedPlaces.value.length
-  const question = keepFixed.value
-    ? `고정하지 않은 일정 ${replaced}개를 AI가 다시 짭니다. 고정한 일정은 그대로 두고` +
-      (skipped ? `, 지운 관광지 ${skipped}곳은 넣지 않습니다.` : ' 짭니다.') +
-      ' 계속할까요?'
-    : `지금 일정 ${replaced}개를 지우고 AI가 새로 짭니다. 계속할까요?`
+  const question =
+    `고정하지 않은 일정 ${replaced}개를 AI가 다시 짭니다. 고정한 일정은 그대로 두고` +
+    (skipped ? `, 지운 관광지 ${skipped}곳은 넣지 않습니다.` : ' 짭니다.') +
+    ' 계속할까요?'
   if (!auto && replaced && !window.confirm(question)) return
   const again = schedules.value.length > 0
   const currentTrip = trip.value
@@ -292,7 +297,7 @@ async function makeWithAi(auto = false) {
     planning.value = 'ai-schedules'
     const { data } = await client.post(tripUrl.value + 'ai-schedules/', {
       must_visit: mustVisit.value.map((place) => place.id),
-      keep_fixed: keepFixed.value,
+      keep_fixed: true,
     })
     if (trip.value !== currentTrip) return
     schedules.value = data
@@ -474,19 +479,12 @@ async function remove(item) {
         <PackingQuest :key="trip.id" :trip="trip" />
       </nav>
       <section
-        v-if="changed && trip.destination && schedules.length && !planning"
-        class="box replan"
-        aria-label="고친 내용으로 다시 짜기"
+        v-if="trip.destination"
+        ref="planner"
+        tabindex="-1"
+        class="box planner"
+        :class="{ edited: replan }"
       >
-        <p>
-          고친 내용이 있어요. 고정한 일정은 그대로 두고, 지운 관광지는 빼고, 동행인과 정한 곳은
-          넣어서 AI가 나머지를 다시 짭니다.
-        </p>
-        <button class="primary" type="button" :disabled="busy" @click="makeWithAi()">
-          고친 내용으로 다시 짜기
-        </button>
-      </section>
-      <section v-if="trip.destination" ref="planner" tabindex="-1" class="box planner">
         <div class="plan-title">
           <BerryCat curious class="guide" />
           <div>
@@ -496,6 +494,10 @@ async function remove(item) {
         </div>
         <p v-if="planning === 'ai-schedules'" role="status" class="working">
           베리가 방문 순서와 시간을 정리하고 있어요.
+        </p>
+        <p v-else-if="replan" class="replan">
+          고친 내용이 있어요. 고정한 일정은 그대로 두고, 지운 관광지는 빼고, 동행인과 정한 곳은
+          넣어서 AI가 나머지를 다시 짭니다.
         </p>
         <p v-if="missingLodging && canPickLodging" class="sub">
           <template v-if="trip.stays.length">숙소를 고르지 않은 구간이 있습니다. </template>
@@ -540,11 +542,14 @@ async function remove(item) {
               :cities="cities"
             />
           </details>
-          <label><input v-model="keepFixed" type="checkbox" /> 고정한 일정은 그대로 두기</label>
         </fieldset>
+        <p v-if="schedules.length" class="sub">
+          고정한 일정은 그대로 둡니다. AI가 바꿔도 되는 일정은 <b>고정 풀기</b>를 눌러 주세요.
+        </p>
         <ScheduleAvailability
           :trip="trip"
           :busy="busy"
+          :label="planLabel"
           @saving="busy = $event"
           @dates-changed="datesChanged"
           @generate="makeWithAi()"
@@ -925,18 +930,14 @@ async function remove(item) {
 .schedule-day .schedule-list strong {
   font-size: 18px;
 }
-.replan {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
-  border-color: #e7c17b;
-  background: #fffbeb;
+.itinerary .planner.edited {
+  border: 2px solid #e7c17b;
 }
-.replan p {
-  flex: 1 1 18rem;
-  margin: 0;
+.replan {
+  padding: 14px;
+  background: #fffbeb;
+  border-radius: 12px;
+  border-left: 4px solid #e9bb50;
 }
 .excluded ul {
   display: flex;

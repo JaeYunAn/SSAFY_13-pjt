@@ -6,7 +6,12 @@ import { scheduleCapacity } from './scheduleCapacity'
 import { needsLodging } from './steps'
 import { cityNames, nightsOf, staysOf } from './stays'
 
-const props = defineProps({ trip: { type: Object, required: true }, busy: Boolean })
+// label: AI 버튼 이름. 일정이 있으면 'AI로 다시 짜기'나 '고친 내용으로 다시 짜기'를 받는다.
+const props = defineProps({
+  trip: { type: Object, required: true },
+  busy: Boolean,
+  label: { type: String, default: '' },
+})
 const emit = defineEmits(['generate', 'datesChanged', 'saving'])
 const counts = ref(null)
 const nearby = ref([])
@@ -165,7 +170,7 @@ async function saveDates() {
       <template v-if="capacity.sights">
         <button type="button" :disabled="busy" @click="openDates">여행 기간 변경</button>
         <button type="button" class="primary" :disabled="busy" @click="emit('generate')">
-          {{ busy ? '처리 중입니다…' : '이대로 일정 생성' }}
+          {{ busy ? '처리 중입니다…' : label || '이대로 일정 생성' }}
         </button>
       </template>
       <RouterLink v-else :to="{ name: 'trip-recommend', params: { id: trip.id } }"
@@ -175,7 +180,7 @@ async function saveDates() {
   </section>
   <div v-else class="actions">
     <button class="primary" type="button" :disabled="busy" @click="emit('generate')">
-      {{ busy ? '처리 중입니다…' : 'AI로 일정 짜기' }}
+      {{ busy ? '처리 중입니다…' : label || 'AI로 일정 짜기' }}
     </button>
   </div>
 </template>
