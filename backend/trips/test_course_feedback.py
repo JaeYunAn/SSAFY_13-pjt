@@ -2,6 +2,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
+from community.models import Post
 from places.models import Destination
 
 from .models import CourseComment, CourseLike, ScheduleItem, Trip
@@ -89,6 +90,19 @@ class CourseFeedbackTests(APITestCase):
         self.assertNotIn('preferences', data)
         self.client.force_authenticate(None)
         self.assertFalse(self.client.get(detail).data['liked'])
+
+    def test_detail_links_posts_that_introduce_the_course(self):
+        first = Post.objects.create(user=self.reader, trip=self.old, category='코스', title='먼저 쓴 소개', content='가')
+        Post.objects.create(user=self.other, trip=self.old, category='코스', title='나중에 쓴 소개', content='나')
+        Post.objects.create(user=self.other, trip=self.old, category='자유', title='자유 글', content='다')
+        Post.objects.create(user=self.other, trip=self.new, category='코스', title='다른 코스 소개', content='라')
+        self.client.force_authenticate(None)
+        posts = self.client.get(f'{URL}{self.old.pk}/').data['posts']
+        self.assertEqual(
+            [(p['title'], p['nickname']) for p in posts], [('나중에 쓴 소개', '이웃'), ('먼저 쓴 소개', '독자')]
+        )
+        self.assertEqual(set(posts[1]), {'id', 'title', 'nickname', 'created_at'})
+        self.assertEqual(posts[1]['id'], first.pk)
 
     def test_login_needed_and_private_course_hidden(self):
         self.client.force_authenticate(None)

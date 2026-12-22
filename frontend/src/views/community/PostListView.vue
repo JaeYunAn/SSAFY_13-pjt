@@ -1,8 +1,8 @@
 <script setup>
 import './posts.css'
 import { ref, watch } from 'vue'
-import { categories, koreanDate, useList } from './shared'
-import BerryCat from '@/components/home/BerryCat.vue'
+import { koreanDate, useList } from './shared'
+import CommunityTop from './CommunityTop.vue'
 import ListResults from './ListResults.vue'
 const { data, loading, error, params, change } = useList('/posts/', ['category', 'q'])
 const query = ref('')
@@ -10,40 +10,7 @@ watch(params, (p) => (query.value = p.q || ''), { immediate: true })
 </script>
 <template>
   <section class="board posts">
-    <header class="journal">
-      <div>
-        <small>TRAVEL JOURNAL</small>
-        <h1>커뮤니티</h1>
-      </div>
-      <div class="journal-art" aria-hidden="true">
-        <svg
-          viewBox="0 0 96 64"
-          fill="#fffdf5"
-          stroke="#315344"
-          stroke-width="3"
-          stroke-linejoin="round"
-        >
-          <path d="M6 6H80V44H42L29 56V44H6Z" />
-          <path
-            fill="#ec926b"
-            stroke="none"
-            d="M31 17h9v4h5v-4h9v10h-4v4h-4v4h-7v-4h-4v-4h-4z"
-          /></svg
-        ><BerryCat curious />
-      </div>
-      <RouterLink class="primary" to="/community/new">＋ 글쓰기</RouterLink>
-    </header>
-    <div class="row spread filters">
-      <div class="row">
-        <button
-          v-for="c in ['전체', ...categories]"
-          :key="c"
-          :aria-pressed="(params.category || '전체') === c"
-          @click="change({ category: c === '전체' ? '' : c })"
-        >
-          {{ c }}
-        </button>
-      </div>
+    <CommunityTop :tab="params.category || '전체'">
       <form class="row" @submit.prevent="change({ q: query.trim() })">
         <input
           type="search"
@@ -52,7 +19,7 @@ watch(params, (p) => (query.value = p.q || ''), { immediate: true })
           placeholder="제목 또는 내용"
         /><button>검색</button>
       </form>
-    </div>
+    </CommunityTop>
     <ListResults
       :data="data"
       :loading="loading"

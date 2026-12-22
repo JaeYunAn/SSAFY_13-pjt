@@ -108,7 +108,7 @@ const {
       <section>
         <header>
           <h2>새로 올라온 공개 코스</h2>
-          <RouterLink to="/courses">전체 보기 →</RouterLink>
+          <RouterLink :to="{ name: 'courses' }">전체 보기 →</RouterLink>
         </header>
         <p v-if="courseLoading" role="status">코스를 불러오는 중입니다.</p>
         <p v-else-if="courseError" role="alert">
@@ -122,7 +122,7 @@ const {
             class="card course"
             v-for="course in courses"
             :key="course.id"
-            :to="'/courses/' + course.id"
+            :to="{ name: 'course-detail', params: { id: course.id } }"
           >
             <span>{{ placeText(course) }} · {{ course.nickname || '여행자' }}</span>
             <strong>{{ course.title }}</strong>

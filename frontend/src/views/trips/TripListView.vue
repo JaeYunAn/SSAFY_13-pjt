@@ -116,7 +116,7 @@ onMounted(() => load(1))
     <div v-else-if="!trips.length" class="empty">
       <h2>첫 여행을 계획해 볼까요?</h2>
       <p>새 여행을 만들거나 마음에 드는 코스를 가져와 보세요.</p>
-      <RouterLink to="/courses">여행 코스 둘러보기 →</RouterLink>
+      <RouterLink :to="{ name: 'courses' }">여행 코스 둘러보기 →</RouterLink>
     </div>
     <template v-else>
       <ul class="my-trips">

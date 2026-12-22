@@ -1,7 +1,7 @@
 <script setup>
 import { allPages, useList, useResource } from '../community/shared'
+import CommunityTop from '../community/CommunityTop.vue'
 import ListResults from '../community/ListResults.vue'
-import BerryWalk from '../trips/BerryWalk.vue'
 import { placeText, nightsOf } from '@/views/trips/stays'
 const { data, loading, error, params, change } = useList('/courses/', ['destination'])
 const { data: cities, error: cityError } = useResource(
@@ -11,16 +11,7 @@ const { data: cities, error: cityError } = useResource(
 </script>
 <template>
   <section class="board">
-    <header class="explore">
-      <div>
-        <small>COURSE BOOK</small>
-        <h1>여행 코스</h1>
-        <p>마음에 드는 코스를 내 일정으로 가져와 보세요. 추천을 많이 받은 코스부터 보여 줘요.</p>
-      </div>
-      <BerryWalk class="landscape" />
-    </header>
-    <div class="row spread filters">
-      <RouterLink to="/trips">내 여행에서 코스 공개하기 →</RouterLink>
+    <CommunityTop tab="여행 코스">
       <select
         aria-label="여행지"
         :value="params.destination || ''"
@@ -29,6 +20,10 @@ const { data: cities, error: cityError } = useResource(
         <option value="">모든 여행지</option>
         <option v-for="city in cities" :value="city.id" :key="city.id">{{ city.name }}</option>
       </select>
+    </CommunityTop>
+    <div class="row spread intro">
+      <p>마음에 드는 코스를 내 일정으로 가져와 보세요. 추천을 많이 받은 코스부터 보여 줘요.</p>
+      <RouterLink to="/trips">내 여행에서 코스 공개하기 →</RouterLink>
     </div>
     <p v-if="cityError" role="alert">{{ cityError }}</p>
     <ListResults
@@ -40,14 +35,16 @@ const { data: cities, error: cityError } = useResource(
     >
       <template #empty
         >아직 공개된 코스가 없어요.
-        <RouterLink v-if="params.destination" to="/courses">모든 여행지 보기</RouterLink></template
+        <RouterLink v-if="params.destination" :to="{ name: 'courses' }"
+          >모든 여행지 보기</RouterLink
+        ></template
       >
       <div class="courses">
         <RouterLink
           class="entry"
           v-for="course in data.results"
           :key="course.id"
-          :to="'/courses/' + course.id"
+          :to="{ name: 'course-detail', params: { id: course.id } }"
         >
           <div class="row spread">
             <span class="tag">{{ placeText(course) }}</span
@@ -73,35 +70,16 @@ const { data: cities, error: cityError } = useResource(
 </template>
 
 <style scoped>
-.board .explore {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px 4% 0;
-  background: #e7f4f4;
-  border-radius: 22px;
-  overflow: hidden;
-  margin: 0 0 24px;
+.intro {
+  gap: 8px 20px;
+  margin: 12px 0 18px;
+  color: #50675f;
 }
-.explore small {
-  font: 700 13px var(--site-font);
-  letter-spacing: 0.15em;
-  color: var(--pine);
-}
-.page .board .explore h1 {
-  margin: 2px 0;
-}
-.explore p {
-  margin: 0 0 26px;
+.intro p {
+  margin: 0;
   word-break: keep-all;
 }
-.explore .landscape {
-  width: 45%;
-  margin: 0;
-  align-self: end;
-  border-radius: 0;
-}
-.filters a {
+.intro a {
   text-decoration: none;
   font-weight: 700;
 }
@@ -153,16 +131,5 @@ const { data: cities, error: cityError } = useResource(
 }
 .entry:hover b {
   text-decoration: underline;
-}
-@media (max-width: 700px) {
-  .board .explore {
-    display: block;
-  }
-  .explore .landscape {
-    width: 100%;
-  }
-  .explore p {
-    margin-bottom: 0;
-  }
 }
 </style>
