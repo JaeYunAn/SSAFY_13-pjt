@@ -770,11 +770,14 @@ flowchart TD
     public82{"다른 사람에게 공개할까요?"}
     yes82[("공개로 저장")]
     no82[("비공개로 저장")]
-    list82[/"공개 코스 목록 화면"/]
+    list82[/"공개 코스 목록 화면<br/>(추천 많은 순)"/]
     found82{"공개된 코스가 있나요?"}
     none82[/"볼 수 있는 코스 없음 안내"/]
     detail82[/"코스 상세 화면"/]
-    copyq82{"내 여행으로 복제할까요?"}
+    copyq82{"코스에서 무엇을 할까요?"}
+    react82{"로그인했나요?"}
+    like82[("추천 저장·취소<br/>(다시 누르면 취소)")]
+    talk82[("댓글 저장<br/>(수정·삭제는 작성자만)")]
     login82{"로그인했나요?"}
     auth82[/"로그인 화면 (차트 2-1)"/]
     still82{"아직 공개 중인 코스인가요?"}
@@ -800,8 +803,14 @@ flowchart TD
     found82 -->|아니오| none82
     none82 --> close82
     detail82 --> copyq82
-    copyq82 -->|예| login82
-    copyq82 -->|아니오| close82
+    copyq82 -->|내 여행으로 복제| login82
+    copyq82 -->|추천·댓글| react82
+    copyq82 -->|그만 보기| close82
+    react82 -->|예, 추천| like82
+    react82 -->|예, 댓글| talk82
+    react82 -->|아니오| auth82
+    like82 --> detail82
+    talk82 --> detail82
     login82 -->|예| still82
     login82 -->|아니오| auth82
     auth82 --> detail82
@@ -816,8 +825,8 @@ flowchart TD
 | 이용 상황 | 7번 |
 | 명세서 번호 | F1202, F1205, F1206, F1207, F1208 |
 | Vue 페이지 | `/trips`, `/courses`, `/courses/:id`, `/trips/:id/schedule` |
-| API | `PATCH /api/v1/trips/{id}/`, `GET /api/v1/courses/`, `GET /api/v1/courses/{id}/`, `POST /api/v1/courses/{id}/copies/` |
-| DB 모델 | Trip, TripStay, ScheduleItem |
+| API | `PATCH /api/v1/trips/{id}/`, `GET /api/v1/courses/`, `GET /api/v1/courses/{id}/`, `POST /api/v1/courses/{id}/copies/`, `POST·DELETE /api/v1/courses/{id}/likes/`, `POST /api/v1/courses/{id}/comments/`, `PATCH·DELETE /api/v1/course-comments/{id}/` |
+| DB 모델 | Trip, TripStay, ScheduleItem, CourseLike, CourseComment |
 
 - 코스는 본인이 공개한 것만 다른 사람에게 보입니다.
 - 내 여행(`/trips`)의 "코스 공개" 스위치로 켜고 끕니다. 일정이 있는 여행만 공개할 수 있고, 일정을 모두 지우면 비공개로 돌아갑니다.
@@ -825,6 +834,10 @@ flowchart TD
 - 복제한 코스는 비공개로 시작하고, 고쳐도 원래 코스는 바뀌지 않습니다.
 - 설문 답변과 숙소 위치는 공개 코스에 보이지 않고, 복제할 때도 넘어가지 않습니다.
 - 숙소를 옮기며 여러 도시를 다닌 코스는 목록과 상세에 도시와 박 수(예: 서울 2박 → 부산 2박)와 날마다 묵는 도시를 보여 줍니다. 여행지로 찾으면 그 도시에 묵은 코스도 나옵니다. 복제하면 도시와 박 수만 가져오고 숙소는 비웁니다.
+- 코스 상세에서 **추천**을 누르면 추천이 1 오르고, 한 번 더 누르면 취소됩니다. 한 회원은 한 코스에 한 번만 셉니다. 본인 코스도 추천할 수 있습니다(커뮤니티 좋아요와 같음).
+- 코스 목록은 추천을 많이 받은 코스부터 보여 주고, 추천 수가 같으면 최근 코스가 먼저입니다. 카드마다 추천 수와 댓글 수가 보입니다.
+- 코스 상세 아래에 댓글을 달 수 있습니다. 수정과 삭제는 작성자만 합니다. 로그인하지 않으면 추천을 누를 때 로그인 화면으로 갑니다.
+- 코스를 비공개로 바꾸면 추천과 댓글은 숨기고, 다시 공개하면 그대로 보입니다. 복제한 여행에는 넘어가지 않습니다(2026-12-22 추가).
 
 ---
 

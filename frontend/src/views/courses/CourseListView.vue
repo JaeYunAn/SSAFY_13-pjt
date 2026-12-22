@@ -15,7 +15,7 @@ const { data: cities, error: cityError } = useResource(
       <div>
         <small>COURSE BOOK</small>
         <h1>여행 코스</h1>
-        <p>마음에 드는 코스를 내 일정으로 가져와 보세요.</p>
+        <p>마음에 드는 코스를 내 일정으로 가져와 보세요. 추천을 많이 받은 코스부터 보여 줘요.</p>
       </div>
       <BerryWalk class="landscape" />
     </header>
@@ -59,6 +59,9 @@ const { data: cities, error: cityError } = useResource(
           </div>
           <h2>{{ course.title }}</h2>
           <div>{{ course.start_date }} ~ {{ course.end_date }}</div>
+          <div class="counts">
+            👍 추천 {{ course.like_count }} · 댓글 {{ course.comment_count }}
+          </div>
           <footer class="row spread">
             <span>{{ course.nickname || '여행자' }}</span
             ><b>코스 보기 →</b>
@@ -90,6 +93,7 @@ const { data: cities, error: cityError } = useResource(
 }
 .explore p {
   margin: 0 0 26px;
+  word-break: keep-all;
 }
 .explore .landscape {
   width: 45%;
@@ -104,6 +108,11 @@ const { data: cities, error: cityError } = useResource(
 .board .courses {
   gap: 22px;
   margin-top: 24px;
+}
+.board .courses .counts {
+  color: #31574a;
+  font-size: 14px;
+  font-weight: 600;
 }
 .board .courses .entry {
   display: flex;

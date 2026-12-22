@@ -16,6 +16,12 @@ const start = ref(today)
 // 지난 날짜를 시작일로 고르면 바로 알린다.
 const pastStart = computed(() => startProblem(start.value, '', today))
 const { pending, message, run } = useAction()
+// 추천과 댓글 (API 56~60). 복제와 따로 기다린다.
+const login = computed(() => ({ name: 'login', query: { redirect: route.fullPath } }))
+const draft = ref(''),
+  editing = ref(null),
+  updated = ref('')
+const { pending: busy, message: feedbackError, run: act } = useAction()
 const {
   data: course,
   loading,
@@ -24,9 +30,55 @@ const {
   () => route.params.id,
   async (id) => {
     message.value = ''
+    feedbackError.value = ''
+    draft.value = ''
+    editing.value = null
     return (await client.get('/courses/' + id + '/')).data
   },
 )
+// 추천하면 1 오르고, 다시 누르면 취소한다.
+function like() {
+  if (!auth.isLoggedIn) return router.push(login.value)
+  const item = course.value
+  act(async () => {
+    const path = '/courses/' + item.id + '/likes/'
+    const { data } = item.liked ? await client.delete(path) : await client.post(path)
+    Object.assign(item, data)
+  })
+}
+function addComment() {
+  const item = course.value
+  act(async () => {
+    const { data } = await client.post('/courses/' + item.id + '/comments/', {
+      content: draft.value.trim(),
+    })
+    item.comments.push(data)
+    item.comment_count += 1
+    draft.value = ''
+  })
+}
+function beginEdit(comment) {
+  editing.value = comment.id
+  updated.value = comment.content
+}
+function updateComment(comment) {
+  act(async () => {
+    const { data } = await client.patch('/course-comments/' + comment.id + '/', {
+      content: updated.value.trim(),
+    })
+    Object.assign(comment, data)
+    editing.value = null
+  })
+}
+function removeComment(comment) {
+  const item = course.value
+  if (window.confirm('댓글을 삭제할까요?'))
+    act(async () => {
+      await client.delete('/course-comments/' + comment.id + '/')
+      item.comments = item.comments.filter((c) => c.id !== comment.id)
+      item.comment_count -= 1
+    })
+}
 const days = computed(() => schedulesByDay(course.value.schedules))
 // 숙소를 옮기며 여러 도시에 묵은 코스는 날마다 묵는 도시를 적는다. 숙소는 공개하지 않는다.
 const stays = computed(() => withDates(course.value.stays ?? [], course.value.start_date))
@@ -79,6 +131,19 @@ function copy() {
         {{ course.stays.length ? stayText(course.stays) : course.destination_name || '여행 코스' }}
         · {{ course.start_date }} ~ {{ course.end_date }}
       </p>
+      <div class="row feedback">
+        <button
+          type="button"
+          class="like"
+          :aria-pressed="course.liked"
+          :title="course.liked ? '다시 누르면 추천을 취소해요' : '이 코스를 추천해요'"
+          :disabled="busy"
+          @click="like"
+        >
+          👍 추천 {{ course.like_count }}
+        </button>
+        <a href="#course-comments">댓글 {{ course.comment_count }}</a>
+      </div>
       <div class="itinerary">
         <div v-if="course.schedules.length" ref="trail" class="route-book">
           <p>일정을 선택하면 베리가 그곳으로 이동해요.</p>
@@ -130,11 +195,83 @@ function copy() {
           >
         </aside>
       </div>
+      <p v-if="feedbackError" role="alert">{{ feedbackError }}</p>
+      <section id="course-comments" class="replies">
+        <h2>댓글 {{ course.comments.length }}</h2>
+        <form v-if="auth.isLoggedIn" class="row" @submit.prevent="addComment">
+          <textarea
+            aria-label="새 댓글"
+            rows="2"
+            v-model="draft"
+            required
+            :disabled="busy"
+            placeholder="이 코스에 대한 생각을 남겨 보세요."
+          />
+          <button class="primary" :disabled="busy || !draft.trim()">댓글 등록</button>
+        </form>
+        <p v-else><RouterLink :to="login">로그인</RouterLink> 후 추천과 댓글을 남길 수 있어요.</p>
+        <p v-if="!course.comments.length" class="muted">아직 댓글이 없어요.</p>
+        <div class="comment" v-for="c in course.comments" :key="c.id">
+          <div class="row spread">
+            <strong>{{ c.nickname || '여행자' }}</strong
+            ><span class="muted">{{ koreanDate(c.created_at) }}</span>
+          </div>
+          <form v-if="editing === c.id" class="row" @submit.prevent="updateComment(c)">
+            <textarea aria-label="댓글 수정" v-model="updated" required /><button
+              :disabled="busy || !updated.trim()"
+            >
+              저장</button
+            ><button type="button" @click="editing = null">취소</button>
+          </form>
+          <template v-else>
+            <p class="prose">{{ c.content }}</p>
+            <div v-if="c.is_author" class="row">
+              <button :disabled="busy" @click="beginEdit(c)">수정</button
+              ><button :disabled="busy" @click="removeComment(c)">삭제</button>
+            </div>
+          </template>
+        </div>
+      </section>
     </template>
   </section>
 </template>
 
 <style scoped>
+.feedback {
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 18px;
+}
+.board .feedback .like {
+  border-radius: 24px;
+  color: #285243;
+  border-color: #b9d3c6;
+}
+.board .feedback .like[aria-pressed='true'] {
+  background: #e1f1e8;
+  color: #1d4636;
+  font-weight: 700;
+}
+.replies {
+  margin-top: 28px;
+  padding: clamp(20px, 4vw, 34px);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.replies h2 {
+  margin: 0 0 14px;
+}
+.replies form.row {
+  align-items: stretch;
+}
+.replies textarea {
+  flex: 1;
+  min-width: 0;
+}
+.replies .comment .prose {
+  margin: 6px 0 12px;
+}
 .route-book {
   position: relative;
   padding-left: 68px;

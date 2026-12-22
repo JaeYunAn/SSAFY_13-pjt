@@ -1,21 +1,29 @@
-"""공개 코스 목록과 상세 조회, 내 여행으로 복제 (API 30~32)."""
+"""공개 코스 목록과 상세 조회, 내 여행으로 복제 (API 30~32), 추천과 댓글 (API 56~60)."""
 from datetime import date
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
-from rest_framework import generics, serializers, status
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from rest_framework import generics, permissions, serializers, status
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .dates import check_start
-from .models import ScheduleItem, Trip, TripStay
+from .models import CourseComment, CourseLike, ScheduleItem, Trip, TripStay
 
 
 def public_courses():
     schedules = ScheduleItem.objects.filter(trip_id=OuterRef('pk'))
     return Trip.objects.filter(Exists(schedules), is_public=True)
+
+
+def courses_with_counts():
+    """공개 코스에 추천 수와 댓글 수를 붙인다."""
+    return public_courses().annotate(
+        like_count=Count('course_likes', distinct=True),
+        comment_count=Count('course_comments', distinct=True),
+    )
 
 
 class CourseStaySerializer(serializers.ModelSerializer):
@@ -33,12 +41,14 @@ class CourseSerializer(serializers.ModelSerializer):
     destination_name = serializers.CharField(source='destination.name', default=None)
     # 숙소를 옮기며 여러 도시를 다닌 코스면 도시마다 박 수를 보여 준다. 아니면 빈 목록이다.
     stays = CourseStaySerializer(many=True, read_only=True)
+    like_count = serializers.IntegerField(read_only=True, default=0)
+    comment_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Trip
         fields = (
             'id', 'title', 'nickname', 'destination', 'destination_name', 'stays',
-            'start_date', 'end_date',
+            'start_date', 'end_date', 'like_count', 'comment_count',
         )
 
 
@@ -52,11 +62,31 @@ class PublicScheduleSerializer(serializers.ModelSerializer):
         fields = ('title', 'date', 'start_time', 'end_time', 'attraction', 'attraction_name')
 
 
+class CourseCommentSerializer(serializers.ModelSerializer):
+    """코스 댓글. 작성자는 닉네임만 보여 준다."""
+
+    nickname = serializers.CharField(source='user.nickname', read_only=True)
+    is_author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CourseComment
+        fields = ('id', 'nickname', 'content', 'created_at', 'is_author')
+
+    def get_is_author(self, obj):
+        return self.context['request'].user.pk == obj.user_id
+
+
 class CourseDetailSerializer(CourseSerializer):
     schedules = PublicScheduleSerializer(many=True, read_only=True)
+    comments = CourseCommentSerializer(source='course_comments', many=True, read_only=True)
+    liked = serializers.SerializerMethodField()
 
     class Meta(CourseSerializer.Meta):
-        fields = CourseSerializer.Meta.fields + ('schedules',)
+        fields = CourseSerializer.Meta.fields + ('schedules', 'comments', 'liked')
+
+    def get_liked(self, obj):
+        user = self.context['request'].user
+        return user.is_authenticated and obj.course_likes.filter(user=user).exists()
 
 
 class CourseFilterSerializer(serializers.Serializer):
@@ -68,25 +98,72 @@ class CourseListView(generics.ListAPIView):
     serializer_class = CourseSerializer
 
     def get_queryset(self):
-        courses = public_courses().select_related('user', 'destination').prefetch_related(
+        courses = courses_with_counts().select_related('user', 'destination').prefetch_related(
             'stays__destination'
         )
         filters = CourseFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
         city = filters.validated_data.get('destination')
-        if city is None:
-            return courses
-        # 숙소를 옮기며 그 도시에 묵은 코스도 찾는다.
-        stayed = TripStay.objects.filter(trip_id=OuterRef('pk'), destination_id=city)
-        return courses.filter(Q(destination_id=city) | Q(Exists(stayed)))
+        if city is not None:
+            # 숙소를 옮기며 그 도시에 묵은 코스도 찾는다.
+            stayed = TripStay.objects.filter(trip_id=OuterRef('pk'), destination_id=city)
+            courses = courses.filter(Q(destination_id=city) | Q(Exists(stayed)))
+        # 추천을 많이 받은 코스부터, 같으면 최근에 만든 코스부터 보여 준다.
+        return courses.order_by('-like_count', '-id')
 
 
 class CourseDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = CourseDetailSerializer
-    queryset = public_courses().select_related('user', 'destination').prefetch_related(
-        'schedules__attraction', 'stays__destination'
+    queryset = courses_with_counts().select_related('user', 'destination').prefetch_related(
+        'schedules__attraction', 'stays__destination',
+        Prefetch('course_comments', queryset=CourseComment.objects.select_related('user')),
     )
+
+
+class CourseLikeView(APIView):
+    """API 56·57. 추천하면 1 오르고, 취소하면 내려간다. 같은 회원이 여러 번 눌러도 한 번만 센다."""
+
+    def post(self, request, pk):
+        course = get_object_or_404(public_courses(), pk=pk)
+        _, created = CourseLike.objects.get_or_create(trip=course, user=request.user)
+        return Response(
+            {'liked': True, 'like_count': course.course_likes.count()},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    def delete(self, request, pk):
+        course = get_object_or_404(public_courses(), pk=pk)
+        course.course_likes.filter(user=request.user).delete()
+        return Response({'liked': False, 'like_count': course.course_likes.count()})
+
+
+class CourseCommentCreateView(generics.CreateAPIView):
+    """API 58. 공개 중인 코스에만 댓글을 단다."""
+
+    serializer_class = CourseCommentSerializer
+
+    def perform_create(self, serializer):
+        course = get_object_or_404(public_courses(), pk=self.kwargs['pk'])
+        serializer.save(trip=course, user=self.request.user)
+
+
+class CommentAuthorOnly(permissions.BasePermission):
+    message = '작성자만 수정하거나 삭제할 수 있습니다.'
+
+    def has_object_permission(self, request, view, obj):
+        return obj.user_id == request.user.pk
+
+
+class CourseCommentDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
+    """API 59·60. 작성자만 고치거나 지운다. 비공개로 바뀐 코스의 댓글은 찾을 수 없다."""
+
+    permission_classes = [permissions.IsAuthenticated, CommentAuthorOnly]
+    http_method_names = ['patch', 'delete', 'options']
+    serializer_class = CourseCommentSerializer
+
+    def get_queryset(self):
+        return CourseComment.objects.select_related('user').filter(trip__in=public_courses())
 
 
 class CourseCopySerializer(serializers.Serializer):
