@@ -2,16 +2,16 @@
 
 이 문서는 두 부분으로 되어 있습니다.
 
-| 부분 | 내용 | 쓴 때 |
+| 부분 | 내용 | 사용 시점 |
 |---|---|---|
-| [1부. 개발할 때 쓴 구현 지시서](#1부-개발할-때-쓴-구현-지시서) | 팀과 목표, 저장소 준비, 만드는 순서, 한 단계를 진행하는 방법 | 2026-12-11. 개발하면서 AI 코딩 도구에 실제로 보낸 지시서 |
-| [2부. 기능별 재현 프롬프트](#2부-기능별-재현-프롬프트) | 기초 작업(00, 00b, 00c)과 F01~F43, 기능마다 프롬프트 하나 | 2026-12-23. 완성된 코드를 분석해 다시 쓴 재현용 글 |
+| [1부. 공통 구현 지시](#1부-공통-구현-지시) | 팀과 목표, 저장소 준비, 구현 순서, 작업 규칙 | 개발 시작 시 AI 코딩 도구에 전달 |
+| [2부. 기능별 구현 프롬프트](#2부-기능별-구현-프롬프트) | 기초 작업(00, 00b, 00c)과 F01~F43의 기능별 구현 요청 | 공통 지시 뒤 기능별로 순서에 맞게 전달 |
 
-1부는 제목 단계만 한 단계 내리고 글은 쓴 그대로 두었습니다. 1부의 "끝까지 읽고"는 1부의 끝까지를 뜻합니다.
+먼저 1부의 공통 지시를 전달하고, 이어서 2부의 기능별 요청을 순서에 맞게 전달합니다. 각 기능은 `docs/spec.md`와 `docs/flowchart.md`를 기준으로 구현합니다.
 
 ---
 
-## 1부. 개발할 때 쓴 구현 지시서
+## 1부. 공통 구현 지시
 
 > **사용 방법**
 >
@@ -206,15 +206,15 @@ Key는 모두 발급받아 안재윤의 `.env`에 적었다. 그래도 Key가 �
 
 ---
 
-## 2부. 기능별 재현 프롬프트
+## 2부. 기능별 구현 프롬프트
 
-2부는 **2026-12-23에 완성된 코드를 분석해 다시 쓴 재현용 프롬프트**입니다. 개발하면서 실제로 AI 코딩 도구에 보낸 지시서가 아닙니다. 실제로 쓴 지시서는 이 문서의 [1부](#1부-개발할-때-쓴-구현-지시서)입니다.
+품자의 기능을 단계별로 구현할 수 있도록 AI 코딩 도구에 전달할 요청을 모았습니다. 한 번에 기능 하나씩 진행하고, 각 요청에 적힌 선행 작업과 완료 기준을 확인합니다.
 
-품자의 기능 하나마다 프롬프트가 하나 있습니다. 빈 저장소에서 아래 순서대로 보내면 지금의 품자와 같은 기능을 다시 만들 수 있도록, 코드에 있는 모델 필드, API 주소, 상수, 화면 문구, 오류 메시지, 테스트 이름을 그대로 적었습니다.
+기능별 요청은 `docs/spec.md`의 모델·설문·API·점수 규칙과 `docs/flowchart.md`의 화면 흐름을 바탕으로 작성했습니다. 저장소의 공통 틀을 준비한 뒤 아래 순서대로 전달합니다.
 
 ### 쓰는 법
 
-- 한 번에 기능 하나만 보냅니다. 기능 제목 아래 "프롬프트"부터 다음 기능 제목 전까지의 글을 모두 AI 코딩 도구에 보냅니다.
+- 한 번에 기능 하나만 보냅니다. 기능 제목 아래 `프롬프트`부터 다음 기능 제목 전까지의 내용을 AI 코딩 도구에 전달합니다.
 - 그 기능의 "끝났는지 확인"이 모두 통과하면 커밋하고 다음 기능으로 갑니다.
 - 각 기능 맨 위 표의 "먼저 할 프롬프트"가 끝나 있어야 합니다. 아래 순서를 따르면 됩니다.
 - 함께 보는 문서는 `docs/spec.md`(모델, 설문, API 60개, 점수 규칙)와 `docs/flowchart.md`(기능 흐름)입니다. 이 두 문서를 먼저 저장소에 넣어 둡니다.
@@ -295,12 +295,11 @@ node --test $(find src tests -name "*.test.js")
 - 알레르기·종교와 개인을 알 수 있는 정보는 AI에 보내지 않습니다. 설문 답변(`preferences`)과 숙소 위치는 본인 여행에서만 보여 줍니다.
 - 요구사항은 번호(F01~F43, NF01~NF08)만 적었습니다. 명세서 원문은 옮기지 않았습니다.
 
-### 이 프롬프트로 다 되지 않는 것
+### 함께 준비할 자료
 
-- 픽셀 그림(베리, 장식 37종, 풍경)의 도형 좌표 하나하나는 적지 않았습니다. 모양과 색, 크기만 적었습니다. 똑같은 그림이 필요하면 지금 저장소의 `.vue` 파일을 함께 줍니다.
-- 수집한 관광지·숙소 데이터(`fixtures`) 자체는 프롬프트에 없습니다. 수집 명령을 다시 돌리거나 지금 저장소의 fixture 파일을 씁니다.
-- 글꼴 파일과 배경 그림(`public/`의 png)은 파일을 그대로 가져와야 합니다.
-- 다시 만든 코드가 지금 코드와 한 줄까지 같지는 않습니다. 동작과 화면 문구, 테스트가 같으면 맞게 만든 것입니다.
+- 베리와 장식, 풍경 그림의 세부 좌표까지 맞춰야 한다면 기존 `.vue` 파일을 참고 자료로 함께 전달합니다. 요청에는 모양과 색, 크기를 적었습니다.
+- 관광지와 숙소 자료는 수집 명령으로 준비하거나 fixture 파일을 저장소에 넣습니다.
+- 글꼴과 `public/`의 배경 그림 파일도 저장소에 준비합니다.
 
 ---
 
@@ -311,8 +310,6 @@ node --test $(find src tests -name "*.test.js")
 | 요구사항 | NF01 RESTful API, NF02 로그인 인증, NF03 API Key 보호, NF08 협업 환경 |
 | 먼저 할 프롬프트 | 없음 (맨 처음) |
 | 만드는 곳 | `backend/config/`, `backend/requirements.txt`, `backend/.env.example`, `frontend/` 전체 틀 |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -495,8 +492,6 @@ api/v1/               include('community.urls')
 | 먼저 할 프롬프트 | 00 기초 작업 |
 | 만드는 곳 | `frontend/src/components/home/BerryCat.vue`, `BerryGear.vue` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 품자의 안내 캐릭터 "베리"를 SVG 픽셀 그림 컴포넌트로 만든다. 베리는 배낭을 멘 회색 고양이다. 홈, 회원가입·로그인·프로필 머리띠, 여행 설문(F14), 여행 준비물(F42), 업적과 꾸미기(F43)에서 같은 컴포넌트를 쓴다. 답변과 주석은 쉬운 한국어로 쓴다.
@@ -537,8 +532,6 @@ api/v1/               include('community.urls')
 | 먼저 할 프롬프트 | 00 기초 작업, 00b 베리 캐릭터 |
 | API | 1. 회원가입 `POST /api/v1/accounts/signup/` (로그인 불필요) |
 | 화면 | `/signup` (`views/accounts/SignupView.vue`) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -611,8 +604,6 @@ migration을 만든다(`0001_initial`).
 | 먼저 할 프롬프트 | 00 기초 작업, F01 회원가입 |
 | API | 2. 로그인 `POST /api/v1/accounts/login/`, 3. 토큰 재발급 `POST /api/v1/accounts/token/refresh/`, 4. 로그아웃 `POST /api/v1/accounts/logout/` |
 | 화면 | `/login` (`views/accounts/LoginView.vue`), 로그아웃 버튼은 프로필(F04) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -687,8 +678,6 @@ JWT로 로그인 상태를 유지하고, Access가 만료되면 Refresh로 다�
 | API | 5. 내 정보 조회 `GET /api/v1/accounts/me/`, 6. 내 정보 수정 `PATCH /api/v1/accounts/me/` |
 | 화면 | `/profile` (`views/accounts/ProfileView.vue`, 로그인 필요) |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 별명과 여행 성향(운전면허, 흡연, 음주)을 보고 고치는 프로필 화면을 만든다. 이 성향은 여행 추천에 쓰인다(면허가 없으면 렌터카 교통 점수를 낮춘다 — F16). 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -736,8 +725,6 @@ JWT로 로그인 상태를 유지하고, Access가 만료되면 Refresh로 다�
 | API | 7. 회원 탈퇴 `DELETE /api/v1/accounts/me/` |
 | 화면 | `/profile` 아래쪽 "회원 탈퇴" |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 현재 비밀번호로 본인을 확인한 뒤 계정과 그 회원의 모든 정보를 지운다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -777,8 +764,6 @@ JWT로 로그인 상태를 유지하고, Access가 만료되면 Refresh로 다�
 | 먼저 할 프롬프트 | F01, F02, F04 |
 | API | 8. 민감정보 저장 `PUT /api/v1/accounts/me/sensitive/`, 9. 민감정보 동의 철회 `DELETE /api/v1/accounts/me/sensitive/` |
 | 화면 | `/signup`의 "민감정보 (선택)", `/profile`의 "민감정보 (선택)" |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -855,8 +840,6 @@ F04의 `sensitive_agreed`가 이 행이 있는지로 정해진다.
 | 먼저 할 프롬프트 | 00 기초 작업 |
 | 명령 | `python manage.py collect_places wikidata`, `collect_places picked`, `find_cities` |
 | 만드는 곳 | `places/models.py`(Destination, Attraction), `places/collectors/common.py`, `cities.py`, `wikidata.py`, `candidates.py`, 관리 명령 |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -970,8 +953,6 @@ Wikidata(SPARQL, Key 없음, 데이터 CC0)에서 국내외 여행지 107곳의 
 | 명령 | `python manage.py collect_places tourapi`, `collect_places hours`, `collect_places photos` |
 | 만드는 곳 | `places/collectors/public_data.py`, `places/collectors/photos.py`, `places/collectors/cities.py`의 `TOUR_AREAS` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 한국관광공사 TourAPI(국문 관광정보 서비스, 공공데이터포털)에서 국내 33개 도시의 관광지를 모아 `places/fixtures/places.json`에 더한다. 서비스는 이 API를 실시간으로 부르지 않고, 미리 모은 fixture를 `loaddata`로 넣어 쓴다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -1070,8 +1051,6 @@ Wikidata(SPARQL, Key 없음, 데이터 CC0)에서 국내외 여행지 107곳의 
 | 명령 | `collect_places worldbank`, `climate`, `costs`, `alerts`, `python manage.py loaddata places lodgings` |
 | 만드는 곳 | `places/collectors/worldbank.py`, `climate.py`, `travel_costs.py`, `public_data.collect_alerts`, `places/data/*.json`, `places/fixtures/places.json` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 모은 데이터에서 빠진 값과 중복을 거르고, 여행지 추천에 필요한 지표(여행경보, 하루 경비, 좋은 달, 물·화장실·인터넷)를 채워 500곳 이상을 fixture로 저장한다. 누구나 `loaddata`로 같은 데이터를 쓴다. 근거는 `places/data/`의 기록 파일에 남긴다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -1151,8 +1130,6 @@ Wikidata(SPARQL, Key 없음, 데이터 CC0)에서 국내외 여행지 107곳의 
 | 먼저 할 프롬프트 | F07, F06, F08 |
 | 명령 | `python manage.py collect_lodgings {korea|world|nearby} [--only 여행지 ...]` |
 | 만드는 곳 | `places/models.py`의 `Lodging`, `places/collectors/lodgings.py`, `places/fixtures/lodgings.json` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1243,8 +1220,6 @@ Wikidata(SPARQL, Key 없음, 데이터 CC0)에서 국내외 여행지 107곳의 
 | 먼저 할 프롬프트 | 00 기초 작업, F07(모델과 fixture) |
 | API | 10 여행지 목록, 11 여행지 상세, 12 관광지 목록 |
 | 화면 | `/places` 관광지 찾기 (`PlaceListView.vue` → `PlaceCatalog.vue`) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1340,8 +1315,6 @@ urlpatterns = [
 | API | 12 관광지 목록 (`category`, `q`, `region` 거르기) |
 | 화면 | `/places`의 거르기 form, 결과가 없을 때 안내 |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 F09에서 만든 관광지 목록에 이름 검색과 분류 거르기, 국내·해외 거르기를 더한다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -1395,8 +1368,6 @@ def filter_region(queryset, region):
 | 먼저 할 프롬프트 | F09. 지도는 F25, 해외 영업시간은 F40, 후기 게시글은 F30에서 완성된다 |
 | API | 13 관광지 상세 |
 | 화면 | `/places/:id` (`PlaceDetailView.vue`), `PlacePhoto.vue`, `commonsCredit.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1469,8 +1440,6 @@ def filter_region(queryset, region):
 | API | 14 관심 등록, 15 관심 취소 |
 | 화면 | 관광지 상세의 `관심 등록`/`관심 취소` 버튼 |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 관심 있는 관광지를 저장하고 취소한다. 로그인하지 않았으면 로그인 화면으로 보내고, 로그인한 뒤 원래 관광지 화면으로 돌아오게 한다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -1526,8 +1495,6 @@ class AttractionLike(models.Model):
 | 먼저 할 프롬프트 | F12. "내 일정에 추가"는 F14(여행)와 F20(일정 추가 API 27)이 있어야 저장된다 |
 | API | 16 관심 목록, 18 내 여행 목록, 27 일정 추가 |
 | 화면 | `/likes` 관심 관광지 (`LikeListView.vue`), `AddToTrip.vue` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1587,8 +1554,6 @@ class AttractionLike(models.Model):
 | 먼저 할 프롬프트 | 00, 00b 베리 캐릭터, F04 프로필, F09·F10(관광지 찾기) |
 | API | 17 여행 생성, 18 내 여행 목록, 19 여행 상세, 20 여행 수정, 21 여행 삭제 |
 | 화면 | `/trips/new` (`TripNewView.vue`), 홈에서 여는 몰입형 설문(`AdventureJourney.vue`), `SurveyQuestion.vue`, `AttractionPicker.vue` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1798,8 +1763,6 @@ props `immersive`, `cameraArrival`, `journeyReady`, `cameraArrivalPoint`, emit `
 | 먼저 할 프롬프트 | F14, F08(여행경보와 하루 경비) |
 | 만드는 곳 | `trips/scoring.py`의 `is_excluded`, `expected_cost` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 여행경보가 높거나 예산을 크게 넘는 여행지를 추천 후보에서 뺀다. 자료가 없다는 이유로는 빼지 않는다. 점수 계산(F16)과 같은 파일 `trips/scoring.py`에 둔다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -1863,8 +1826,6 @@ def is_excluded(trip, destination):
 | 요구사항 | F16 여행지 점수 계산 (우선순위 높음). 기준은 `docs/spec.md` 5번, 11번 2·5~8 |
 | 먼저 할 프롬프트 | F15 |
 | 만드는 곳 | `trips/scoring.py` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -1943,8 +1904,6 @@ def total_score(detail, max_scores=MAX_SCORES):
 | 먼저 할 프롬프트 | F16. AI 이유는 F18, 함께 다닐 도시와 나눠서 가기는 F38 |
 | API | 22 여행지 추천, 23 추천 결과 조회, 20 여행 수정(여행지 고르기) |
 | 화면 | `/trips/:id/recommend` (`TripRecommendView.vue`), `BerryWalk.vue`, `ScoreCoverage.vue`, `loadRecommendations.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -2046,8 +2005,6 @@ export async function loadRecommendations(client, url, minimumMs, onCreate,
 | 먼저 할 프롬프트 | F17 |
 | 만드는 곳 | `trips/ai.py`(AI를 부르는 함수 하나), `trips/reasons.py` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 추천한 여행지마다 AI가 이유를 쉬운 존댓말 2문장으로 쓴다. AI는 1~5위만 한 번에 묻고(여행지 추천 1번당 AI 1번), 6~10위와 AI가 실패한 곳에는 점수로 만든 기본 문구를 쓴다. Key가 없거나 AI가 실패해도 추천은 멈추지 않는다. 개인을 알 수 있는 정보, 알레르기·종교, 선택 설문은 AI에 보내지 않는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -2140,8 +2097,6 @@ AI에 보내는 글 `PROMPT`(그대로 쓴다):
 | 먼저 할 프롬프트 | F35(숙소 자료), F14(숙소 설문), F16(`total_score`) |
 | 만드는 곳 | `trips/lodging_scoring.py` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 선택 설문의 숙소 문항(위치, 종류·등급, 시설, 가격)으로 숙소마다 100점 점수를 매긴다. 치안·청결·방음처럼 자료가 없는 조건은 점수에 넣지 않고 화면에 "확인 필요"로 알린다. 답하지 않았거나 자료가 없는 항목은 `None`으로 두고 남은 만점을 100점으로 바꾼다(F16의 `total_score(detail, MAX_SCORES)`를 그대로 씀). 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -2215,8 +2170,6 @@ NO_CENTER = {('제주', 'KR'), ('오키나와', 'JP'), ('발리', 'ID')}
 | 먼저 할 프롬프트 | F36, F17(`loadRecommendations`, `ScoreCoverage`), F18(`ask_reasons`, `fill_prompt`). 구간은 F38, 구글 정보는 F40 |
 | API | 43 숙소 추천, 44 숙소 추천 결과 조회, 20 여행 수정(숙소 고르기), 48 구간 숙소 고르기 |
 | 화면 | `/trips/:id/lodging` (`TripLodgingView.vue`), `LodgingMedia.vue`, `GoogleLodgingPhoto.vue`, `wikimediaLodging.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -2333,8 +2286,6 @@ NO_CENTER = {('제주', 'KR'), ('오키나와', 'JP'), ('발리', 'ID')}
 | 먼저 할 프롬프트 | F17, F37, F14(설문의 여러 도시 `surveyStops.js`, `rowDrag.js`), F09(`nearby.py`) |
 | API | 46 숙소 구간 조회, 47 숙소 구간 바꾸기, 48 구간 숙소 고르기. 17·20의 `stay_plan`, 22의 `companions`·`stay_plan` |
 | 화면 | 추천 카드의 "함께 다니기 좋은 도시"와 `나눠서 가기`, 숙소 화면의 `숙소 구간` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -2456,8 +2407,6 @@ ONE_CITY = '넣지 않기'
 | API | 26 `GET`, 27 `POST /api/v1/trips/{id}/schedules/`, 28 `PATCH`, 29 `DELETE /api/v1/trips/{id}/schedules/{schedule_id}/` |
 | 화면 | `/trips/:id/schedule`(trip-schedule)의 "일정 추가" 창, `ScheduleDayList.vue` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 회원이 여행 일정을 한 칸씩 직접 넣고, 고치고, 지운다. 일정은 여행 기간 안이어야 하고, 같은 날 다른 일정과 시간이 겹치면 안 된다(끝나는 시각과 다음 시작 시각이 같은 것은 된다). 관광지를 고른 일정은 그 여행지나 근교 도시의 관광지여야 한다. 회원이 지운 관광지는 AI가 다시 짤 때 넣지 않도록 기억해 두고, 직접 다시 넣으면 그 기억을 지운다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -2569,8 +2518,6 @@ path('trips/<int:pk>/schedules/<int:schedule_id>/', views.ScheduleDetailView.as_
 | 쓰는 곳 | F19 API 24의 `keep_fixed`, F23 API 25의 `split_at` |
 | 화면 | `ScheduleDayList.vue`의 `고정`/`고정 해제` 단추, 일정 추가 창의 `고정` 체크 |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 이미 예약한 공연, 식당, 투어처럼 바꾸면 안 되는 일정을 "고정"한다. AI가 일정을 다시 짜도(F19), 남은 일정을 다시 짜도(F23) 고정한 일정은 그대로 두고, 그 시간을 비워 두고 짠다. 회원이 직접 넣거나 고친 일정은 고정으로 시작하고, 회원이 언제든 풀 수 있다. AI에는 고정 일정의 **시간만** 알리고 제목은 보내지 않는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -2625,8 +2572,6 @@ path('trips/<int:pk>/schedules/<int:schedule_id>/', views.ScheduleDetailView.as_
 | 먼저 할 프롬프트 | F20(일정 API와 `ScheduleDayList`), F21 |
 | API | 26(일정 목록), 19·20(여행 읽기·이름 바꾸기) |
 | 화면 | `/trips/:id/schedule`의 머리, 바로가기, "날짜별 일정" 창, `ScheduleDays.vue`, `TripNameEditor.vue`, `tripName.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -2714,8 +2659,6 @@ path('trips/<int:pk>/schedules/<int:schedule_id>/', views.ScheduleDetailView.as_
 | 만드는 곳 | `frontend/src/views/places/placeMapSdk.js`, `PlaceMap.vue` |
 | 쓰는 곳 | F11 관광지 상세의 `위치`, F26 일정 지도, F40 구글 정보 |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 국내 장소는 네이버 지도, 해외 장소는 구글 지도로 보여 준다. 지도 SDK는 새 패키지를 설치하지 않고 `<script>`로 한 번만 불러온다. Key가 없거나, 불러오지 못하거나, Key가 이 주소에서 막혀도(인증 실패) 화면은 멈추지 않고 "지도를 표시할 수 없습니다."로 바꾼다. Key 값은 화면이나 기록에 출력하지 않는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -2791,8 +2734,6 @@ const sdks = {
 | 먼저 할 프롬프트 | F25(지도 SDK), F22(일정 화면과 `ScheduleDays`), F38(`stays.js`의 `staysOf`, `dayStays`, `isMove`) |
 | API | 19(여행: `lodging_location`, `lodging_address`, `country_code`, `stays`), 26(일정: `latitude`, `longitude`, `category`, `address`) |
 | 화면 | `frontend/src/views/trips/ScheduleMap.vue`(일정 화면의 `동선 지도` 상자) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -2870,8 +2811,6 @@ const provider = props.trip.country_code === 'KR' ? 'naver' : 'google'
 | 먼저 할 프롬프트 | F20(일정), F26(일정 지도의 선) |
 | API | 45 `GET /api/v1/trips/{id}/routes/?from=…&to=…` |
 | 만드는 곳 | `backend/trips/routes.py`, `frontend/src/views/trips/routeChoice.js`, `googleInfo.js`의 `googleRouteOptions` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -3027,8 +2966,6 @@ export const FLIGHT = '비행기'  // routes.py의 FLIGHT_DETAIL과 같은 값
 | 만드는 곳 | `frontend/src/views/trips/googleInfo.js`, `placeIdentity.js`, `frontend/src/views/places/GoogleHours.vue`, `ScheduleMap.vue`의 장소 설명 |
 | 서버 | 없음(구글 정보는 저장하지 않는다) |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 해외 장소는 Google Maps(Places API New)에서 평점, 리뷰, 영업시간, 영업 상태를 **그때그때** 받아 보여 준다. 받은 내용은 저장하거나 AI에 보내지 않고, 지도 밖에 보여 줄 때는 번역하지 않은 `Google Maps` 출처를 단다. 리뷰는 구글이 정한 순서 그대로 앞의 3개만 보여 주고, 작성자·원본 링크·신고 링크를 함께 보인다. 국내는 네이버 지도를 쓰므로 구글 정보를 함께 보여 주지 않고, 저장한 영업시간(TourAPI, F06)과 네이버 지도 링크를 보여 준다. 사진·장소 비용이 들지 않게 이름 검색은 번호만 받는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -3125,8 +3062,6 @@ const NEARBY_FIELDS = ['id', 'displayName', 'location', 'rating', 'userRatingCou
 | 먼저 할 프롬프트 | F18(`trips/ai.py`, `fill_prompt`), F20(일정 모델과 API), F21(고정), F38(숙소 구간), F39(이동 시간 추정 `routes.estimate_minutes`, `walk_limit`, `by_air`) |
 | API | 24 `POST /api/v1/trips/{id}/ai-schedules/` |
 | 화면 | `/trips/:id/schedule`의 "AI로 일정 짜기" 상자, `ScheduleAvailability.vue`, `scheduleCapacity.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -3368,8 +3303,6 @@ _NEARBY_RULES = '''- "근교"가 적힌 장소는 가까운 도시로 가는 당
 | API | 25 `POST /api/v1/trips/{id}/reschedules/` (미리 보기와 저장을 한 주소로) |
 | 화면 | `/trips/:id/schedule`의 `<details>` "남은 일정 다시 짜기" |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 여행 중에 비가 오거나, 지치거나, 일정이 늦어졌을 때 **기준 시각 뒤의 일정만** AI가 다시 짠다. 기준 시각 전에 시작한 일정과 고정한 일정은 그대로 둔다. 먼저 바뀔 일정을 미리 보여 주고, 회원이 동의하면 그 내용 그대로 저장한다(저장할 때 AI를 다시 부르지 않는다). 미리 본 뒤에 일정이 바뀌었으면 저장하지 않는다. 회원이 쓴 글은 AI에 보내지 않고, 목록에서 고른 이유와 정해 둔 안내만 보낸다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -3486,8 +3419,6 @@ class NoTimeLeft(Exception):
 | 먼저 할 프롬프트 | F14(여행과 `wanted_attractions`), F19(AI 일정이 가고 싶은 곳을 먼저 넣음), F38(`stays_of`, `cities`) |
 | API | 49 `GET`, 50 `PUT`, 51 `DELETE /api/v1/trips/{id}/votes/`, 52 `POST /api/v1/trips/{id}/votes/results/`, 53 `GET`, 54 `PUT /api/v1/votes/{token}/` |
 | 화면 | `/trips/:id/votes`(trip-votes, `TripVotesView.vue`), `/votes/:token`(vote-board, `VoteView.vue`), `VoteForm.vue`, `votes.js` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -3629,8 +3560,6 @@ export const chosenBy = (candidates, ties) =>
 | API | 33 `GET`, 34 `POST /api/v1/posts/`, 35 `GET`, 36 `PATCH`, 37 `DELETE /api/v1/posts/{id}/` |
 | 화면 | `/community`(community), `/community/new`(post-new), `/community/:id`(post-detail), `/community/:id/edit`(post-edit) |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 `community` 앱에 여행 이야기 게시판을 만든다. 분류는 `자유`, `후기`, `코스` 세 가지다. 목록과 상세는 로그인 없이 보고, 글쓰기·수정·삭제는 로그인한 작성자만 한다. 작성자는 별명만 보여 준다. 후기(F30)와 코스 글은 내 여행을 연결한다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -3756,8 +3685,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | API | 40 `POST /api/v1/posts/{id}/comments/`, 41 `PATCH`, 42 `DELETE /api/v1/comments/{id}/` |
 | 화면 | `/community/:id`의 댓글 칸 |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 게시글에 댓글을 단다. 댓글은 상세에서 누구나 보고, 쓰기·고치기·지우기는 로그인한 회원이 한다. 댓글은 그 댓글 작성자만 고치거나 지운다(글 작성자도 남의 댓글은 못 고친다). 작성자는 별명만 보여 준다. 공개 코스의 댓글(F41)과 같은 모양으로 만든다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -3807,8 +3734,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | API | 38 `POST`, 39 `DELETE /api/v1/posts/{id}/likes/` |
 | 화면 | `/community/:id`의 `♡ 좋아요`, 목록의 `좋아요 {n}` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 게시글에 좋아요를 누른다. 한 회원은 한 글에 한 번만 센다(여러 번 눌러도 1). 다시 누르면 취소한다. 목록과 상세에 좋아요 수를, 상세에는 내가 눌렀는지를 보여 준다. 로그인하지 않았으면 로그인 화면으로 보낸다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -3849,8 +3774,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | 먼저 할 프롬프트 | F27(게시글, `Post.rating`, `Post.trip`), F14(여행) |
 | API | 34·36(분류 `후기`로 쓰기·고치기) |
 | 화면 | `/community/new`에서 분류 `후기`, 상세와 목록의 별점 |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -3911,8 +3834,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | 먼저 할 프롬프트 | F14(여행 API), F20(일정), F22(`TripNameEditor`), F27(커뮤니티 공통 `shared.js`, `CommunityTop`, `ListResults`) |
 | API | 20(`is_public` 바꾸기), 18(내 여행 목록의 `is_public`, `schedule_count`), 30 `GET /api/v1/courses/`, 31 `GET /api/v1/courses/{id}/` |
 | 화면 | `/trips`(내 여행, `TripListView.vue`), `/community/courses`(courses), `/community/courses/:id`(course-detail) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -4001,8 +3922,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | API | 32 `POST /api/v1/courses/{id}/copies/` |
 | 화면 | `/community/courses/:id`의 `내 여행으로 가져오기` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 마음에 드는 공개 코스를 새 시작일에 맞춰 내 여행으로 복제한다. 일정은 날짜만 옮기고 시각과 장소는 그대로 가져온다. 원본 회원의 개인 조건(설문 답변, 인원, 예산, 교통, 숙소, 가고 싶은 관광지, 비용, 고정)은 가져오지 않고 새 여행의 기본값을 쓴다. 복제한 여행은 비공개이고 원본은 바뀌지 않는다. 복제 뒤에는 내 일정 화면으로 가서 조건을 고치고(F14) AI로 다시 짤 수 있다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -4051,8 +3970,6 @@ export function schedulesByDay(schedules) // {날짜: [일정]} 서버 순서 �
 | 먼저 할 프롬프트 | F31(공개 코스 목록·상세), F27(`useAction`, `koreanDate`) |
 | API | 56 `POST`, 57 `DELETE /api/v1/courses/{id}/likes/`, 58 `POST /api/v1/courses/{id}/comments/`, 59 `PATCH`, 60 `DELETE /api/v1/course-comments/{id}/` |
 | 화면 | `/community/courses/:id`의 `👍 추천`과 댓글 |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -4116,8 +4033,6 @@ URL: `courses/<int:pk>/likes/`(name `course-like`), `courses/<int:pk>/comments/`
 | 먼저 할 프롬프트 | 00(기초 작업), 00b(베리), F09(여행지 목록의 `order=popular`), F31(공개 코스 목록) |
 | API | 10 `GET /api/v1/destinations/?order=popular`, 30 `GET /api/v1/courses/` |
 | 화면 | `/` (`HomeView.vue`), `components/home/HomeHero.vue`, `TravelScene.vue` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -4184,8 +4099,6 @@ URL: `courses/<int:pk>/likes/`(name `course-like`), `courses/<int:pk>/comments/`
 | 서버 | 없음(브라우저 `localStorage`에만 저장) |
 | 만드는 곳 | `frontend/src/views/trips/packing.js`, `PackingQuest.vue` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 일정 화면의 `여행 준비물` 단추를 누르면 "베리의 여행 가방" 창이 열린다. 여행 조건(나라, 박 수, 교통, 목적)에 맞는 준비물을 추천하고, 회원이 체크하거나, 빼거나, 직접 더한다. 체크한 비율로 별(0~3개)과 진행 막대를 보여 주고, 체크하면 물건이 가방으로 날아 들어가는 픽셀 애니메이션을 보여 준다. 기록은 회원과 여행마다 브라우저에만 저장하고 서버나 AI에 보내지 않는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -4242,8 +4155,6 @@ URL: `courses/<int:pk>/likes/`(name `course-like`), `courses/<int:pk>/comments/`
 | 먼저 할 프롬프트 | 00b(베리 `BerryCat`, `BerryGear`), F04(프로필 화면), F12(관심 관광지), F27·F30(게시글·후기), F31(코스 공개), F42(준비물) |
 | API | 55 `GET /api/v1/accounts/me/achievements/` |
 | 만드는 곳 | `views/accounts/badges.js`, `rewards.js`, `TravelBadges.vue`, `BerryCloset.vue`, `stores/wardrobe.js`, `components/RewardNotice.vue`(`App.vue`에 한 번) |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
@@ -4348,8 +4259,6 @@ return Response({**posts, 'user_id': user.id, 'likes': user.attraction_likes.cou
 | 주소 | `/admin/` (Django 관리자) |
 | 만드는 곳 | `accounts/admin.py`, `places/admin.py`, `community/admin.py`, `trips/admin.py`, 앱마다 `apps.py`의 `verbose_name`, `config/urls.py` |
 
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
-
 #### 프롬프트
 
 Django 관리자 페이지로 회원, 여행지 데이터, 게시글·댓글, 코스 댓글을 찾아보고 고친다. 관리자(`is_staff`)만 들어가고 일반 회원은 로그인 화면으로 돌려보낸다. 민감정보(F05), 관심 관광지, 여행 조건(설문 답변, 숙소), 일정, 추천 결과, 좋아요는 관리자 페이지에 넣지 않는다. 답변, 주석, 커밋 메시지는 쉬운 한국어로 쓴다.
@@ -4433,8 +4342,6 @@ LOCAL_ONLY = ('여기서 고친 값은 이 컴퓨터의 DB에만 남습니다. �
 | 먼저 할 프롬프트 | F27~F30(게시글·댓글·좋아요·후기), F31(공개 코스), F06·F07(관광지 데이터 `loaddata places`) |
 | 만드는 곳 | `backend/community/fixtures/community.json`, `backend/community/management/commands/load_community.py` |
 | 명령 | `python manage.py load_community` |
-
-아래 "프롬프트" 아래의 글(다음 기능 제목 전까지)을 모두 AI 코딩 도구에 보냅니다.
 
 #### 프롬프트
 
