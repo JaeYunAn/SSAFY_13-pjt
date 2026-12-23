@@ -212,7 +212,7 @@ watch(
     </header>
 
     <div v-if="loading" class="waiting" role="status">
-      <BerryWalk />
+      <BerryWalk luggage />
       <p>{{ recommendationMessage(profile?.nickname, 'destination') }}</p>
     </div>
     <p v-else-if="error" role="alert">

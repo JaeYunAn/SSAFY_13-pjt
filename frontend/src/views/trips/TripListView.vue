@@ -1,6 +1,7 @@
 ﻿<script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import AdventureJourney from '@/components/home/AdventureJourney.vue'
 import BerryWalk from './BerryWalk.vue'
 import client from '@/api/client'
 import { accountError } from '@/views/accounts/accountForm'
@@ -8,6 +9,7 @@ import TripNameEditor from './TripNameEditor.vue'
 import { renamedNotice } from './tripName'
 import './trips.css'
 
+const adventureOpen = ref(false)
 const trips = ref([])
 const page = ref(1)
 const requestedPage = ref(1)
@@ -124,10 +126,15 @@ onMounted(() => load(1))
       <div>
         <small>MY TRAVEL LOG</small>
         <h1>내 여행</h1>
-        <RouterLink :to="{ name: 'trip-new' }">＋ 새 여행 만들기</RouterLink>
+        <button type="button" class="new-trip" @click="adventureOpen = true">
+          ＋ 새 여행 만들기
+        </button>
       </div>
       <BerryWalk transparent class="landscape" />
     </header>
+    <Teleport to="body">
+      <AdventureJourney v-if="adventureOpen" fade @close="adventureOpen = false" />
+    </Teleport>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
     <p v-if="loading" role="status">여행을 불러오는 중입니다.</p>
     <p v-else-if="error" role="alert">
@@ -143,7 +150,7 @@ onMounted(() => load(1))
         <li v-for="trip in trips" :key="trip.id" class="box">
           <div class="dates">
             <span>{{ trip.start_date }} ~ {{ trip.end_date }}</span
-            ><strong>일정 {{ trip.schedule_count }}개</strong>
+            ><span>일정 {{ trip.schedule_count }}개</span>
           </div>
           <TripNameEditor
             v-if="renamingId === trip.id"
@@ -162,11 +169,14 @@ onMounted(() => load(1))
               :id="`rename-button-${trip.id}`"
               type="button"
               class="rename-open"
+              title="이름 바꾸기"
               :aria-label="`${trip.title} 이름 바꾸기`"
               :disabled="deletingId !== null || renameBusy"
               @click="startRename(trip)"
             >
-              ✎ 이름 바꾸기
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+              </svg>
             </button>
           </div>
           <p>
@@ -186,12 +196,16 @@ onMounted(() => load(1))
             </RouterLink>
             <button
               class="delete-trip"
+              title="여행 삭제"
               type="button"
               :disabled="deletingId !== null || publicSaving || renameBusy"
               :aria-label="`${trip.title} 삭제`"
               @click="removeTrip(trip)"
             >
-              {{ deletingId === trip.id ? '삭제 중…' : '여행 삭제' }}
+              <span v-if="deletingId === trip.id">삭제 중…</span>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+              </svg>
             </button>
           </div>
           <p v-if="deleteError?.id === trip.id" role="alert">{{ deleteError.message }}</p>
@@ -290,7 +304,7 @@ header small {
   letter-spacing: 0.14em;
   color: var(--pine);
 }
-.page header a {
+.page .travel-log .new-trip {
   display: inline-block;
   background: var(--pine);
   color: white;
@@ -299,7 +313,7 @@ header small {
   padding: 10px 18px;
   font-weight: bold;
 }
-.page header a:hover {
+.page .travel-log .new-trip:hover {
   background: #33664e;
 }
 .page .trip-page header h1 {
@@ -344,13 +358,9 @@ header .landscape {
   font-size: 14px;
   color: #4e675b;
 }
-.dates strong {
-  background: var(--sage);
-  padding: 4px 10px;
-  border-radius: 8px;
-}
 .my-trips h2 {
-  margin: 18px 0 0;
+  margin: 0;
+  min-width: 0;
   font-size: 23px;
   letter-spacing: -0.035em;
 }
@@ -359,20 +369,34 @@ header .landscape {
 }
 .trip-title {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 12px;
+  gap: 4px;
 }
-.trip-title .rename-open {
-  padding: 4px 10px;
-  border: 1px solid var(--edge);
-  color: #4e675b;
-  font-size: 13px;
-  font-weight: 700;
+.page .my-trips button:is(.rename-open, .delete-trip) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #586b63;
 }
-.trip-title .rename-open:hover:not(:disabled) {
-  border-color: var(--pine);
+.my-trips :is(.rename-open, .delete-trip) svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.my-trips .rename-open:is(:hover, :focus-visible):enabled {
   color: var(--pine);
+  background: var(--sage);
 }
 .my-trips h2 a:hover {
   text-decoration: underline;
@@ -389,20 +413,20 @@ header .landscape {
   width: 100%;
   margin: 14px 0 22px;
 }
-.trip-actions a {
-  font-weight: 700;
-}
-.trip-actions .delete-trip {
+.page .my-trips .trip-actions a {
   padding: 8px 14px;
-  border: 1px solid #c88d86;
-  background: #fff5f3;
-  color: #a33a35;
+  border-radius: var(--control-radius);
+  background: var(--pine);
+  color: white;
+  text-decoration: none;
   font-weight: 700;
 }
-.trip-actions .delete-trip:hover:not(:disabled) {
-  border-color: #a33a35;
-  background: #a33a35;
-  color: white;
+.page .my-trips .trip-actions a:is(:hover, :focus-visible) {
+  background: #194433;
+}
+.my-trips .delete-trip:is(:hover, :focus-visible):enabled {
+  background: #fff0ec;
+  color: #a33a35;
 }
 .course-public input {
   width: 18px;

@@ -33,7 +33,6 @@ function startAdventure() {
   <header ref="hero" class="hero" @keydown.esc="tip = -1">
     <TravelScene class="scene" />
     <div class="copy">
-      <div class="label"><span>✦</span> YOUR NEXT ADVENTURE</div>
       <h1>일상을 벗어나,<br />나만의 모험을 시작해<span>.</span></h1>
       <p>베리와 함께 취향에 맞는 여행지를 발견하고,<br />세상에 하나뿐인 여행을 만들어 보세요.</p>
       <div class="actions">
@@ -73,18 +72,6 @@ function startAdventure() {
 }
 .copy {
   margin: 0 0 4% var(--gutter);
-}
-.label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 700 13px var(--site-font);
-  letter-spacing: 0.15em;
-  color: #356753;
-}
-.label span {
-  font-size: 24px;
-  color: #d58f18;
 }
 h1 {
   margin: 16px 0 22px;
