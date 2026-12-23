@@ -1,13 +1,14 @@
 ﻿:root {
   --site-font: 'NanumSquare Neo', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --gutter: max(6vw, calc((100vw - 1380px) / 2));
-  --paper: #f8f7f2;
-  --pine: #244c3d;
-  --ink: #243b33;
-  --sage: #e9f1e7;
-  --edge: #d5e1d8;
-  --gold: #efbd4e;
-  --surface: white;
+  --paper: #fbf8eb;
+  --pine: #285c48;
+  --ink: #293d35;
+  --sage: #e2f2df;
+  --edge: #d8e5ce;
+  --gold: #ffcd65;
+  --surface: #fffef8;
+  --card-shadow: 0 3px 0 #54744112, 0 9px 22px #4564370a;
   --control-radius: 12px;
   scroll-padding-top: 100px;
 }
@@ -34,7 +35,9 @@
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: radial-gradient(ellipse 70% 360px at 50% 0, #e6f3d9, transparent);
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--site-font);
   font-weight: 400;
@@ -59,6 +62,18 @@ body {
   --trip-blue: var(--pine);
   --trip-line: var(--edge);
   color: var(--ink);
+}
+.page .board {
+  --sage: #ffecd5;
+  --edge: #ebddc9;
+}
+.page .account-form {
+  --sage: #e8eefb;
+  --edge: #dce3ed;
+}
+.page .trip-page:has(.travel-log) {
+  --sage: #def3ec;
+  --edge: #cde5df;
 }
 .page :is(.board, .places-screen, .account-form, .trip-page:is(.trip-list *)) h1 {
   font-size: clamp(28px, 3vw, 40px);
@@ -129,7 +144,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 20px;
-  box-shadow: 0 5px 18px #16382405;
+  box-shadow: var(--card-shadow);
 }
 .page .account-form {
   padding: clamp(20px, 4vw, 44px);
@@ -156,7 +171,7 @@ body {
   color: var(--pine);
 }
 .page .board .entry:hover {
-  background: #edf3eb;
+  background: var(--sage);
 }
 .page .board .courses .entry:hover,
 .page .place-card:hover {
@@ -169,11 +184,11 @@ body {
 /* 설문의 픽셀 풍경을 각 화면의 제목 뒤에 배치한다. */
 .page header.travel-log {
   --scene: url('/ocean-pixel.png');
-  --tint: #e5f4f3;
+  --tint: #d9f5ed;
 }
 .page .places-screen header.atlas {
   --scene: url('/mountains-pixel.png');
-  --tint: #ecf4e5;
+  --tint: #e3f4cf;
 }
 .page .places-screen.favorites header.atlas {
   --scene: url('/desert-pixel.png');
@@ -181,11 +196,11 @@ body {
 }
 .page header.journal {
   --scene: url('/city-pixel.png');
-  --tint: #fff1d7;
+  --tint: #ffe6c9;
 }
 .page .account-form > header {
   --scene: url('/siberia-snow-pixel.png');
-  --tint: #edf5f3;
+  --tint: #e9eafb;
   padding: 16px;
   border-radius: 16px;
 }
@@ -193,7 +208,7 @@ body {
   background-color: var(--tint);
   background-image:
     linear-gradient(100deg, var(--tint) 24%, transparent 72%),
-    linear-gradient(#ffffff48, #ffffff94),
+    linear-gradient(#fffad832, #fffce981),
     var(--scene);
   background-position: center 55%;
   background-size: cover;
@@ -205,17 +220,14 @@ body {
   padding: 5px 10px;
   border: 1px solid #244c3d24;
   border-radius: 20px;
-  background: #fffef6e8;
+  background: #fff7dff2;
   font: 11px/1.3 Galmuri11, var(--site-font);
   letter-spacing: 0.06em;
   color: var(--pine);
 }
-.page :is(.place-card, .my-trips .box, .board .courses .entry, .account-form) {
-  box-shadow: 0 3px 0 #244c3d10, 0 9px 24px #244c3d08;
-}
 .page :is(.place-card, .my-trips .box, .board .courses .entry):is(:hover, :focus-within) {
   border-color: #779f86;
-  box-shadow: 0 4px 0 #bed6c4, 0 10px 24px #244c3d12;
+  box-shadow: 0 4px 0 var(--edge), 0 10px 24px #244c3d12;
 }
 @media (max-width: 600px) {
   .page :is(header.travel-log, header.journal, .places-screen header.atlas, .account-form > header) {

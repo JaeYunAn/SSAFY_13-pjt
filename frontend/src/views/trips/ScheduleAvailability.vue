@@ -7,7 +7,7 @@ import { startProblem, today } from './startDate.js'
 import { needsLodging } from './steps'
 import { cityNames, nightsOf, staysOf } from './stays'
 
-// label: AI 버튼 이름. 일정이 있으면 'AI로 다시 짜기'나 '고친 내용으로 다시 짜기'를 받는다.
+// label: AI 버튼 이름. 일정이 있으면 'AI 일정 재추천'나 '고친 내용으로 다시 짜기'를 받는다.
 const props = defineProps({
   trip: { type: Object, required: true },
   busy: Boolean,

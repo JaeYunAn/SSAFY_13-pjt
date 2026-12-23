@@ -1,7 +1,7 @@
 <script setup>
 import BerryCat from '@/components/home/BerryCat.vue'
 
-defineProps({ transparent: Boolean })
+defineProps({ transparent: Boolean, luggage: Boolean })
 </script>
 <template>
   <div class="trail" :class="{ transparent }" aria-hidden="true">
@@ -21,7 +21,17 @@ defineProps({ transparent: Boolean })
       </g>
     </svg>
     <div class="walker">
-      <BerryCat walking class="traveler" />
+      <div class="traveler">
+        <svg v-if="luggage" class="case" viewBox="0 0 36 40" shape-rendering="crispEdges">
+          <path d="M13 15 23 4h10" fill="none" stroke="#29473e" stroke-width="3" />
+          <path fill="#29473e" d="M4 12h20v3h3v20h-4v4h-5v-4H9v4H4v-4H1V15h3z" />
+          <path fill="#ffc454" d="M4 16h20v16H4z" />
+          <path fill="#c97732" d="M7 16h3v16H7zm12 0h2v16h-2z" />
+          <path fill="#fff9de" d="M12 20h6v5h-6z" />
+          <path fill="#308779" d="M13 22h4v2h-4z" />
+        </svg>
+        <BerryCat walking />
+      </div>
     </div>
   </div>
 </template>
@@ -38,7 +48,8 @@ defineProps({ transparent: Boolean })
   background: transparent;
   aspect-ratio: 440 / 112;
 }
-svg {
+.hills,
+.traveler > svg:not(.case) {
   display: block;
   width: 100%;
 }
@@ -48,17 +59,36 @@ svg {
   bottom: 7%;
   left: 40%;
 }
+.traveler .case {
+  position: absolute;
+  width: 43%;
+  left: -25%;
+  bottom: 1%;
+  transform-origin: 50% 90%;
+}
 .traveler {
+  position: relative;
   width: 100%;
   display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .case {
+    animation: roll 0.35s ease-in-out infinite alternate;
+  }
   .walker {
     left: 0;
     animation: cross 8s linear infinite alternate;
   }
   .traveler {
     animation: turn 16s steps(1) infinite;
+  }
+}
+@keyframes roll {
+  from {
+    transform: rotate(8deg);
+  }
+  to {
+    transform: rotate(12deg) translateY(-2px);
   }
 }
 @keyframes cross {
