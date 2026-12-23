@@ -260,14 +260,6 @@ h2 {
   padding-top: 16px;
   font-family: var(--site-font);
 }
-.course:before {
-  content: '✦';
-  color: #b87d14;
-  font-size: 24px;
-  position: absolute;
-  right: 22px;
-  top: 18px;
-}
 footer {
   background: #244c3d;
   padding: 5% var(--gutter);

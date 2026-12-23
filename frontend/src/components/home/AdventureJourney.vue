@@ -2,7 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import TripNewView from '@/views/trips/TripNewView.vue'
 
-const props = defineProps({ source: { type: Object, default: null } })
+const props = defineProps({ source: { type: Object, default: null }, fade: Boolean })
+const surveyLayer = ref(null)
 const emit = defineEmits(['close'])
 const phase = ref('preparing')
 const cameraHost = ref(null)
@@ -84,10 +85,33 @@ async function moveCamera() {
   if (active) phase.value = 'settled'
 }
 
+async function fadeIntoSurvey() {
+  const layer = surveyLayer.value
+  const photo = layer.querySelector('.journey-background-photo')
+  try {
+    await photo?.decode()
+  } catch {
+    // 이미지가 없으면 설문에서 대체 풍경을 그릴 때까지 기다린다.
+    await nextTick()
+  }
+  if (!active) return
+  phase.value = 'survey'
+  await nextTick()
+  if (!active) return
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await layer.animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease-out' }).finished
+  }
+  if (active) phase.value = 'settled'
+}
+
 onMounted(() => {
   previousOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
   active = true
+  if (props.fade) {
+    fadeIntoSurvey()
+    return
+  }
   copyHomeScene()
   moveCamera()
 })
@@ -101,17 +125,17 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="adventure-journey"
-    :class="`phase-${phase}`"
+    :class="[`phase-${phase}`, { 'fade-entry': fade }]"
     :style="cameraAnchorStyle"
     tabindex="-1"
     @keydown.esc="emit('close')"
   >
-    <div class="camera-shell" :style="cameraStyle" aria-hidden="true">
+    <div v-if="!fade" class="camera-shell" :style="cameraStyle" aria-hidden="true">
       <div ref="cameraHost" class="camera-host"></div>
     </div>
-    <div class="survey-layer">
+    <div ref="surveyLayer" class="survey-layer">
       <TripNewView
-        v-if="phase === 'lifting' || phase === 'survey' || phase === 'settled'"
+        v-if="fade || phase === 'lifting' || phase === 'survey' || phase === 'settled'"
         immersive
         :camera-arrival="phase === 'lifting'"
         :journey-ready="phase === 'settled'"
@@ -228,6 +252,16 @@ onBeforeUnmount(() => {
   transform: scale(1);
   clip-path: circle(150vmax at var(--camera-anchor-x) var(--camera-anchor-y));
   transition-delay: 0s;
+}
+
+.adventure-journey.fade-entry,
+.fade-entry .survey-layer :deep(.conversation.immersive .journey-backdrop) {
+  background: transparent;
+}
+.fade-entry .survey-layer {
+  transition: none;
+  transform: none;
+  clip-path: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

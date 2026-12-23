@@ -18,9 +18,9 @@ import { dayStays, isMove, staysOf } from './stays'
 const props = defineProps({
   trip: { type: Object, required: true },
   schedules: { type: Array, required: true },
-  dates: { type: Array, required: true },
+  selectedDate: { type: String, required: true },
 })
-const selectedDate = defineModel('selectedDate', { type: String, required: true })
+const selectedDate = computed(() => props.selectedDate)
 
 const COLORS = { lodging: '#0f172a', place: '#1d4ed8', meal: '#ea580c' }
 const LINE = '#2563eb'
@@ -410,23 +410,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="box schedule-map">
-    <h2>동선 지도</h2>
-    <div class="map-days">
-      <button
-        v-for="(date, index) in dates"
-        :key="date"
-        type="button"
-        :class="{ primary: date === selectedDate }"
-        :aria-pressed="date === selectedDate"
-        @click="selectedDate = date"
-      >
-        {{ index + 1 }}일차 · {{ date.slice(5) }}
-      </button>
-    </div>
+  <div class="schedule-map">
     <p v-if="status === 'ready'" class="sub">
-      선을 누르면 예산과 일행에 맞춘 이동 방법과 걸리는 시간을, 장소를 누르면 영업시간과 리뷰를 볼
-      수 있습니다.
+      지도에서 선을 누르면 이동 방법과 소요 시간을, 장소를 누르면 영업시간과 리뷰를 볼 수 있어요.
     </p>
     <p v-if="status === 'ready' && !lodging && !nightLodging" class="sub">
       숙소를 고르면 숙소에서 출발하고 돌아오는 선도 그립니다.
@@ -614,11 +600,16 @@ onBeforeUnmount(() => {
             </template>
           </template>
         </section>
-        <p v-else-if="status === 'ready'" class="sub">지도에서 선이나 장소를 눌러 보세요.</p>
 
+        <h3 class="route-heading">방문 순서</h3>
         <ol class="map-stops">
           <li v-if="lodging">
-            <button type="button" class="link" @click="selectStop(lodging)">
+            <button
+              type="button"
+              class="link"
+              :aria-pressed="selectedStop?.key === lodging.key"
+              @click="selectStop(lodging)"
+            >
               <span class="badge" :style="{ background: COLORS.lodging }">숙</span>
               {{ lodging.name }} 출발
             </button>
@@ -628,8 +619,13 @@ onBeforeUnmount(() => {
           </li>
           <template v-if="moving">
             <li v-if="moveSegment" class="map-move">
-              <button type="button" class="link" @click="selectSegment(moveSegment)">
-                ↓ 이동 방법 보기
+              <button
+                type="button"
+                class="link"
+                :aria-pressed="selectedSegment?.key === moveSegment.key"
+                @click="selectSegment(moveSegment)"
+              >
+                이동 경로 확인 ↗
               </button>
             </li>
             <li>
@@ -637,6 +633,7 @@ onBeforeUnmount(() => {
                 v-if="nightLodging"
                 type="button"
                 class="link"
+                :aria-pressed="selectedStop?.key === nightLodging.key"
                 @click="selectStop(nightLodging)"
               >
                 <span class="badge" :style="{ background: COLORS.lodging }">숙</span>
@@ -654,12 +651,23 @@ onBeforeUnmount(() => {
           </template>
           <template v-for="stop in stops" :key="stop.key">
             <li v-if="segmentTo(stop)" class="map-move">
-              <button type="button" class="link" @click="selectSegment(segmentTo(stop))">
-                ↓ 이동 방법 보기
+              <button
+                type="button"
+                class="link"
+                :aria-pressed="selectedSegment?.key === segmentTo(stop).key"
+                @click="selectSegment(segmentTo(stop))"
+              >
+                이동 경로 확인 ↗
               </button>
             </li>
             <li>
-              <button v-if="stop.lat !== null" type="button" class="link" @click="selectStop(stop)">
+              <button
+                v-if="stop.lat !== null"
+                type="button"
+                class="link"
+                :aria-pressed="selectedStop?.key === stop.key"
+                @click="selectStop(stop)"
+              >
                 <span class="badge" :style="{ background: COLORS[stop.kind] }">{{
                   stop.label
                 }}</span>
@@ -670,7 +678,7 @@ onBeforeUnmount(() => {
                   stop.label
                 }}</span>
                 {{ stop.item.start_time }} {{ stop.name }}
-                <span class="sub">(위치 없음)</span>
+                <span class="sub">· {{ stop.kind === 'meal' ? '식당 미정' : '위치 미등록' }}</span>
                 <template v-if="stop.kind === 'meal'">
                   <button
                     v-if="provider === 'google' && status === 'ready'"
@@ -679,7 +687,7 @@ onBeforeUnmount(() => {
                     :disabled="restaurants[stop.id]?.loading"
                     @click="findRestaurants(stop)"
                   >
-                    근처 식당 추천
+                    근처 식당 찾기
                   </button>
                   <span v-else class="sub">식당은 관광지 목록의 맛집에서 골라 주세요.</span>
                   <p v-if="restaurants[stop.id]?.error" role="alert">식당을 찾지 못했습니다.</p>
@@ -709,8 +717,13 @@ onBeforeUnmount(() => {
             </li>
           </template>
           <li v-if="lastSegment" class="map-move">
-            <button type="button" class="link" @click="selectSegment(lastSegment)">
-              ↓ 이동 방법 보기
+            <button
+              type="button"
+              class="link"
+              :aria-pressed="selectedSegment?.key === lastSegment.key"
+              @click="selectSegment(lastSegment)"
+            >
+              이동 경로 확인 ↗
             </button>
           </li>
           <li v-if="lastSegment">
@@ -720,15 +733,10 @@ onBeforeUnmount(() => {
         </ol>
       </div>
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
-.map-days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
 .map-layout {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -755,9 +763,11 @@ onBeforeUnmount(() => {
   margin-left: 0.4rem;
 }
 .map-detail {
-  padding: 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-top: 4px solid var(--route-color);
+  border-radius: 16px;
   background: white;
 }
 .map-detail h3 {
@@ -821,27 +831,65 @@ onBeforeUnmount(() => {
   font-size: 0.85rem;
   cursor: pointer;
 }
+.route-heading {
+  font-size: 1rem;
+  margin: 16px 0 12px;
+  color: var(--route-color);
+}
 .map-stops > li {
-  margin: 0.35rem 0;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.map-stops > li:not(.map-move) {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 3px #244c3d0b;
+  padding: 10px 12px;
+}
+.map-stops > li:not(.map-move) + li:not(.map-move) {
+  margin-top: 10px;
+}
+.map-stops > li:has(> button[aria-pressed='true']):not(.map-move) {
+  border-color: var(--route-color);
+  background: color-mix(in srgb, var(--route-color) 8%, white);
 }
 .map-move {
-  padding-left: 0.6rem;
+  margin-left: 25px;
+  padding: 4px 0 4px 14px;
+  border-left: 2px dashed var(--route-color);
 }
-.trip-page .link {
-  min-height: 0;
-  padding: 0.15rem 0.3rem;
+.trip-page .map-stops .link {
+  min-height: 32px;
+  padding: 0;
   background: none;
+  border: 0;
   color: inherit;
   text-align: left;
+  overflow-wrap: anywhere;
 }
-.map-move .link {
-  color: #1d4ed8;
-  font-size: 0.9rem;
+.map-stops > li:not(.map-move) > button:first-child {
+  width: 100%;
+}
+.trip-page .map-stops .map-move .link,
+.trip-page .map-stops .link:not(:first-child) {
+  color: var(--route-color);
+  font-size: 0.85rem;
+  padding: 4px 8px;
+}
+.trip-page .map-stops .map-move .link[aria-pressed='true'] {
+  background: var(--route-color);
+  color: white;
+}
+.map-stops .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-right: 6px;
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
