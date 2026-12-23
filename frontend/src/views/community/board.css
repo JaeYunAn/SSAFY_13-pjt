@@ -131,10 +131,6 @@
   padding: 4rem 0;
   text-align: center;
 }
-.board .pages {
-  justify-content: center;
-  margin-top: 1.5rem;
-}
 .board [role='alert'] {
   color: #b91c1c;
 }

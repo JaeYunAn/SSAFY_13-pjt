@@ -1,4 +1,6 @@
 <script setup>
+import PageNavigation from '@/components/PageNavigation.vue'
+import { usePageChange } from '@/components/usePageChange'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import BerryCat from '@/components/home/BerryCat.vue'
@@ -119,6 +121,9 @@ async function remove(place) {
     removing.value = null
   }
 }
+const changePage = usePageChange((number) => {
+  page.value = number
+})
 </script>
 
 <template>
@@ -204,7 +209,7 @@ async function remove(place) {
         }}
       </p>
       <template v-else>
-        <p class="place-count" role="status">
+        <p class="place-count" ref="resultsStart" tabindex="-1" role="status">
           관광지 <strong>{{ result.count.toLocaleString('ko-KR') }}</strong
           >곳
         </p>
@@ -236,19 +241,12 @@ async function remove(place) {
             </div>
           </li>
         </ul>
-        <nav v-if="result.previous || result.next" class="place-pages" aria-label="관광지 페이지">
-          <button
-            type="button"
-            :disabled="!result.previous || removing !== null"
-            @click="page -= 1"
-          >
-            이전
-          </button>
-          <span>{{ page }}쪽</span>
-          <button type="button" :disabled="!result.next || removing !== null" @click="page += 1">
-            다음
-          </button>
-        </nav>
+        <PageNavigation
+          :page="page"
+          :count="result.count"
+          :disabled="removing !== null"
+          @page="changePage"
+        />
       </template>
     </template>
   </section>
