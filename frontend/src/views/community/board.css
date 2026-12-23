@@ -90,7 +90,7 @@
   font-weight: 700;
 }
 .board .primary:hover {
-  background: #1e40af;
+  background: var(--pine);
 }
 .board button:disabled {
   opacity: 0.55;
@@ -107,14 +107,14 @@
   display: flex;
 }
 .board .entry:hover {
-  background: #f8fafc;
+  background: var(--surface);
   color: var(--blue);
 }
 .board .tag {
   font-size: 0.86rem;
   font-weight: bold;
-  color: #1e40af;
-  background: #eff6ff;
+  color: var(--pine);
+  background: var(--sage);
   padding: 0.2rem 0.65rem;
   border-radius: 1rem;
 }
@@ -124,7 +124,7 @@
 }
 .board .muted {
   font-size: 0.92rem;
-  color: #475569;
+  color: #625947;
   margin: 0.4rem 0;
 }
 .board .empty {
@@ -178,7 +178,7 @@
   align-items: start;
 }
 .board aside {
-  background: #f8fafc;
+  background: var(--surface);
   margin-top: 1rem;
 }
 .board aside h2 {

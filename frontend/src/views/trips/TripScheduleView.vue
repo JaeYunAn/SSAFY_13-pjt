@@ -955,7 +955,7 @@ async function remove(item) {
   align-items: start;
 }
 .day-peek {
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
   padding: 16px;
 }
@@ -976,7 +976,7 @@ async function remove(item) {
 .page-notice {
   margin: -12px 0 20px;
   padding: 12px 14px;
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   border-left: 4px solid #e9bb50;
 }
@@ -1027,10 +1027,10 @@ async function remove(item) {
   margin: 1rem 0 0.5rem;
 }
 :global(body:has(.itinerary)) {
-  background: #f8f7f2;
+  background: var(--paper);
 }
 .itinerary {
-  --trip-blue: #244c3d;
+  --trip-blue: var(--pine);
   --trip-line: #c3d4c9;
   color: #203f35;
   padding: 10px 0 60px;
@@ -1097,7 +1097,7 @@ async function remove(item) {
 }
 .expense strong {
   font-size: 26px;
-  color: #244c3d;
+  color: var(--pine);
 }
 .shortcuts {
   flex-wrap: wrap;
@@ -1105,29 +1105,29 @@ async function remove(item) {
   margin-bottom: 24px;
 }
 .itinerary :deep(button) {
-  background: #e9f0e8;
+  background: var(--sage);
   border-radius: 10px;
-  color: #244c3d;
+  color: var(--pine);
   font-weight: 700;
 }
 .itinerary :deep(button.primary),
 .shortcuts button:first-child {
   color: white;
-  background: #244c3d;
+  background: var(--pine);
 }
 .itinerary :deep(button:enabled:hover) {
-  background: #f4c65d;
+  background: var(--gold);
   color: #203f35;
 }
 .itinerary .box {
-  background: white;
+  background: var(--surface);
   border: 1px solid #e1e8df;
   border-radius: 20px;
   padding: 24px;
   scroll-margin-top: 24px;
 }
 .itinerary .planner {
-  background: linear-gradient(110deg, #edf6ea, #f3f9fb);
+  background: linear-gradient(110deg, #e5f4d9, #e2f5ef);
 }
 .guide {
   width: 80px;
@@ -1148,7 +1148,7 @@ async function remove(item) {
 .working {
   text-align: center;
   padding: 14px;
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   border-left: 4px solid #e9bb50;
 }
@@ -1156,7 +1156,7 @@ async function remove(item) {
   font-size: 17px;
 }
 .itinerary :deep(input) {
-  accent-color: #244c3d;
+  accent-color: var(--pine);
 }
 .schedule-day h3 {
   background: #eef4ec;
