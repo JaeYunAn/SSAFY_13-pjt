@@ -128,6 +128,15 @@ const changePage = usePageChange(load)
         <small>MY TRAVEL LOG</small>
         <h1>내 여행</h1>
         <button type="button" class="new-trip" @click="adventureOpen = true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+            <path
+              fill="currentColor"
+              d="M8 1h8v6h-2V3h-4v4H8zM5 6h14v2h2v12h-3v3h-3v-3H9v3H6v-3H3V8h2z"
+            />
+            <path fill="#80c9a5" d="M5 8h14v10H5z" />
+            <path fill="#388169" d="M7 8h2v10H7zm8 0h2v10h-2z" />
+            <path fill="#fff9df" d="M10 12h4v3h-4z" />
+          </svg>
           ＋ 새 여행 만들기
         </button>
       </div>
@@ -293,16 +302,46 @@ header small {
   color: var(--pine);
 }
 .page .travel-log .new-trip {
-  display: inline-block;
-  background: var(--pine);
-  color: white;
-  border-radius: 12px;
-  text-decoration: none;
-  padding: 10px 18px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffe18a;
+  color: #234838;
+  border: 1px solid #dbab47;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px #fff3c4,
+    0 3px #c99436;
+  padding: 10px 16px;
+  font-weight: 800;
 }
-.page .travel-log .new-trip:hover {
-  background: #33664e;
+.new-trip svg {
+  width: 24px;
+  height: 24px;
+  transform-origin: 50% 90%;
+}
+.page .travel-log .new-trip:is(:hover, :focus-visible) {
+  background: #ffebaa;
+}
+.page .travel-log .new-trip:active {
+  box-shadow:
+    inset 0 2px #f6cb62,
+    0 1px #c99436;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-trip,
+  .new-trip svg {
+    transition: transform 160ms ease;
+  }
+  .new-trip:hover {
+    transform: translateY(-2px);
+  }
+  .new-trip:hover svg {
+    transform: rotate(-10deg);
+  }
+  .new-trip:active {
+    transform: translateY(2px);
+  }
 }
 .page .trip-page header h1 {
   margin: 2px 0 12px;
