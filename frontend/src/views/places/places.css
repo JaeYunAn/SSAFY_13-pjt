@@ -64,7 +64,6 @@
   bottom: 10%;
 }
 .place-filters,
-.place-pages,
 .place-actions {
   display: flex;
   flex-wrap: wrap;
@@ -179,10 +178,6 @@
   color: #586b63;
   overflow-wrap: anywhere;
   border-bottom: 1px dashed var(--edge);
-}
-.place-pages {
-  justify-content: center;
-  margin-block: 28px;
 }
 .back-link {
   display: inline-block;

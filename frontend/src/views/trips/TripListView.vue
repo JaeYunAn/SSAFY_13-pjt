@@ -1,4 +1,6 @@
 ﻿<script setup>
+import PageNavigation from '@/components/PageNavigation.vue'
+import { usePageChange } from '@/components/usePageChange'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AdventureJourney from '@/components/home/AdventureJourney.vue'
@@ -13,8 +15,7 @@ const adventureOpen = ref(false)
 const trips = ref([])
 const page = ref(1)
 const requestedPage = ref(1)
-const hasPrevious = ref(false)
-const hasNext = ref(false)
+const tripCount = ref(0)
 const loading = ref(true)
 const error = ref('')
 const deletingId = ref(null)
@@ -28,8 +29,7 @@ async function load(number) {
   try {
     const { data } = await client.get('/trips/', { params: { page: number } })
     trips.value = data.results
-    hasPrevious.value = Boolean(data.previous)
-    hasNext.value = Boolean(data.next)
+    tripCount.value = data.count
     page.value = number
   } catch (err) {
     error.value = accountError(err, '내 여행을 불러오지 못했습니다.')
@@ -118,6 +118,7 @@ async function removeTrip(trip) {
 }
 
 onMounted(() => load(1))
+const changePage = usePageChange(load)
 </script>
 
 <template>
@@ -146,7 +147,7 @@ onMounted(() => load(1))
       <RouterLink :to="{ name: 'courses' }">여행 코스 둘러보기 →</RouterLink>
     </div>
     <template v-else>
-      <ul class="my-trips">
+      <ul class="my-trips" ref="resultsStart" tabindex="-1">
         <li v-for="trip in trips" :key="trip.id" class="box">
           <div class="dates">
             <span>{{ trip.start_date }} ~ {{ trip.end_date }}</span
@@ -240,19 +241,12 @@ onMounted(() => load(1))
           </p>
         </li>
       </ul>
-      <nav v-if="hasPrevious || hasNext" class="my-trip-pages" aria-label="내 여행 페이지">
-        <button
-          type="button"
-          :disabled="!hasPrevious || deletingId !== null"
-          @click="load(page - 1)"
-        >
-          이전
-        </button>
-        <span>{{ page }}쪽</span>
-        <button type="button" :disabled="!hasNext || deletingId !== null" @click="load(page + 1)">
-          다음
-        </button>
-      </nav>
+      <PageNavigation
+        :page="page"
+        :count="tripCount"
+        :disabled="deletingId !== null"
+        @page="changePage"
+      />
     </template>
   </section>
 </template>
@@ -279,12 +273,6 @@ onMounted(() => load(1))
   align-items: center;
   gap: 0.35rem;
   font-weight: 600;
-}
-.my-trip-pages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
 }
 
 header {
@@ -432,9 +420,6 @@ header .landscape {
   width: 18px;
   height: 18px;
   margin: 0;
-}
-.my-trip-pages {
-  justify-content: center;
 }
 .empty {
   text-align: center;
