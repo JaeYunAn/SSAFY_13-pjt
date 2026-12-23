@@ -40,9 +40,11 @@ if ($PSVersionTable.PSVersion.Major -ne 5) {
 $PictureName = '프로젝트 WBS와 간트차트'
 $FirstRow = 10
 $root = Split-Path $PSScriptRoot
+# 간트차트와 기획서는 산출물 폴더(산출물/기획설계)에 있다.
+$PlanFolder = Join-Path $root '산출물'
 
 function Find-ProjectFile([string]$filter) {
-    $file = Get-ChildItem -LiteralPath $root -Filter $filter | Where-Object { $_.Name -notlike '~$*' } | Select-Object -First 1
+    $file = Get-ChildItem -LiteralPath $PlanFolder -Filter $filter -Recurse | Where-Object { $_.Name -notlike '~$*' } | Select-Object -First 1
     if (-not $file) { throw "$filter 파일을 찾을 수 없습니다." }
     $file.FullName
 }

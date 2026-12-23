@@ -1080,18 +1080,18 @@ flowchart TD
 
 **추천: 기능별 분담.** 기능이 11개로 많고 사람이 두 명이라, 서로 기다리는 시간을 줄이는 것이 가장 중요합니다. 공통 파일의 충돌은 아래 방법으로 줄일 수 있습니다.
 
-### 사람별 담당 (임시)
+### 사람별 담당
 
-담당은 나중에 바꿀 예정입니다. Django 앱 4개 구성은 제안입니다.
+처음에 정한 분담에서 실제로 맡은 일을 반영했습니다(2026-12-23). 기획서의 "1.2 팀 구성 및 역할"과 같습니다.
 
 | 구분 | 강현서 (팀장) | 안재윤 (팀원) |
 |---|---|---|
-| 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유 | 데이터 수집, 추천 시스템, 일정 관리 |
+| 기능 | 회원관리, 프로필, 관광지 탐색·상세, 관심 관광지, 지도, 커뮤니티, 여행 코스 공유, 회원·게시글 관리자, 전체 화면 디자인, 여행 준비물, 여행 업적과 베리 꾸미기 | 데이터 수집, 추천 시스템, 일정 관리, AI 일정과 남은 일정 다시 짜기, 여러 도시와 숙소 옮기기, 동행인 의견, 코스 공개·추천·댓글, 여행지·관광지·숙소 관리자 |
 | Django 앱 | accounts, community, places의 관심 기능 | places의 모델·조회·수집, trips |
 | Vue 페이지 | `/`, `/signup`, `/login`, `/profile`, `/places`, `/places/:id`, `/likes`, `/community/courses`, `/community/courses/:id`, `/community`, `/community/:id`, `/community/new`, `/community/:id/edit` | `/trips`, `/trips/new`, `/trips/:id/recommend`, `/trips/:id/lodging`, `/trips/:id/schedule`, `/trips/:id/votes`, `/votes/:token` |
 | API | `accounts/`, `attractions/{id}/likes/`, `courses/`, `posts/`, `comments/` | `destinations/`, `attractions/`, `trips/`, `votes/` |
 | 차트 | 2-1, 2-2, 6, 7, 8-1, 8-2 | 3, 4-1, 4-2, 5, 9-1, 9-2, 10 |
-| 브랜치 | `feature/accounts`, `feature/places`, `feature/map`, `feature/community` | `feature/data`, `feature/recommend`, `feature/lodging`, `feature/schedule` |
+| 브랜치 | `feature/accounts`, `feature/places-feedback`, `feature/community`, `feature/community-fixtures`, `feature/community-ui`, `feature/missing-features`, `feature/site-typography`, `feature/page-style` | `feature/public-data`, `feature/recommend`, `feature/lodging`, `feature/cost-season`, `feature/schedule`, `feature/nearby-day-trip`, `feature/multi-stay`, `feature/far-stays`, `feature/domestic-hours` |
 
 ### 함께 수정하는 파일과 충돌 줄이기
 
