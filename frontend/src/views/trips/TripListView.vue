@@ -1,4 +1,6 @@
 ﻿<script setup>
+import PageNavigation from '@/components/PageNavigation.vue'
+import { usePageChange } from '@/components/usePageChange'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AdventureJourney from '@/components/home/AdventureJourney.vue'
@@ -13,8 +15,7 @@ const adventureOpen = ref(false)
 const trips = ref([])
 const page = ref(1)
 const requestedPage = ref(1)
-const hasPrevious = ref(false)
-const hasNext = ref(false)
+const tripCount = ref(0)
 const loading = ref(true)
 const error = ref('')
 const deletingId = ref(null)
@@ -28,8 +29,7 @@ async function load(number) {
   try {
     const { data } = await client.get('/trips/', { params: { page: number } })
     trips.value = data.results
-    hasPrevious.value = Boolean(data.previous)
-    hasNext.value = Boolean(data.next)
+    tripCount.value = data.count
     page.value = number
   } catch (err) {
     error.value = accountError(err, '내 여행을 불러오지 못했습니다.')
@@ -118,6 +118,7 @@ async function removeTrip(trip) {
 }
 
 onMounted(() => load(1))
+const changePage = usePageChange(load)
 </script>
 
 <template>
@@ -127,6 +128,15 @@ onMounted(() => load(1))
         <small>MY TRAVEL LOG</small>
         <h1>내 여행</h1>
         <button type="button" class="new-trip" @click="adventureOpen = true">
+          <svg aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+            <path
+              fill="currentColor"
+              d="M8 1h8v6h-2V3h-4v4H8zM5 6h14v2h2v12h-3v3h-3v-3H9v3H6v-3H3V8h2z"
+            />
+            <path fill="#80c9a5" d="M5 8h14v10H5z" />
+            <path fill="#388169" d="M7 8h2v10H7zm8 0h2v10h-2z" />
+            <path fill="#fff9df" d="M10 12h4v3h-4z" />
+          </svg>
           ＋ 새 여행 만들기
         </button>
       </div>
@@ -146,7 +156,7 @@ onMounted(() => load(1))
       <RouterLink :to="{ name: 'courses' }">여행 코스 둘러보기 →</RouterLink>
     </div>
     <template v-else>
-      <ul class="my-trips">
+      <ul class="my-trips" ref="resultsStart" tabindex="-1">
         <li v-for="trip in trips" :key="trip.id" class="box">
           <div class="dates">
             <span>{{ trip.start_date }} ~ {{ trip.end_date }}</span
@@ -240,19 +250,12 @@ onMounted(() => load(1))
           </p>
         </li>
       </ul>
-      <nav v-if="hasPrevious || hasNext" class="my-trip-pages" aria-label="내 여행 페이지">
-        <button
-          type="button"
-          :disabled="!hasPrevious || deletingId !== null"
-          @click="load(page - 1)"
-        >
-          이전
-        </button>
-        <span>{{ page }}쪽</span>
-        <button type="button" :disabled="!hasNext || deletingId !== null" @click="load(page + 1)">
-          다음
-        </button>
-      </nav>
+      <PageNavigation
+        :page="page"
+        :count="tripCount"
+        :disabled="deletingId !== null"
+        @page="changePage"
+      />
     </template>
   </section>
 </template>
@@ -280,12 +283,6 @@ onMounted(() => load(1))
   gap: 0.35rem;
   font-weight: 600;
 }
-.my-trip-pages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
 
 header {
   display: flex;
@@ -305,16 +302,46 @@ header small {
   color: var(--pine);
 }
 .page .travel-log .new-trip {
-  display: inline-block;
-  background: var(--pine);
-  color: white;
-  border-radius: 12px;
-  text-decoration: none;
-  padding: 10px 18px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffe18a;
+  color: #234838;
+  border: 1px solid #dbab47;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px #fff3c4,
+    0 3px #c99436;
+  padding: 10px 16px;
+  font-weight: 800;
 }
-.page .travel-log .new-trip:hover {
-  background: #33664e;
+.new-trip svg {
+  width: 24px;
+  height: 24px;
+  transform-origin: 50% 90%;
+}
+.page .travel-log .new-trip:is(:hover, :focus-visible) {
+  background: #ffebaa;
+}
+.page .travel-log .new-trip:active {
+  box-shadow:
+    inset 0 2px #f6cb62,
+    0 1px #c99436;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-trip,
+  .new-trip svg {
+    transition: transform 160ms ease;
+  }
+  .new-trip:hover {
+    transform: translateY(-2px);
+  }
+  .new-trip:hover svg {
+    transform: rotate(-10deg);
+  }
+  .new-trip:active {
+    transform: translateY(2px);
+  }
 }
 .page .trip-page header h1 {
   margin: 2px 0 12px;
@@ -432,9 +459,6 @@ header .landscape {
   width: 18px;
   height: 18px;
   margin: 0;
-}
-.my-trip-pages {
-  justify-content: center;
 }
 .empty {
   text-align: center;
