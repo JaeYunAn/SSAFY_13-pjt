@@ -53,7 +53,12 @@
 | 생성형 AI | SSAFY GMS의 `gpt-6-luna` |
 | 외부 API와 데이터 | 한국관광공사 TourAPI, Wikidata, OpenStreetMap, 네이버 지도, Google Maps, ODsay |
 
-<!-- 시스템 구성도를 그리면 여기에 넣는다. -->
+## 시스템 구성도
+
+![Vue 화면, Django REST API, SQLite와 외부 API의 연결, 공개 데이터를 모아 데이터베이스에 넣는 흐름](docs/portfolio/architecture.svg)
+
+- 여행지와 숙소 자료는 미리 모아 fixture로 저장합니다. 그래서 외부 자료 서버가 멈춰도 추천은 동작합니다.
+- 생성형 AI와 국내 길찾기는 서버가 불러서 비밀 Key가 화면에 드러나지 않습니다. 지도는 화면이 직접 부릅니다.
 
 ## 문서
 
@@ -143,4 +148,4 @@ npm run build
 | 해외 숙소 | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | 관광지·숙소 사진 | 한국관광공사, [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름) |
 
-날씨, 여행경보, 경비, 지도·경로의 출처까지 모두 적은 목록은 [데이터 출처 전체](docs/team-guide.md#여행지-데이터-다시-모으기-필요할-때만)에 있습니다.
+`source`별 개수와 이용 조건은 [데이터 출처와 이용 조건](backend/places/fixtures/README.md)에, 지도·경로 API까지 포함한 목록은 [데이터 출처 전체](docs/team-guide.md#여행지-데이터-다시-모으기-필요할-때만)에 있습니다.

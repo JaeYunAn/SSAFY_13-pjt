@@ -325,7 +325,7 @@ GitLab의 커밋 화면입니다(2026-12-24 캡처, 최근 커밋 15개).
 │   ├── implementation-prompt.md  AI 도구에 줄 구현 프롬프트
 │   ├── project-report.md   프로젝트 결과 보고서 (이 문서)
 │   ├── team-guide.md       팀원용 작업 안내
-│   └── portfolio/          내가 한 일, 문제 해결 기록
+│   └── portfolio/          내가 한 일, 문제 해결 기록, 시스템 구성도
 ├── 산출물/
 │   ├── 기획설계/            기획서(docx), 간트차트(xlsx), ERD, Use Case
 │   ├── 실행화면/            기능별 실행 화면
