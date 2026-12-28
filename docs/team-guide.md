@@ -66,7 +66,7 @@ python manage.py loaddata places lodgings   # 모은 데이터를 DB에 넣기
 
 이미 모은 데이터는 건너뛰므로 여러 번 실행해도 됩니다. TourAPI는 하루에 1,000번까지 부를 수 있는데, `tourapi`를 처음부터 다 모으면 도시 30곳에 900번쯤 썼습니다. 지금은 33곳이라 한도를 넘을 수 있고, 그러면 다음 날 이어서 모읍니다. `korea`를 모으다가 한도가 끝나면 모은 데까지 저장하므로 다음 날 다시 실행합니다. `photos`는 사진이 없는 국내 관광지마다 TourAPI를 한 번씩 부릅니다(지금은 100번쯤).
 
-데이터 출처
+데이터 출처 (fixture에 저장한 자료의 이용 조건은 [데이터 출처와 이용 조건](../backend/places/fixtures/README.md))
 
 - [Wikidata](https://www.wikidata.org) (CC0): 국내외 여행지와 관광지. 사진은 [Wikimedia Commons](https://commons.wikimedia.org) (사진마다 이용 조건이 다름)
 - [한국관광공사 TourAPI](https://www.data.go.kr/data/15101578/openapi.do) (이용허락범위 제한 없음): 국내 관광지와 영업시간, 국내 숙소. 사진은 공공누리 1유형 또는 3유형이라 출처를 표시하고, 3유형은 고치지 않음
