@@ -1,6 +1,6 @@
 # 품자 작업 규칙
 
-AI 코딩 도구(Codex 등)가 이 저장소에서 작업할 때 따르는 규칙입니다. 사람용 설명은 `README.md`에 있습니다.
+AI 코딩 도구(Codex 등)가 이 저장소에서 작업할 때 따르는 규칙입니다. 사람용 설명은 `README.md`와 `docs/team-guide.md`에 있습니다.
 
 - 답변, 문서, 주석, 커밋 메시지는 쉬운 한국어로 씁니다.
 - 확인하지 못한 것은 지어내지 말고 "확인 필요"라고 말합니다.
@@ -84,7 +84,7 @@ git merge feature/기능이름
 git push --atomic origin develop develop:master
 ```
 
-`develop`과 `master`는 항상 같은 커밋으로 유지합니다. 푸시가 거절되면 `README.md`의 "develop과 master에 올리기"를 따릅니다.
+`develop`과 `master`는 항상 같은 커밋으로 유지합니다. 푸시가 거절되면 `docs/team-guide.md`의 "develop과 master에 올리기"를 따릅니다.
 
 마지막으로 바뀐 내용, 검사 결과, 간트차트 변경, 커밋 번호를 사람에게 보고합니다.
 
